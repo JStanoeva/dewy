@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  type LayoutChangeEvent,
   type ScrollViewInstance,
   type StyleProp,
   type ViewStyle,
@@ -33,14 +34,19 @@ export function FormScrollView({
   ref,
 }: FormScrollViewProps) {
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const frameHeight = useRef(0);
 
   // Android's own scroll-to-input is unreliable (text line only, or nothing on smaller phones), so do it here.
   function revealFocusedField() {
     const input = TextInput.State.currentlyFocusedInput();
-    if (input && Keyboard.isVisible()) {
+    const keyboard = Keyboard.metrics();
+    // The gap needs the avoiding view's height, so wait for its first layout.
+    if (input && keyboard && frameHeight.current > 0) {
+      // The helper aims at the keyboard's top, so add the gap when this view ends higher, e.g. above a footer.
+      const gapAboveKeyboard = Math.max(keyboard.screenY - topOffset - frameHeight.current, 0);
       scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(
         input,
-        FIELD_REVEAL_OFFSET + topOffset,
+        FIELD_REVEAL_OFFSET + topOffset + gapAboveKeyboard,
         true,
       );
     }
@@ -52,16 +58,24 @@ export function FormScrollView({
     setTimeout(revealFocusedField, 300);
   }
 
+  // The avoiding view's own height, because the scroll view inside it is briefly too short while the avoiding view's padding catches up.
+  function handleFrameLayout(event: LayoutChangeEvent) {
+    frameHeight.current = event.nativeEvent.layout.height;
+    handleKeyboardResize();
+  }
+
   useImperativeHandle(ref, () => ({
     revealFocusedField,
     scrollToTop: () => scrollRef.current?.scrollTo({ y: 0, animated: true }),
   }));
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+    <KeyboardAvoidingView behavior="padding" onLayout={handleFrameLayout} style={styles.flex}>
       <ScrollView
         ref={scrollRef}
         onLayout={handleKeyboardResize}
+        // A keyboard that stops below this view changes no layout, so reveal when it shows too.
+        onKeyboardDidShow={handleKeyboardResize}
         onContentSizeChange={revealFocusedField}
         contentContainerStyle={contentContainerStyle}
         keyboardShouldPersistTaps="handled"

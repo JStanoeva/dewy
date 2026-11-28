@@ -372,6 +372,8 @@ function ProductForm({
       >
         {/* TalkBack can still activate what pointerEvents blocks, so the fields leave its view while saving. */}
         <View
+          // Always a native view, or the lock flicking on and off during a Save re-parents the fields and drops their focus.
+          collapsable={false}
           pointerEvents={saving ? 'none' : 'auto'}
           importantForAccessibility={saving ? 'no-hide-descendants' : 'auto'}
           style={styles.fields}
