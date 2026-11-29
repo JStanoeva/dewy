@@ -2,7 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -42,6 +42,8 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const productUses = useProductUses();
   const today = useLocalToday();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  // isSigningOut only changes on the next render, so two taps in one frame would both sign out.
+  const signingOut = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   // The header circle runs up under the status bar, so its backdrop waits until the page scrolls.
   const [scrolled, setScrolled] = useState(false);
@@ -78,13 +80,15 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
   }
 
   async function handleLogOut() {
-    if (isSigningOut) {
+    if (signingOut.current) {
       return;
     }
+    signingOut.current = true;
     setIsSigningOut(true);
     try {
       await signOut();
     } catch {
+      signingOut.current = false;
       setIsSigningOut(false);
       Alert.alert("Couldn't log out", 'Please try again.');
     }

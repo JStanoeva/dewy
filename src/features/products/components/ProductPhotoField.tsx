@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ProductPhoto } from '@/features/products/components/ProductPhoto';
@@ -41,12 +41,15 @@ export function ProductPhotoField({
 }: ProductPhotoFieldProps) {
   const { palette } = useDewyTheme();
   const [picking, setPicking] = useState(false);
+  // picking only changes on the next render, so two taps in one frame would open two pickers.
+  const launching = useRef(false);
   const busy = disabled || picking;
 
   async function pick(source: PhotoSource) {
-    if (busy) {
+    if (busy || launching.current) {
       return;
     }
+    launching.current = true;
     setPicking(true);
     try {
       const photo = await pickProductPhoto(source);
@@ -63,6 +66,7 @@ export function ProductPhotoField({
         Alert.alert("Couldn't use that photo", 'Try again or pick another one.');
       }
     } finally {
+      launching.current = false;
       setPicking(false);
     }
   }
@@ -77,10 +81,12 @@ export function ProductPhotoField({
     <View style={styles.field}>
       <Text style={[styles.label, { color: palette.text }]}>Photo</Text>
       <View style={styles.row}>
+        {/* With no photo, the frame holds only the camera icon's font character or a spinner, so TalkBack skips it. */}
         <View
           accessible={value !== null}
           accessibilityRole={value ? 'image' : undefined}
           accessibilityLabel={value ? 'Product photo' : undefined}
+          importantForAccessibility={value ? 'auto' : 'no-hide-descendants'}
         >
           {picking ? (
             <View style={[styles.frame, styles.emptyFrame, { borderColor: palette.mauve }]}>
@@ -174,6 +180,8 @@ function PhotoButton({ icon, title, disabled, onPress }: PhotoButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      // The title alone, or Android reads the icon's font character first.
+      accessibilityLabel={title}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

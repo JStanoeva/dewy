@@ -176,15 +176,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
               />
             ))}
           </View>
-        ) : products.isPending ? (
-          <LoadingState />
-        ) : products.isError ? (
-          <ErrorState
-            message="We couldn't load your products. Check your connection and try again."
-            onRetry={() => products.refetch()}
-            retrying={products.isFetching}
-          />
-        ) : (
+        ) : products.data ? (
           <Text style={[styles.empty, { color: palette.textMuted }]}>
             Most rituals start with a{' '}
             <Text style={[styles.emptyStrong, { color: palette.text }]}>cleanser</Text>, a{' '}
@@ -192,6 +184,14 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
             <Text style={[styles.emptyStrong, { color: palette.text }]}>SPF</Text>. Add those first
             and we&apos;ll take it from there.
           </Text>
+        ) : products.isError ? (
+          <ErrorState
+            message="We couldn't load your products. Check your connection and try again."
+            onRetry={() => products.refetch()}
+            retrying={products.isFetching}
+          />
+        ) : (
+          <LoadingState />
         )}
       </ScrollView>
 

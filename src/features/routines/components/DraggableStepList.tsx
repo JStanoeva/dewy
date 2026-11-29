@@ -293,6 +293,8 @@ function DraggableRow({
     enabled: draggable,
     // Starts with the first movement, before the scroll view can take the touch.
     minDistance: 0,
+    // Widened on the left, over the card's edge and the gutter, to a 44 target: on the right, the tile takes the touch first.
+    hitSlop: { left: minTouchTarget - dragHandleWidth },
     onActivate: (event) => {
       'worklet';
       drag.start(id, event.absoluteY);

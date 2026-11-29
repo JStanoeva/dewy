@@ -91,7 +91,8 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
     name: ['skinType', 'concerns', 'skinGoals'],
   });
   const hasAny = skinType !== null || concerns.length > 0 || goals.length > 0;
-  const saving = updateSkinDetails.isPending;
+  // Stays busy after a successful save too, so the picks stay locked while the form closes.
+  const saving = updateSkinDetails.isPending || updateSkinDetails.isSuccess;
 
   async function onSubmit(values: SkinDetails) {
     if (!isDirty) {
@@ -144,8 +145,11 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
           </Text>
         </View>
 
-        {/* The picks hold still while saving, so the saved details are the ones on screen. */}
-        <View style={[styles.sections, { pointerEvents: saving ? 'none' : 'auto' }]}>
+        {/* The picks hold still while saving, so the saved details are the ones on screen; TalkBack ignores pointerEvents, so they also leave its view. */}
+        <View
+          importantForAccessibility={saving ? 'no-hide-descendants' : 'auto'}
+          style={[styles.sections, { pointerEvents: saving ? 'none' : 'auto' }]}
+        >
           <Section label="Skin type" hint="Tap again to clear">
             <Controller
               control={control}
