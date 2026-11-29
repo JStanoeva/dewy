@@ -45,7 +45,7 @@ export function ritualSummary(products: readonly Pick<Product, 'category'>[]): s
   );
 }
 
-// What Continue saves: the morning's steps in order, then the evening's.
+// What Start my ritual saves: the morning's steps in order, then the evening's.
 export function firstRitualSteps(
   rituals: Record<Period, readonly RitualProduct[]>,
 ): FirstRitualStep[] {

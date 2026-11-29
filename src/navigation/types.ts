@@ -1,7 +1,6 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 import type { FirstRitualStep } from '@/features/onboarding/utils/firstRituals';
-import type { Category } from '@/features/products/constants';
 import type { ProductStatus } from '@/features/products/types';
 import type { Period } from '@/theme/period';
 
@@ -15,9 +14,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList>;
   ProductDetails: { productId: string };
   // lockStatus hides the I own it / Wishlist control, as onboarding adds owned products only.
-  ProductForm:
-    | { productId?: string; status?: ProductStatus; category?: Category; lockStatus?: boolean }
-    | undefined;
+  ProductForm: { productId?: string; status?: ProductStatus; lockStatus?: boolean } | undefined;
   RoutineStepForm: { period: Period; stepId?: string };
   Settings: undefined;
   SkinDetails: undefined;

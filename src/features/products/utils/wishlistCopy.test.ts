@@ -1,6 +1,5 @@
 import type { Product } from '@/features/products/types';
 import { findWishlistTwin, wishlistCopyOf } from '@/features/products/utils/wishlistCopy';
-import type { LocalDate } from '@/utils/localDate';
 
 const foam: Product = {
   id: 'owned-foam',
@@ -15,7 +14,7 @@ const foam: Product = {
   actives: ['acids'],
   sizeMl: 150,
   startFraction: 0.5,
-  trackedFrom: '2026-11-15' as LocalDate,
+  trackedFrom: '2026-11-15',
   notes: 'Second pump only',
   isFavorite: true,
   lowNotifiedAt: null,

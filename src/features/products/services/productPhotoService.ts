@@ -7,7 +7,7 @@ import { labelReadingSchema, type LabelReading } from '@/features/products/schem
 import { supabase } from '@/lib/supabase';
 
 const bucket = 'product-photos';
-// A square crop at 960 gives 960×960: small to upload, sharp on Details, and read whole by Claude in 3.1b.
+// A square crop at 960 gives 960×960: small to upload, sharp on Details, and read whole by the label reader.
 const photoWidth = 960;
 const signedUrlSeconds = 60 * 60;
 // The function gives Claude 15 s, so the app waits a little longer than that.

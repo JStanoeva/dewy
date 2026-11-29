@@ -34,7 +34,7 @@ function step(
   };
 }
 
-// Saturday's retinol (two tips) and Tuesday's peel (one tip), as on Tora's evenings.
+// Saturday's retinol (two tips) and Tuesday's peel (one tip), as on a real week's evenings.
 const evening = [
   step('peel', 'evening', ['acids'], [2, 5]),
   step('retinol', 'evening', ['retinoid'], [3, 6]),

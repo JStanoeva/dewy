@@ -1,4 +1,4 @@
-import { AppProviders } from '@/app/AppProviders';
+import { AppProviders } from '@/providers/AppProviders';
 import { RenderErrorBoundary } from '@/components/RenderErrorBoundary';
 import { ConfigErrorScreen } from '@/config/ConfigErrorScreen';
 import { envProblems } from '@/config/env';

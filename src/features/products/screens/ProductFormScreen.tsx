@@ -27,7 +27,7 @@ import {
   type LabelStatus,
 } from '@/features/products/components/ProductPhotoField';
 import { SizeField } from '@/features/products/components/SizeField';
-import { categoryDetails, paoMonthsOptions, type Category } from '@/features/products/constants';
+import { categoryDetails, paoMonthsOptions } from '@/features/products/constants';
 import {
   useCreateProduct,
   useReadProductLabel,
@@ -96,7 +96,6 @@ export function ProductFormScreen({ navigation, route }: ProductFormScreenProps)
     <ProductForm
       navigation={navigation}
       status={route.params?.status}
-      category={route.params?.category}
       lockStatus={route.params?.lockStatus}
     />
   );
@@ -143,7 +142,6 @@ type ProductFormProps = {
   navigation: ProductFormScreenProps['navigation'];
   product?: Product;
   status?: ProductStatus;
-  category?: Category;
   lockStatus?: boolean;
 };
 
@@ -154,7 +152,6 @@ function ProductForm({
   navigation,
   product,
   status: initialStatus,
-  category,
   lockStatus = false,
 }: ProductFormProps) {
   const { palette } = useDewyTheme();
@@ -192,7 +189,6 @@ function ProductForm({
           status: initialStatus ?? 'owned',
           name: '',
           brand: '',
-          category,
           packaging: null,
           openedOn: todayLocalDate(),
           paoMonths: null,
