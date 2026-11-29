@@ -205,7 +205,8 @@ async function readLabel(apiKey: string, image: string): Promise<Response> {
   try {
     const message = await anthropic.messages.create({
       model,
-      max_tokens: 1024,
+      // Haiku's thinking shares this cap with the answer, and a reply cut off at it reads as unreadable.
+      max_tokens: 2048,
       output_config: { effort: 'low', format: { type: 'json_schema', schema } },
       system,
       messages: [
