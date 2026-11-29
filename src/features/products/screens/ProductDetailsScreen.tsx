@@ -187,13 +187,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
     if (setFavorite.isPending || deleting) {
       return;
     }
-    setFavorite.mutate(
-      { id: product.id, isFavorite: !product.isFavorite },
-      {
-        onError: () =>
-          Alert.alert("Couldn't save your favourite", 'Check your connection and try again.'),
-      },
-    );
+    setFavorite.mutate({ id: product.id, isFavorite: !product.isFavorite });
   }
 
   // Only old errors are cleared: resetting a running mutation would drop its result.
@@ -226,7 +220,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
     });
   }
 
-  // A failure reopens the sheet, so its error shows even if the sheet was closed while saving.
+  // A failure reopens the sheet with its error while Details is in view; otherwise an Alert says it.
   function moveProductToShelf() {
     if (moveToShelf.isPending) {
       return;
@@ -234,10 +228,26 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
     if (deleteProduct.isError) {
       deleteProduct.reset();
     }
-    moveToShelf.mutate(product.id, {
-      onSuccess: () => setSheetOpen(false),
-      onError: () => setSheetOpen(true),
-    });
+    let shownInSheet = false;
+    moveToShelf
+      .mutateAsync(product.id, {
+        onSuccess: () => setSheetOpen(false),
+        onError: () => {
+          if (navigation.isFocused()) {
+            setSheetOpen(true);
+            shownInSheet = true;
+          }
+        },
+      })
+      .catch(() => {
+        // These callbacks stop once this content unmounts; the promise does not, so a user who left still hears of it.
+        if (!shownInSheet) {
+          Alert.alert(
+            `Couldn't move ${product.name} to your shelf`,
+            'Check your connection and try again.',
+          );
+        }
+      });
   }
 
   function addProductToWishlist() {
@@ -249,21 +259,34 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
     }
     addingNow.current = true;
     wishlistCopyId.current ??= randomUUID();
-    addToWishlist.mutate(
-      { id: wishlistCopyId.current, product, trackedFrom: getRitualDate() },
-      {
-        onSuccess: ({ added, product: copy }) => {
-          addingNow.current = false;
-          wishlistCopyId.current = null;
-          setSheetOpen(false);
-          setWishlistNotice({ added, copyId: copy.id, copyName: copy.name });
+    let shownInSheet = false;
+    addToWishlist
+      .mutateAsync(
+        { id: wishlistCopyId.current, product, trackedFrom: getRitualDate() },
+        {
+          onSuccess: ({ added, product: copy }) => {
+            addingNow.current = false;
+            wishlistCopyId.current = null;
+            setSheetOpen(false);
+            setWishlistNotice({ added, copyId: copy.id, copyName: copy.name });
+          },
+          onError: () => {
+            addingNow.current = false;
+            if (navigation.isFocused()) {
+              setSheetOpen(true);
+              shownInSheet = true;
+            }
+          },
         },
-        onError: () => {
-          addingNow.current = false;
-          setSheetOpen(true);
-        },
-      },
-    );
+      )
+      .catch(() => {
+        if (!shownInSheet) {
+          Alert.alert(
+            `Couldn't add ${product.name} to your wishlist`,
+            'Check your connection and try again.',
+          );
+        }
+      });
   }
 
   function deleteForGood() {
@@ -277,18 +300,28 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
       addToWishlist.reset();
     }
     deletingNow.current = true;
-    deleteProduct.mutate(product.id, {
-      onSuccess: () => {
-        setSheetOpen(false);
-        if (navigation.isFocused()) {
-          navigation.goBack();
+    let shownInSheet = false;
+    deleteProduct
+      .mutateAsync(product.id, {
+        onSuccess: () => {
+          setSheetOpen(false);
+          if (navigation.isFocused()) {
+            navigation.goBack();
+          }
+        },
+        onError: () => {
+          deletingNow.current = false;
+          if (navigation.isFocused()) {
+            setSheetOpen(true);
+            shownInSheet = true;
+          }
+        },
+      })
+      .catch(() => {
+        if (!shownInSheet) {
+          Alert.alert(`Couldn't delete ${product.name}`, 'Check your connection and try again.');
         }
-      },
-      onError: () => {
-        deletingNow.current = false;
-        setSheetOpen(true);
-      },
-    });
+      });
   }
 
   return (

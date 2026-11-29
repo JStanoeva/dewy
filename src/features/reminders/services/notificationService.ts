@@ -68,39 +68,70 @@ export async function requestNotificationPermission() {
 // Each logout counts up, so a swap queued or running for the account that left stops and leaves nothing behind.
 let logouts = 0;
 
-export function currentLogouts() {
-  return logouts;
+let lastChange: Promise<void> = Promise.resolve();
+
+// Swaps and clears each cancel app-wide, so all of them take turns here, whoever asked.
+function queueChange(change: () => Promise<void>) {
+  const run = lastChange.then(change);
+  lastChange = run.catch(() => undefined);
+  return run;
 }
 
 // Swaps every scheduled nudge for the plan, so a removed product or a turned-off nudge leaves nothing behind.
-export async function applyReminderPlan(plan: readonly PlannedReminder[], started: number) {
-  await ensureChannel();
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const reminder of plan) {
+export function applyReminderPlan(plan: readonly PlannedReminder[]) {
+  const started = logouts;
+  return queueChange(async () => {
+    await ensureChannel();
     if (logouts !== started) {
-      break;
+      return;
     }
-    await Notifications.scheduleNotificationAsync({
-      identifier: reminder.id,
-      content: reminder.content,
-      trigger:
-        reminder.trigger.kind === 'daily'
-          ? {
-              type: Notifications.SchedulableTriggerInputTypes.DAILY,
-              hour: reminder.trigger.hour,
-              minute: reminder.trigger.minute,
-              channelId,
-            }
-          : {
-              type: Notifications.SchedulableTriggerInputTypes.DATE,
-              date: reminder.trigger.date,
-              channelId,
-            },
-    });
-  }
-  if (logouts !== started) {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-  }
+    // Android may still be about to deliver a planned Expiring soon nudge whose time has passed, so it stays as it is.
+    const now = Date.now();
+    const due = new Set(
+      plan
+        .filter(
+          (reminder) => reminder.trigger.kind === 'once' && reminder.trigger.date.getTime() <= now,
+        )
+        .map((reminder) => reminder.id),
+    );
+    if (due.size === 0) {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+    } else {
+      for (const { identifier } of await Notifications.getAllScheduledNotificationsAsync()) {
+        if (!due.has(identifier)) {
+          await Notifications.cancelScheduledNotificationAsync(identifier);
+        }
+      }
+    }
+    for (const reminder of plan) {
+      if (logouts !== started) {
+        break;
+      }
+      if (due.has(reminder.id)) {
+        continue;
+      }
+      await Notifications.scheduleNotificationAsync({
+        identifier: reminder.id,
+        content: reminder.content,
+        trigger:
+          reminder.trigger.kind === 'daily'
+            ? {
+                type: Notifications.SchedulableTriggerInputTypes.DAILY,
+                hour: reminder.trigger.hour,
+                minute: reminder.trigger.minute,
+                channelId,
+              }
+            : {
+                type: Notifications.SchedulableTriggerInputTypes.DATE,
+                date: reminder.trigger.date,
+                channelId,
+              },
+      });
+    }
+    if (logouts !== started) {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+    }
+  });
 }
 
 export async function showReminderNow(content: ReminderContent) {
@@ -108,11 +139,14 @@ export async function showReminderNow(content: ReminderContent) {
   await Notifications.scheduleNotificationAsync({ content, trigger: { channelId } });
 }
 
-// After a logout nothing is left: no scheduled nudge, and nothing of Dewy's in the tray.
-export async function clearReminders() {
+// After a logout nothing is left: no scheduled nudge, nothing of Dewy's in the tray, and no tap to replay.
+export function clearReminders() {
   logouts += 1;
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  await Notifications.dismissAllNotificationsAsync();
+  return queueChange(async () => {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.dismissAllNotificationsAsync();
+    Notifications.clearLastNotificationResponse();
+  });
 }
 
 // Calls onTap for the tap that launched Dewy, then for each later one.

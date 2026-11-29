@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { Alert } from 'react-native';
 
 import type { Fullness } from '@/features/products/constants';
 import type { ProductInput } from '@/features/products/schemas/productSchema';
@@ -18,6 +19,7 @@ import {
   updateProduct,
 } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types';
+import type { Profile } from '@/features/profile/types';
 import type { LocalDate } from '@/utils/localDate';
 
 type CreateVariables = {
@@ -27,13 +29,22 @@ type CreateVariables = {
   trackedFrom: LocalDate;
 };
 
+// A logout or an account switch clears the cache, so a save still running checks this before writing to it.
+function cachedAccountId(queryClient: QueryClient) {
+  return queryClient.getQueryData<Profile>(['profile'])?.id;
+}
+
 export function useCreateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input, photoPath, trackedFrom }: CreateVariables) =>
       createProduct(id, input, photoPath, trackedFrom),
+    onMutate: () => ({ accountId: cachedAccountId(queryClient) }),
     // The Shelf lists the newest first, so the saved row goes on top and Save doesn't wait for a refetch.
-    onSuccess: (product) => {
+    onSuccess: (product, _variables, { accountId }) => {
+      if (!accountId || cachedAccountId(queryClient) !== accountId) {
+        return;
+      }
       queryClient.setQueryData<Product[]>(
         ['products'],
         (old) => old && [product, ...old.filter((item) => item.id !== product.id)],
@@ -134,7 +145,11 @@ export function useAddToWishlist() {
   return useMutation({
     mutationFn: ({ id, product, trackedFrom }: AddToWishlistVariables) =>
       addToWishlist(id, product, trackedFrom),
-    onSuccess: ({ added, product }) => {
+    onMutate: () => ({ accountId: cachedAccountId(queryClient) }),
+    onSuccess: ({ added, product }, _variables, { accountId }) => {
+      if (!accountId || cachedAccountId(queryClient) !== accountId) {
+        return;
+      }
       queryClient.setQueryData(['products', product.id], product);
       if (added) {
         queryClient.setQueryData<Product[]>(
@@ -162,11 +177,12 @@ export function useSetFavorite() {
         old ? { ...old, isFavorite } : old,
       );
     },
-    // Only the heart flips back, so an edit or move saved in the meantime stays.
+    // Only the heart flips back, so an edit or move saved in the meantime stays; the dialog shows even after Details has closed.
     onError: (_error, { id, isFavorite }) => {
       queryClient.setQueryData<Product | null>(['products', id], (old) =>
         old ? { ...old, isFavorite: !isFavorite } : old,
       );
+      Alert.alert("Couldn't save your favourite", 'Check your connection and try again.');
     },
     onSuccess: (product) => storeProduct(queryClient, product),
     onSettled: () => {
@@ -182,15 +198,18 @@ export function useDeleteProduct() {
     mutationFn: deleteProduct,
     // The Shelf under Details drops the row first, so it is already gone when Details slides away.
     onMutate: async (id: string) => {
+      const accountId = cachedAccountId(queryClient);
       await queryClient.cancelQueries({ queryKey: ['products'] });
       const previous = queryClient.getQueryData<Product[]>(['products']);
       queryClient.setQueryData<Product[]>(['products'], (old) =>
         old?.filter((product) => product.id !== id),
       );
-      return { previous };
+      return { previous, accountId };
     },
     onError: (_error, _id, context) => {
-      queryClient.setQueryData(['products'], context?.previous);
+      if (context?.accountId && cachedAccountId(queryClient) === context.accountId) {
+        queryClient.setQueryData(['products'], context.previous);
+      }
     },
     // Also after a failure, as two deletes in flight roll back to their own snapshots; steps and ticks go with the product, done stamps stay.
     onSettled: () => {

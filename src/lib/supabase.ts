@@ -8,19 +8,21 @@ import { fetchWithTimeout } from './fetchWithTimeout';
 import { secureSessionStorage } from './secureSessionStorage';
 
 // The fallbacks only keep this import from throwing when env is invalid; App then shows ConfigErrorScreen.
-export const supabase = createClient<Database>(
-  env?.supabaseUrl ?? 'https://invalid.localhost',
-  env?.supabaseKey ?? 'invalid',
-  {
-    auth: {
-      storage: secureSessionStorage,
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-    global: { fetch: fetchWithTimeout },
+const supabaseUrl = env?.supabaseUrl ?? 'https://invalid.localhost';
+
+// supabase-js's own default, so the login already stored on a phone is still found under it.
+export const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
+export const supabase = createClient<Database>(supabaseUrl, env?.supabaseKey ?? 'invalid', {
+  auth: {
+    storage: secureSessionStorage,
+    storageKey: authStorageKey,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
   },
-);
+  global: { fetch: fetchWithTimeout },
+});
 
 AppState.addEventListener('change', (state) => {
   if (state === 'active') {

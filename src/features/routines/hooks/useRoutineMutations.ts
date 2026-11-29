@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import type { Profile } from '@/features/profile/types';
 import type { RoutineStepInput } from '@/features/routines/schemas/routineStepSchema';
 import {
   addRoutineSteps,
@@ -82,6 +83,7 @@ export function useMoveRoutineStep() {
     scope: orderScope,
     // Shows the new order at once. The list is filtered by period wherever it shows, so the period's steps can go last.
     onMutate: async ({ stepIds }) => {
+      const accountId = queryClient.getQueryData<Profile>(['profile'])?.id;
       await queryClient.cancelQueries({ queryKey: ['routineSteps'], exact: true });
       const previous = queryClient.getQueryData<RoutineStep[]>(['routineSteps']);
       queryClient.setQueryData<RoutineStep[]>(['routineSteps'], (old) => {
@@ -94,7 +96,7 @@ export function useMoveRoutineStep() {
         });
         return [...old.filter((step) => !stepIds.includes(step.id)), ...moved];
       });
-      return { previous };
+      return { previous, accountId };
     },
     // Refetches after the last queued order only, so an earlier one can't flash back in between.
     onSuccess: () => {
@@ -104,7 +106,13 @@ export function useMoveRoutineStep() {
     },
     // Not awaited, so the error shows at once; the prefix also turns a step removed elsewhere into "not found".
     onError: (_error, _variables, snapshot) => {
-      queryClient.setQueryData(['routineSteps'], snapshot?.previous);
+      // After a logout or an account switch, the old account's steps stay out of the next one.
+      if (
+        snapshot?.accountId &&
+        queryClient.getQueryData<Profile>(['profile'])?.id === snapshot.accountId
+      ) {
+        queryClient.setQueryData(['routineSteps'], snapshot.previous);
+      }
       queryClient.invalidateQueries({ queryKey: ['routineSteps'] });
     },
   });

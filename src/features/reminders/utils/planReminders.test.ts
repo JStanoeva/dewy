@@ -70,15 +70,25 @@ describe('planReminders', () => {
       now,
     );
     // Opened 8 Jun with 6 months: expires 8 Dec, so two weeks before is 24 Nov.
+    const date = new Date(2026, 10, 24, 8, 0);
     expect(plan[1]).toEqual({
-      id: 'dewy-expiry-serum',
+      id: `dewy-expiry-serum-${date.getTime()}`,
       content: {
         title: 'C-Bright Serum expires in 2 weeks',
         body: 'Best used by 8 Dec.',
         data: { productId: 'serum' },
       },
-      trigger: { kind: 'once', date: new Date(2026, 10, 24, 8, 0) },
+      trigger: { kind: 'once', date },
     });
+  });
+
+  it('gives a warning an edit moved into the past hour a new id, so the old one is not kept', () => {
+    const settings = { ...allOff, expiryAlertsEnabled: true };
+    const halfPastNine = new Date(2026, 10, 24, 9, 30);
+    const before = planReminders(settings, [{ ...serum, openedOn: '2026-06-09' }], halfPastNine);
+    const after = planReminders(settings, [serum], halfPastNine);
+    expect(before[0].id).toBe(`dewy-expiry-serum-${new Date(2026, 10, 25, 9, 0).getTime()}`);
+    expect(after[0].id).toBe(`dewy-expiry-serum-${new Date(2026, 10, 24, 9, 0).getTime()}`);
   });
 
   it('warns at 9:00 while the morning reminder is off', () => {
@@ -86,9 +96,13 @@ describe('planReminders', () => {
     expect(plan[0].trigger).toEqual({ kind: 'once', date: new Date(2026, 10, 24, 9, 0) });
   });
 
-  it('skips a warning whose moment has passed', () => {
-    const later = new Date(2026, 10, 24, 9, 0);
-    expect(planReminders({ ...allOff, expiryAlertsEnabled: true }, [serum], later)).toEqual([]);
+  it('keeps a passed warning for the hour Android may still deliver it, then drops it', () => {
+    const settings = { ...allOff, expiryAlertsEnabled: true };
+    const due = { kind: 'once', date: new Date(2026, 10, 24, 9, 0) };
+    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 9, 0))[0].trigger).toEqual(due);
+    const lastMoment = new Date(2026, 10, 24, 9, 59, 59, 999);
+    expect(planReminders(settings, [serum], lastMoment)[0].trigger).toEqual(due);
+    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 10, 0))).toEqual([]);
   });
 
   it('names each lead and counts calendar days back from a clamped month end', () => {

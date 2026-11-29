@@ -12,7 +12,8 @@ import {
 } from 'react';
 
 import { clearReminders } from '@/features/reminders/services/notificationService';
-import { supabase } from '@/lib/supabase';
+import { secureSessionStorage } from '@/lib/secureSessionStorage';
+import { authStorageKey, supabase } from '@/lib/supabase';
 
 type AuthValue = {
   session: Session | null;
@@ -45,6 +46,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         Image.clearDiskCache();
         // The nudges belong to the account that left; the next one schedules its own.
         clearReminders().catch(() => undefined);
+      } else if (nextUserId === null && userIdRef.current === null) {
+        // A start whose stored login is gone still has the old account's nudges; an offline start keeps its login.
+        secureSessionStorage
+          .getItem(authStorageKey)
+          .then((stored) => {
+            if (stored === null && userIdRef.current === null) {
+              return clearReminders();
+            }
+          })
+          .catch(() => undefined);
       }
       userIdRef.current = nextUserId;
       setSession(nextSession);

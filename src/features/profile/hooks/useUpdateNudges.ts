@@ -30,7 +30,11 @@ export function useUpdateNudges() {
       return { before };
     },
     // Only the fields this change touched go back, so a later change saved in the meantime stays.
-    onError: (_error, _variables, context) => {
+    onError: (_error, { userId }, context) => {
+      // After a logout or an account switch, the old account's values stay out of the next one.
+      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+        return;
+      }
       if (context) {
         queryClient.setQueryData<Profile>(
           ['profile'],
@@ -39,7 +43,11 @@ export function useUpdateNudges() {
       }
     },
     // A refetch started during the save may still carry the old row; while another change waits, the saved row would undo it on screen.
-    onSuccess: async (profile) => {
+    onSuccess: async (profile, { userId }) => {
+      // Checked before the cancel, so after a logout or an account switch the next profile load still lands.
+      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+        return;
+      }
       await queryClient.cancelQueries({ queryKey: ['profile'] });
       if (queryClient.isMutating({ mutationKey: nudgesKey }) === 1) {
         queryClient.setQueryData(['profile'], profile);

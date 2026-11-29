@@ -1,6 +1,8 @@
+import { useNavigation } from '@react-navigation/native';
 import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -40,6 +42,7 @@ const linkSlop = { top: 13, bottom: 13, left: spacing.xs, right: spacing.xs };
 // The Shelf life card's lower half: uses left, the bar, and "Feels off? Adjust".
 export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
   const { palette } = useDewyTheme();
+  const navigation = useNavigation();
   const productUses = useProductUses();
   const lowThreshold = useProfile().data?.lowUsesThreshold ?? defaultLowUsesThreshold;
   const adjust = useAdjustAmount();
@@ -98,20 +101,30 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
       return;
     }
     saving.current = true;
-    adjust.mutate(
-      { id: product.id, startFraction: fullness, trackedFrom: getRitualDate() },
-      {
-        onSuccess: () => {
-          setAdjusting(false);
-          if (linkRef.current) {
-            AccessibilityInfo.sendAccessibilityEvent(linkRef.current, 'focus');
-          }
+    adjust
+      .mutateAsync(
+        { id: product.id, startFraction: fullness, trackedFrom: getRitualDate() },
+        {
+          onSuccess: () => {
+            setAdjusting(false);
+            if (linkRef.current) {
+              AccessibilityInfo.sendAccessibilityEvent(linkRef.current, 'focus');
+            }
+          },
+          onSettled: () => {
+            saving.current = false;
+          },
         },
-        onSettled: () => {
-          saving.current = false;
-        },
-      },
-    );
+      )
+      .catch(() => {
+        // The callbacks above stop once Details closes; the promise does not, so a user who left still hears of it.
+        if (!navigation.isFocused()) {
+          Alert.alert(
+            `Couldn't save how full ${product.name} is`,
+            'Check your connection and try again.',
+          );
+        }
+      });
   }
 
   return (

@@ -8,8 +8,13 @@ export function useFinishOnboarding() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: finishOnboarding,
-    onSuccess: async (onboardingCompletedAt, { nudges }) => {
+    onMutate: () => ({ accountId: queryClient.getQueryData<Profile>(['profile'])?.id }),
+    onSuccess: async (onboardingCompletedAt, { nudges }, { accountId }) => {
       queryClient.invalidateQueries({ queryKey: ['routineSteps'] });
+      // After a logout or an account switch, the old account's answers stay out of the next one.
+      if (!accountId || queryClient.getQueryData<Profile>(['profile'])?.id !== accountId) {
+        return;
+      }
       // A refetch that started before the save would bring back the old null and reopen onboarding.
       await queryClient.cancelQueries({ queryKey: ['profile'] });
       queryClient.setQueryData<Profile>(

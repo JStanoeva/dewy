@@ -4,7 +4,7 @@ import Slider from '@react-native-community/slider';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
@@ -383,14 +383,21 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
     if (!step || moveDisabled) {
       return;
     }
-    moveStep.mutate({
-      period,
-      stepIds: moveStepIds(
-        ritualSteps.map((item) => item.id),
-        step.id,
-        direction,
-      ),
-    });
+    moveStep
+      .mutateAsync({
+        period,
+        stepIds: moveStepIds(
+          ritualSteps.map((item) => item.id),
+          step.id,
+          direction,
+        ),
+      })
+      .catch(() => {
+        // The inline error goes with this screen; the promise still settles, so a user who left still hears of it.
+        if (!navigation.isFocused()) {
+          Alert.alert("Couldn't save the new order", 'Check your connection and try again.');
+        }
+      });
   }
 
   function openRemove() {
@@ -405,19 +412,29 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       return;
     }
     sending.current = true;
-    removeStep.mutate(step.id, {
-      onSuccess: () => {
-        setSheetOpen(false);
-        if (navigation.isFocused()) {
-          navigation.goBack();
+    let shownInSheet = false;
+    removeStep
+      .mutateAsync(step.id, {
+        onSuccess: () => {
+          setSheetOpen(false);
+          if (navigation.isFocused()) {
+            navigation.goBack();
+          }
+        },
+        // Reopens the sheet with its error if it was closed while removing; otherwise the Alert says it.
+        onError: () => {
+          sending.current = false;
+          if (navigation.isFocused()) {
+            setSheetOpen(true);
+            shownInSheet = true;
+          }
+        },
+      })
+      .catch(() => {
+        if (!shownInSheet) {
+          Alert.alert("Couldn't remove the step", 'Check your connection and try again.');
         }
-      },
-      // Reopens the sheet with its error if it was closed while removing.
-      onError: () => {
-        sending.current = false;
-        setSheetOpen(true);
-      },
-    });
+      });
   }
 
   const title = step ? splitLastWord(step.product.name) : null;

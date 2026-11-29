@@ -9,7 +9,11 @@ export function useCompleteOnboarding() {
   return useMutation({
     mutationFn: completeOnboarding,
     // A refetch that started before the save would bring back the old null and reopen onboarding.
-    onSuccess: async (onboardingCompletedAt) => {
+    onSuccess: async (onboardingCompletedAt, userId) => {
+      // Checked before the cancel, so after a logout or an account switch the next profile load still lands.
+      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+        return;
+      }
       await queryClient.cancelQueries({ queryKey: ['profile'] });
       queryClient.setQueryData<Profile>(
         ['profile'],

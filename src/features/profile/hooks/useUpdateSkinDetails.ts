@@ -14,17 +14,21 @@ export function useUpdateSkinDetails() {
     mutationFn: ({ userId, details }: SkinDetailsVariables) => updateSkinDetails(userId, details),
     scope: nudgesScope,
     // Cancels a refetch that may still carry the old details, and touches only these three fields, so a nudge changed meanwhile stays.
-    onSuccess: async (saved) => {
+    onSuccess: async (saved, { userId }) => {
+      // Checked before the cancel, so after a logout or an account switch the next profile load still lands.
+      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+        return;
+      }
       await queryClient.cancelQueries({ queryKey: ['profile'] });
-      queryClient.setQueryData<Profile>(['profile'], (profile) =>
-        profile
-          ? {
-              ...profile,
-              skinType: saved.skinType,
-              concerns: saved.concerns,
-              skinGoals: saved.skinGoals,
-            }
-          : saved,
+      queryClient.setQueryData<Profile>(
+        ['profile'],
+        (profile) =>
+          profile && {
+            ...profile,
+            skinType: saved.skinType,
+            concerns: saved.concerns,
+            skinGoals: saved.skinGoals,
+          },
       );
     },
   });

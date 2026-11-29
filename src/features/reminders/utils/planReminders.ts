@@ -51,7 +51,10 @@ export function timeLabel(value: string) {
   return `${hour}:${String(minute).padStart(2, '0')}`;
 }
 
-// Every nudge the settings and the shelf call for right now; Expiring soon only when it is still ahead.
+// Android 12+ can hold Dewy's inexact alarms back for up to an hour.
+const lateDeliveryMs = 60 * 60 * 1000;
+
+// Every nudge the settings and the shelf call for right now; Expiring soon until an hour after its time.
 export function planReminders(
   settings: ReminderSettings,
   products: readonly ReminderProduct[],
@@ -87,11 +90,12 @@ export function planReminders(
     const date = parseLocalDate(expiresOn);
     date.setDate(date.getDate() - settings.expiryLeadDays);
     date.setHours(at.hour, at.minute, 0, 0);
-    if (date.getTime() <= now.getTime()) {
+    if (date.getTime() <= now.getTime() - lateDeliveryMs) {
       continue;
     }
     plan.push({
-      id: `dewy-expiry-${product.id}`,
+      // The moment is in the id, so a moved warning is a new nudge and the old one is cancelled.
+      id: `dewy-expiry-${product.id}-${date.getTime()}`,
       content: {
         title: `${product.name} expires in ${lead}`,
         body: `Best used by ${formatDayMonth(expiresOn)}.`,
