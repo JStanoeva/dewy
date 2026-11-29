@@ -96,6 +96,13 @@ export function isoWeekday(value: LocalDate): number {
   return ((new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7) + 1;
 }
 
+// Days later, or earlier when negative, on UTC day numbers so DST's 23- and 25-hour days can't skew it.
+export function addDays(value: LocalDate, days: number): LocalDate {
+  const [year, month, day] = dateParts(value);
+  const target = new Date(Date.UTC(year, month - 1, day + days));
+  return `${target.getUTCFullYear()}-${pad(target.getUTCMonth() + 1)}-${pad(target.getUTCDate())}`;
+}
+
 // Calendar months later, clamped to the month end: 31 Aug plus 6 months is 28 Feb, not 3 Mar.
 export function addMonths(value: LocalDate, months: number): LocalDate {
   const [year, month, day] = dateParts(value);

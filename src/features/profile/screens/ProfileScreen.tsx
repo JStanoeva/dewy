@@ -17,7 +17,9 @@ import { defaultLowUsesThreshold } from '@/features/products/utils/usesLeft';
 import { FavouritesSection } from '@/features/profile/components/FavouritesSection';
 import { SkinProfileCard } from '@/features/profile/components/SkinProfileCard';
 import { StatTiles } from '@/features/profile/components/StatTiles';
+import { StreakCard } from '@/features/profile/components/StreakCard';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { useStreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import type { Profile } from '@/features/profile/types';
 import { countNeedAttention } from '@/features/profile/utils/needAttention';
 import { useLocalToday } from '@/hooks/useLocalToday';
@@ -40,6 +42,8 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const products = useProducts();
   // Only feeds Need attention's running low, so a failed count never blocks the screen.
   const productUses = useProductUses();
+  // The streak card has its own loading and error states, so it never blocks the screen.
+  const streakHistory = useStreakHistory();
   const today = useLocalToday();
   const [isSigningOut, setIsSigningOut] = useState(false);
   // isSigningOut only changes on the next render, so two taps in one frame would both sign out.
@@ -58,6 +62,9 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
   );
   const favourites = allProducts.filter((product) => product.isFavorite);
   const loadFailed = (!profile.data && profile.isError) || (!products.data && products.isError);
+  // A refetch after a failure clears isError, so the streak's error card stays while it tries again.
+  const streakFailed =
+    streakHistory.isError || (streakHistory.isFetching && streakHistory.errorUpdatedAt > 0);
 
   function retry() {
     if (profile.isError) {
@@ -66,12 +73,20 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
     if (products.isError) {
       products.refetch();
     }
+    if (streakHistory.isError) {
+      streakHistory.refetch();
+    }
   }
 
   // Local state, so the spinner only shows for a pull and not for background refetches.
   async function handleRefresh() {
     setRefreshing(true);
-    await Promise.all([profile.refetch(), products.refetch(), productUses.refetch()]);
+    await Promise.all([
+      profile.refetch(),
+      products.refetch(),
+      productUses.refetch(),
+      streakHistory.refetch(),
+    ]);
     setRefreshing(false);
   }
 
@@ -120,10 +135,18 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
         />
 
         {profile.data ? (
-          <ProfileHeader
-            profile={profile.data}
-            onOpenSettings={() => navigation.navigate('Settings')}
-          />
+          <>
+            <ProfileHeader
+              profile={profile.data}
+              onOpenSettings={() => navigation.navigate('Settings')}
+            />
+            <StreakCard
+              history={streakHistory.data}
+              failed={streakFailed}
+              retrying={streakHistory.isFetching}
+              onRetry={() => streakHistory.refetch()}
+            />
+          </>
         ) : null}
         {profile.data && products.data ? (
           <>

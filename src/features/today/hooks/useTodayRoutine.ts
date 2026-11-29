@@ -72,8 +72,12 @@ export function useRitualStamps(localDate: LocalDate) {
     // The day travels in the variables, like a tick's, so a stamp still queued or saving when the day moves keeps its own day.
     mutationFn: ({ day, period }: { day: LocalDate; period: Period }) =>
       markRitualDone(day, period),
-    onSuccess: (_data, { day }) =>
-      queryClient.invalidateQueries({ queryKey: ['completions', 'ritualDays', day] }),
+    // The whole prefix, so Profile's streak history picks up the new stamp too.
+    onSuccess: async () => {
+      // A first streak load still in flight would absorb the invalidation and land without this stamp.
+      await queryClient.cancelQueries({ queryKey: ['completions', 'ritualDays', 'history'] });
+      return queryClient.invalidateQueries({ queryKey: ['completions', 'ritualDays'] });
+    },
   });
 
   useEffect(() => {
@@ -141,7 +145,10 @@ export function useToggleCompletion(stepId: string, period: Period, productId: s
     // Refetches once the last tick has settled (this one still counts itself), so an early refetch can't undo a later tick.
     onSettled: () => {
       if (queryClient.isMutating({ mutationKey: ['toggleCompletion'] }) === 1) {
-        queryClient.invalidateQueries({ queryKey: ['completions'] });
+        // Not awaited, so the tick settles now; the cancel restarts a first streak load that would miss an untick.
+        void queryClient
+          .cancelQueries({ queryKey: ['completions', 'ritualDays', 'history'] })
+          .then(() => queryClient.invalidateQueries({ queryKey: ['completions'] }));
       }
     },
   });

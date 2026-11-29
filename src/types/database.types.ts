@@ -262,6 +262,24 @@ export type Database = {
           },
         ]
       }
+      routine_weekday_history: {
+        Row: {
+          effective_from: string
+          user_id: string
+          weekdays: number[]
+        }
+        Insert: {
+          effective_from: string
+          user_id: string
+          weekdays: number[]
+        }
+        Update: {
+          effective_from?: string
+          user_id?: string
+          weekdays?: number[]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

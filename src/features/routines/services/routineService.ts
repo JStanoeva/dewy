@@ -2,9 +2,10 @@ import { z } from 'zod';
 
 import { actives, categories, packagings } from '@/features/products/constants';
 import type { RoutineStepInput } from '@/features/routines/schemas/routineStepSchema';
-import type { RoutineStep } from '@/features/routines/types';
+import type { RoutineStep, WeekdayHistoryEntry } from '@/features/routines/types';
 import { supabase } from '@/lib/supabase';
 import type { Period } from '@/theme/period';
+import { isValidLocalDate } from '@/utils/localDate';
 
 const stepColumns =
   'id, product_id, period, position, weekdays, duration_seconds, wait_minutes, created_at, product:products(name, brand, category, packaging, photo_path, actives)';
@@ -127,6 +128,29 @@ export async function deleteRoutineStep(id: string): Promise<void> {
   if (error) {
     throw error;
   }
+}
+
+// No .min(1): an empty list means no weekday has a step from that date on.
+const weekdayHistoryRowSchema = z.object({
+  effective_from: z.string().refine(isValidLocalDate),
+  weekdays: z.array(z.number().int().min(1).max(7)),
+});
+
+// Fetched newest first, so the 1000-row cap only drops the oldest rows, then returned oldest first.
+export async function listWeekdayHistory(): Promise<WeekdayHistoryEntry[]> {
+  const { data, error } = await supabase
+    .from('routine_weekday_history')
+    .select('effective_from, weekdays')
+    .order('effective_from', { ascending: false })
+    .limit(1000);
+  if (error) {
+    throw error;
+  }
+  return z
+    .array(weekdayHistoryRowSchema)
+    .parse(data)
+    .reverse()
+    .map((row) => ({ effectiveFrom: row.effective_from, weekdays: row.weekdays }));
 }
 
 // stepIds must list every one of the period's steps once, in the new order.

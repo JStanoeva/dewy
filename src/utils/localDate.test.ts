@@ -1,4 +1,5 @@
 import {
+  addDays,
   addMonths,
   daysBetween,
   formatDayMonth,
@@ -148,5 +149,66 @@ describe('addMonths', () => {
 
   it('throws on an invalid date', () => {
     expect(() => addMonths('2026-02-30', 3)).toThrow();
+  });
+});
+
+describe('addDays', () => {
+  it('crosses month and year ends', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
+    expect(addDays('2026-11-29', 365)).toBe('2027-11-29');
+  });
+
+  it('handles leap days', () => {
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDays('2028-02-29', 1)).toBe('2028-03-01');
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
+    expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
+    expect(addDays('2028-01-01', 366)).toBe('2029-01-01');
+  });
+
+  it('goes back with negative days and stays put with zero', () => {
+    expect(addDays('2026-11-29', -6)).toBe('2026-11-23');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(addDays('2026-11-29', -599)).toBe('2025-04-09');
+    expect(addDays('2026-11-29', 0)).toBe('2026-11-29');
+  });
+
+  it('is not skewed by the 2026 DST Sundays', () => {
+    expect(addDays('2026-03-28', 1)).toBe('2026-03-29');
+    expect(addDays('2026-03-29', 1)).toBe('2026-03-30');
+    expect(addDays('2026-03-30', -1)).toBe('2026-03-29');
+    expect(addDays('2026-03-29', -1)).toBe('2026-03-28');
+    expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
+    expect(addDays('2026-10-24', 1)).toBe('2026-10-25');
+    expect(addDays('2026-10-25', 1)).toBe('2026-10-26');
+    expect(addDays('2026-10-26', -1)).toBe('2026-10-25');
+    expect(addDays('2026-10-25', -1)).toBe('2026-10-24');
+    expect(addDays('2026-10-26', -2)).toBe('2026-10-24');
+    expect(addDays('2026-01-10', 181)).toBe('2026-07-10');
+  });
+
+  it('is not skewed by the 2027 DST Sundays', () => {
+    expect(addDays('2027-03-27', 1)).toBe('2027-03-28');
+    expect(addDays('2027-03-28', 1)).toBe('2027-03-29');
+    expect(addDays('2027-03-29', -2)).toBe('2027-03-27');
+    expect(addDays('2027-10-30', 1)).toBe('2027-10-31');
+    expect(addDays('2027-10-31', 1)).toBe('2027-11-01');
+    expect(addDays('2027-11-01', -1)).toBe('2027-10-31');
+    expect(addDays('2027-10-31', -1)).toBe('2027-10-30');
+  });
+
+  it('agrees with daysBetween on every day across two years', () => {
+    for (let days = -400; days <= 400; days += 1) {
+      expect(daysBetween('2026-11-29', addDays('2026-11-29', days))).toBe(days);
+    }
+  });
+
+  it('throws on an invalid date', () => {
+    expect(() => addDays('2026-02-30', 1)).toThrow('Invalid local date');
+    expect(() => addDays('2026-11-1', 1)).toThrow('Invalid local date');
   });
 });

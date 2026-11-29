@@ -2,9 +2,31 @@ import { z } from 'zod';
 
 import { supabase } from '@/lib/supabase';
 import type { Period } from '@/theme/period';
-import type { LocalDate } from '@/utils/localDate';
+import { isValidLocalDate, type LocalDate } from '@/utils/localDate';
+
+export type RitualStamp = { localDate: LocalDate; period: Period };
 
 const ritualDayRowSchema = z.object({ period: z.enum(['morning', 'evening']) });
+const ritualStampRowSchema = z.object({
+  local_date: z.string().refine(isValidLocalDate),
+  period: z.enum(['morning', 'evening']),
+});
+
+// Every done stamp, newest first, so the 1000-row cap only ever drops the oldest days.
+export async function listRitualDays(): Promise<RitualStamp[]> {
+  const { data, error } = await supabase
+    .from('ritual_days')
+    .select('local_date, period')
+    .order('local_date', { ascending: false })
+    .limit(1000);
+  if (error) {
+    throw error;
+  }
+  return z
+    .array(ritualStampRowSchema)
+    .parse(data)
+    .map((row) => ({ localDate: row.local_date, period: row.period }));
+}
 
 // The rituals already stamped done on that ritual day.
 export async function listDonePeriods(localDate: LocalDate): Promise<Period[]> {
