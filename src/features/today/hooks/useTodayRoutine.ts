@@ -69,18 +69,20 @@ export function useRitualStamps(localDate: LocalDate) {
   // A failed write is tried again after the next refetch, while the day is still open.
   const { mutate: stamp } = useMutation({
     scope: ritualDayScope,
-    mutationFn: (period: Period) => markRitualDone(localDate, period),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['completions', 'ritualDays', localDate] }),
+    // The day travels in the variables, like a tick's, so a stamp still queued or saving when the day moves keeps its own day.
+    mutationFn: ({ day, period }: { day: LocalDate; period: Period }) =>
+      markRitualDone(day, period),
+    onSuccess: (_data, { day }) =>
+      queryClient.invalidateQueries({ queryKey: ['completions', 'ritualDays', day] }),
   });
 
   useEffect(() => {
     if (pending) {
       for (const period of pending.split(',') as Period[]) {
-        stamp(period);
+        stamp({ day: localDate, period });
       }
     }
-  }, [pending, stamp, stamps.dataUpdatedAt]);
+  }, [pending, stamp, stamps.dataUpdatedAt, localDate]);
 }
 
 type ToggleVariables = { stepId: string; localDate: LocalDate; wasDone: boolean };

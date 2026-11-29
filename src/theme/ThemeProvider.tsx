@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 
+import type { LocalDate } from '@/utils/localDate';
+
 import { palettes, type Palette, type PaletteName } from './palettes';
 import { followClock, pickRitual, type Period } from './period';
 
@@ -21,11 +23,13 @@ type ThemeValue = {
 
 type RitualValue = {
   ritualPeriod: Period;
+  // Set in the same clock read as the ritual, so Today's day always belongs to the ritual it shows.
+  ritualDate: LocalDate;
   setRitualPeriod: (period: Period) => void;
 };
 
 const ThemeContext = createContext<ThemeValue | null>(null);
-// The ritual Today shows, kept apart so a switch doesn't redraw every screen.
+// The ritual Today shows and its day, kept apart so a switch doesn't redraw every screen.
 const RitualContext = createContext<RitualValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -54,8 +58,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [state.clock],
   );
   const ritual = useMemo(
-    () => ({ ritualPeriod: state.ritual, setRitualPeriod }),
-    [state.ritual, setRitualPeriod],
+    () => ({ ritualPeriod: state.ritual, ritualDate: state.ritualDate, setRitualPeriod }),
+    [state.ritual, state.ritualDate, setRitualPeriod],
   );
 
   return (

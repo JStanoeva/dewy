@@ -5,11 +5,13 @@ describe('followClock', () => {
     expect(followClock(null, new Date(2026, 10, 23, 16, 59))).toEqual({
       clock: 'morning',
       ritual: 'morning',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:morning',
     });
     expect(followClock(null, new Date(2026, 10, 23, 17, 0))).toEqual({
       clock: 'evening',
       ritual: 'evening',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:evening',
     });
   });
@@ -19,17 +21,25 @@ describe('followClock', () => {
     expect(followClock(picked, new Date(2026, 10, 23, 16, 30))).toBe(picked);
   });
 
+  it("keeps a pick's ritual day past midnight", () => {
+    const picked = pickRitual('morning', new Date(2026, 10, 23, 23, 0));
+    expect(followClock(picked, new Date(2026, 10, 24, 0, 30))).toBe(picked);
+    expect(picked.ritualDate).toBe('2026-11-23');
+  });
+
   it('moves both to the clock once the half-day changes', () => {
     const picked = pickRitual('evening', new Date(2026, 10, 23, 10, 0));
     expect(followClock(picked, new Date(2026, 10, 23, 17, 0))).toEqual({
       clock: 'evening',
       ritual: 'evening',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:evening',
     });
     const night = pickRitual('morning', new Date(2026, 10, 23, 23, 0));
     expect(followClock(night, new Date(2026, 10, 24, 5, 0))).toEqual({
       clock: 'morning',
       ritual: 'morning',
+      ritualDate: '2026-11-24',
       slot: '2026-11-24:morning',
     });
   });
@@ -40,12 +50,31 @@ describe('pickRitual', () => {
     expect(pickRitual('evening', new Date(2026, 10, 23, 10, 0))).toEqual({
       clock: 'morning',
       ritual: 'evening',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:morning',
     });
     expect(pickRitual('morning', new Date(2026, 10, 23, 21, 0))).toEqual({
       clock: 'evening',
       ritual: 'morning',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:evening',
+    });
+  });
+
+  it('moves the ritual day on when a pick crosses 05:00 with Dewy open', () => {
+    const night = followClock(null, new Date(2026, 10, 24, 4, 58));
+    expect(night.ritualDate).toBe('2026-11-23');
+    expect(pickRitual('morning', new Date(2026, 10, 24, 5, 10))).toEqual({
+      clock: 'morning',
+      ritual: 'morning',
+      ritualDate: '2026-11-24',
+      slot: '2026-11-24:morning',
+    });
+    expect(pickRitual('evening', new Date(2026, 10, 24, 5, 10))).toEqual({
+      clock: 'morning',
+      ritual: 'evening',
+      ritualDate: '2026-11-24',
+      slot: '2026-11-24:morning',
     });
   });
 
@@ -53,6 +82,7 @@ describe('pickRitual', () => {
     expect(pickRitual('morning', new Date(2026, 10, 24, 1, 0))).toEqual({
       clock: 'evening',
       ritual: 'morning',
+      ritualDate: '2026-11-23',
       slot: '2026-11-23:evening',
     });
   });

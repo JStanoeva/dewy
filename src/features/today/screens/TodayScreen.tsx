@@ -29,7 +29,6 @@ import { useRitualStamps, useTodayRoutine } from '@/features/today/hooks/useToda
 import { loadHiddenTips, saveHiddenTips } from '@/features/today/services/todayTipsService';
 import { todayState, type TodayRoutine } from '@/features/today/utils/buildTodayRoutine';
 import { foldChanges, isFolded, ritualTipIds } from '@/features/today/utils/tipFold';
-import { useRitualDate } from '@/hooks/useLocalToday';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
@@ -67,9 +66,8 @@ function progressLine(routine: TodayRoutine, period: Period) {
 
 export function TodayScreen({ navigation, route }: TodayScreenProps) {
   const { palette, paletteName } = useDewyTheme();
-  const { ritualPeriod: period, setRitualPeriod } = useRitualPeriod();
+  const { ritualPeriod: period, ritualDate: date, setRitualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
-  const date = useRitualDate();
   const profile = useProfile();
   const products = useProducts();
   const { steps, completions, routine } = useTodayRoutine(period, date);

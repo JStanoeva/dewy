@@ -23,8 +23,8 @@ export function getClockSlot(now: Date = new Date()): string {
   return `${getRitualDate(now)}:${getClockPeriod(now)}`;
 }
 
-// The clock's period (colours and greeting) and the ritual Today shows, with the slot they were set in.
-export type ClockState = { clock: Period; ritual: Period; slot: string };
+// The clock's period (colours and greeting), the ritual Today shows and its ritual day, with the slot they were set in.
+export type ClockState = { clock: Period; ritual: Period; ritualDate: LocalDate; slot: string };
 
 // A picked ritual holds until the clock moves into the next half-day; then both follow the clock again.
 export function followClock(current: ClockState | null, now: Date = new Date()): ClockState {
@@ -33,10 +33,15 @@ export function followClock(current: ClockState | null, now: Date = new Date()):
     return current;
   }
   const period = getClockPeriod(now);
-  return { clock: period, ritual: period, slot };
+  return { clock: period, ritual: period, ritualDate: getRitualDate(now), slot };
 }
 
-// Picking a ritual never changes the colours: they come from the clock at that moment.
+// Picking a ritual never changes the colours: they come from the clock at that moment, and so does the ritual day.
 export function pickRitual(ritual: Period, now: Date = new Date()): ClockState {
-  return { clock: getClockPeriod(now), ritual, slot: getClockSlot(now) };
+  return {
+    clock: getClockPeriod(now),
+    ritual,
+    ritualDate: getRitualDate(now),
+    slot: getClockSlot(now),
+  };
 }
