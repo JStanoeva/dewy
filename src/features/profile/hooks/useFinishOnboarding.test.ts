@@ -185,4 +185,26 @@ describe('useFinishOnboarding', () => {
     expect(mockQueryClient.getQueryState(['profile'])?.status).toBe('success');
     expect(mockQueryClient.getQueryData(['profile'])).toEqual(accountB);
   });
+
+  it('fails without waiting for the products refetch it starts', async () => {
+    mockQueryClient.setQueryData(['profile'], accountA);
+    mockQueryClient.setQueryData(['products'], []);
+    // Stands in for onboarding's mounted product list on a stalled connection: its refetch never answers.
+    const products = new QueryObserver(mockQueryClient, {
+      queryKey: ['products'],
+      queryFn: () => new Promise<never[]>(() => undefined),
+      // Fresh until the save's invalidate, so only that invalidate starts a fetch.
+      staleTime: Infinity,
+    });
+    const unsubscribe = products.subscribe(() => undefined);
+    mockFinishOnboarding.mockRejectedValue(new Error('offline'));
+    const outcome = start(finishOnboardingOptions(), answers).then(
+      () => 'saved',
+      () => 'failed',
+    );
+    const first = await Promise.race([outcome, flush().then(() => 'still waiting')]);
+    expect(first).toBe('failed');
+    expect(mockQueryClient.getQueryState(['products'])?.fetchStatus).toBe('fetching');
+    unsubscribe();
+  });
 });

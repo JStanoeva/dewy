@@ -91,5 +91,6 @@ export function routineMeta(
   steps: readonly Pick<RoutineStep, 'durationSeconds' | 'waitMinutes'>[],
 ): string {
   const count = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`;
-  return `${count} · about ${routineMinutes(steps)} min`;
+  // No-break spaces keep "about 1 min" together when a narrow line wraps.
+  return `${count} · about\u00A0${routineMinutes(steps)}\u00A0min`;
 }

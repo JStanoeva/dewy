@@ -3,7 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
@@ -157,6 +157,7 @@ function ProductForm({
   const { palette } = useDewyTheme();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
+  const openedRef = useRef<ViewInstance>(null);
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const uploadPhoto = useUploadProductPhoto();
@@ -327,13 +328,15 @@ function ProductForm({
     }
   }
 
-  // Text fields take focus on error; the type, date and PAO controls can't, so scroll up to them.
+  // Text fields take focus on error; the type, date and PAO controls can't, so the form scrolls to them.
   function onInvalid(fieldErrors: FieldErrors<ProductFormValues>) {
     const first = fieldOrder.find((name) => fieldErrors[name]);
+    // A field left focused would pull the form back to itself when an error line appears, and focusing it again does nothing.
+    Keyboard.dismiss();
     if (first === 'name' || first === 'brand' || first === 'sizeMl' || first === 'notes') {
-      // Android's back key hides the keyboard but keeps focus, and focusing a focused field does nothing.
-      Keyboard.dismiss();
       setFocus(first);
+    } else if (first === 'openedOn' || first === 'paoMonths') {
+      formRef.current?.revealView(openedRef.current);
     } else {
       formRef.current?.scrollToTop();
     }
@@ -500,7 +503,7 @@ function ProductForm({
           </View>
 
           {isOwned ? (
-            <View style={styles.inset}>
+            <View ref={openedRef} style={styles.inset}>
               <View style={styles.openedRow}>
                 <Controller
                   control={control}

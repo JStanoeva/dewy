@@ -129,7 +129,7 @@ describe('routineMinutes', () => {
 describe('routineMeta', () => {
   it('uses the singular for one step', () => {
     expect(routineMeta([{ durationSeconds: 600, waitMinutes: null }])).toBe(
-      '1 step · about 10 min',
+      '1 step · about\u00A010\u00A0min',
     );
   });
 
@@ -141,6 +141,6 @@ describe('routineMeta', () => {
         { durationSeconds: 60, waitMinutes: 10 },
         { durationSeconds: 45, waitMinutes: null },
       ]),
-    ).toBe('4 steps · about 14 min');
+    ).toBe('4 steps · about\u00A014\u00A0min');
   });
 });

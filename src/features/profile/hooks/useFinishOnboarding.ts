@@ -23,6 +23,9 @@ export function useFinishOnboarding() {
       );
     },
     // A product deleted elsewhere fails the save; the list is read again, so Back and Continue send fresh steps.
-    onError: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
+    onError: () => {
+      // Not returned, because the mutation would hold its error until that refetch and its retry settle.
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
   });
 }

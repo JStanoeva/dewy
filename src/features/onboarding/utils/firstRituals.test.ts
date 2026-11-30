@@ -40,12 +40,12 @@ describe('ritualSummary', () => {
       product('d', 'mist'),
       product('e', 'moisturizer'),
     ];
-    expect(ritualSummary(fiveSteps)).toBe('5 steps · about 3 min');
+    expect(ritualSummary(fiveSteps)).toBe('5 steps · about\u00A03\u00A0min');
     // 60 + 60 + 10 = 130 s.
     expect(
       ritualSummary([product('a', 'cleanser'), product('b', 'serum'), product('c', 'mist')]),
-    ).toBe('3 steps · about 3 min');
-    expect(ritualSummary([product('a', 'mist')])).toBe('1 step · about 1 min');
+    ).toBe('3 steps · about\u00A03\u00A0min');
+    expect(ritualSummary([product('a', 'mist')])).toBe('1 step · about\u00A01\u00A0min');
   });
 
   it('says so when a ritual is empty', () => {

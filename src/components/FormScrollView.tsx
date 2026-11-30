@@ -8,14 +8,18 @@ import {
   type LayoutChangeEvent,
   type ScrollViewInstance,
   type StyleProp,
+  type ViewInstance,
   type ViewStyle,
 } from 'react-native';
+
+import { spacing } from '@/theme/tokens';
 
 // Space kept under the focused text line: the rest of its box, a two-line error, and a little air.
 const FIELD_REVEAL_OFFSET = 64;
 
 export type FormScrollViewHandle = {
   revealFocusedField: () => void;
+  revealView: (view: ViewInstance | null) => void;
   scrollToTop: () => void;
 };
 
@@ -64,8 +68,19 @@ export function FormScrollView({
     handleKeyboardResize();
   }
 
+  // Puts a control that can't take focus, such as a row of tiles, just under the top edge with its error below it.
+  function revealView(view: ViewInstance | null) {
+    const content = scrollRef.current?.getInnerViewRef();
+    if (view && content) {
+      view.measureLayout(content, (_left, top) => {
+        scrollRef.current?.scrollTo({ y: Math.max(top - spacing.xl, 0), animated: true });
+      });
+    }
+  }
+
   useImperativeHandle(ref, () => ({
     revealFocusedField,
+    revealView,
     scrollToTop: () => scrollRef.current?.scrollTo({ y: 0, animated: true }),
   }));
 
