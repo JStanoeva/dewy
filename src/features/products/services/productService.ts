@@ -138,7 +138,7 @@ export async function updateProduct(
   return toProduct(productRowSchema.parse(data));
 }
 
-// "Feels off? Adjust": how full it is now, counted from the ritual day it was picked.
+// "Feels off? Adjust": how full it is now; the server restarts the count from the moment it saves.
 export async function adjustAmount(
   id: string,
   startFraction: Fullness,
@@ -172,7 +172,7 @@ export async function markRunningLowNotified(id: string): Promise<boolean> {
 
 const productUsesSchema = z.array(z.object({ product_id: z.string(), uses: z.number() }));
 
-// Each product's ticks since its tracked_from; a product with none is left out, so it reads as 0.
+// Each product's ticks since its count last restarted; a product with none is left out, so it reads as 0.
 export async function listProductUses(): Promise<Record<string, number>> {
   const { data, error } = await supabase.rpc('product_uses');
   if (error) {

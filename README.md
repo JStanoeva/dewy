@@ -73,6 +73,7 @@ On Windows, if PowerShell refuses to run `npm` or `npx` because running scripts 
    16. `016_finish_onboarding_nudges.sql`
    17. `017_skin_details.sql`
    18. `018_routine_weekday_history.sql`
+   19. `019_product_tracked_at.sql`
 
    Run each file once, before anyone signs up. `003_product_photos_storage.sql` creates the private `product-photos` bucket itself, so don't create it by hand.
 
@@ -285,7 +286,7 @@ The `preview` profile in `eas.json` builds an installable Android APK. `app.conf
 #### Read (GET)
 
 - The Shelf fetches all of the user's products with TanStack Query and shows them in the grid. It also reads the use counts from `product_uses()` to flag products running low; pull to refresh fetches them again.
-- Product details fetches one product by its id, and every product's use count in one call to the database function `product_uses()` (its ticks since the count started).
+- Product details fetches one product by its id, and every product's use count in one call to the database function `product_uses()` (its ticks since the count last restarted, by the time each tick was saved).
 - Routines fetches the user's routine steps for both routines, each with its product. The Shelf tags and the Product details chips use the same cached list.
 - Edit step fetches one step by its id.
 - Today reads the cached routine steps and the day's ticks, and keeps only the steps whose days include today's weekday. It also reads the products, which it uses to tell an empty shelf from an empty routine.
@@ -309,7 +310,7 @@ The `preview` profile in `eas.json` builds an installable Android APK. `app.conf
 - **Nudges in Settings:** a switch or a choice saves at once and updates only that column on the profile. The saved profile goes straight into the cache, so the scheduled notifications follow without a refetch. Saves run one at a time in the order they were made; a failed one puts back only what it changed and says "Couldn't save your nudge". A row ignores taps while it saves.
 - **Skin details:** Save sends the skin type, the concerns and the goals together, so a cleared form saves as empty. The saved profile goes straight into the cache, and the form closes on Me with the card already updated. With nothing changed, Save just closes. If the save fails, the form stays open with "Couldn't save your skin details" above Save, and the picks stay as they were.
 - **Move to shelf:** turns a wishlist product into an owned, unopened one.
-- **Adjust the amount:** on Product details, "Feels off? Adjust" opens "How full is it now?". Picking Full, ¾, ½ or ¼ saves it and restarts the use count from today; the tiles are disabled while it saves, and an error shows under them if it fails. A restart also clears the product's running-low mark (below), so the bottle can be announced again.
+- **Adjust the amount:** on Product details, "Feels off? Adjust" opens "How full is it now?". Picking Full, ¾, ½ or ¼ saves it and restarts the use count from that moment, so a step ticked earlier that day no longer counts; the tiles are disabled while it saves, and an error shows under them if it fails. A restart also clears the product's running-low mark (below), so the bottle can be announced again.
 - **Running low mark:** when a tick leaves an owned product at or under the profile's running-low number (5 uses by default), Dewy sets the product's `low_notified_at` with an update that only matches while it is still empty. Only the call that set it shows the notification, so a bottle is announced once, even from two phones. Editing the product with a new "how full" also clears the mark.
 - **Delete product:** after confirmation, the product disappears from the shelf at once and comes back if the delete fails. Its photo is removed from Storage.
 - **Edit step:** tapping a step on Routines opens Edit step to change its days, time and wait. "Move up" and "Move down" reorder the routine through a database function. "Remove step" removes it after a confirmation step; the product stays on the shelf.
@@ -342,7 +343,7 @@ The auth, product, step and skin details forms use React Hook Form with Zod sche
 - **Opened on:** for owned products, a date from 2000 onward and not in the future.
 - **Use within:** required once an opened date is set.
 - **Size:** optional; for owned products, a whole number of ml from 1 to 1000 (multiple rules: "Whole numbers only", "From 1 to 1000 ml"). A wishlist product saves no size.
-- **How full is it?:** one of Full, ¾, ½ or ¼. When editing a product that already has a size, no tile is picked: leaving it keeps the count, and picking one restarts it from today.
+- **How full is it?:** one of Full, ¾, ½ or ¼. When editing a product that already has a size, no tile is picked: leaving it keeps the count, and picking one restarts it from that moment.
 - **Key actives:** any of the four, each at most once.
 - **Notes:** up to 500 characters.
 - **Step product:** one of your owned products must be picked.

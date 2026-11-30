@@ -20,7 +20,7 @@ export type Product = {
   paoMonths: number | null;
   actives: Active[];
   sizeMl: number | null;
-  // How full the bottle was on trackedFrom, the ritual day the uses-left count starts from.
+  // How full the bottle was when the uses-left count last restarted, on the ritual day trackedFrom.
   startFraction: Fullness;
   trackedFrom: LocalDate;
   notes: string | null;

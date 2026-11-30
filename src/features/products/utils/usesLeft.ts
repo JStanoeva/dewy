@@ -10,7 +10,7 @@ export function getStartingUses(sizeMl: number, startFraction: Fullness, categor
   return Math.round((sizeMl * startFraction) / categoryDetails[category].doseMl);
 }
 
-// A save restarts the count from today only with a size and a picked fullness.
+// A save restarts the count from that moment only with a size and a picked fullness.
 export function restartsCount({
   sizeMl,
   startFraction,

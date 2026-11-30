@@ -33,6 +33,7 @@ export type Database = {
           size_ml: number | null
           start_fraction: number
           status: string
+          tracked_at: string | null
           tracked_from: string
           updated_at: string
           user_id: string
@@ -55,6 +56,7 @@ export type Database = {
           size_ml?: number | null
           start_fraction?: number
           status: string
+          tracked_at?: string | null
           tracked_from?: string
           updated_at?: string
           user_id?: string
@@ -77,6 +79,7 @@ export type Database = {
           size_ml?: number | null
           start_fraction?: number
           status?: string
+          tracked_at?: string | null
           tracked_from?: string
           updated_at?: string
           user_id?: string

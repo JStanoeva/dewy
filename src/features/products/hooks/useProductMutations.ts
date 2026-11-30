@@ -74,12 +74,20 @@ function storeProduct(queryClient: QueryClient, product: Product) {
   );
 }
 
+// A restart counts only ticks made after it, so Details shows the new amount before the counts refetch.
+function restartUses(queryClient: QueryClient, id: string) {
+  queryClient.setQueryData<Record<string, number>>(
+    ['completions', 'productUses'],
+    (old) => old && { ...old, [id]: 0 },
+  );
+}
+
 type UpdateVariables = {
   id: string;
   input: ProductInput;
   photoPath: string | null;
   previousPhotoPath: string | null;
-  // The ritual day the count restarts from, or null to keep the count.
+  // The ritual day of a restart of the count, or null to keep the count.
   trackedFrom: LocalDate | null;
 };
 
@@ -89,8 +97,11 @@ export function useUpdateProduct() {
     mutationFn: ({ id, input, photoPath, trackedFrom }: UpdateVariables) =>
       updateProduct(id, input, photoPath, trackedFrom),
     // The replaced or removed photo goes only once the product no longer points to it.
-    onSuccess: (product, { photoPath, previousPhotoPath }) => {
+    onSuccess: (product, { photoPath, previousPhotoPath, trackedFrom }) => {
       storeProduct(queryClient, product);
+      if (trackedFrom) {
+        restartUses(queryClient, product.id);
+      }
       if (previousPhotoPath && previousPhotoPath !== photoPath) {
         removeProductPhoto(previousPhotoPath);
       }
@@ -112,7 +123,10 @@ export function useAdjustAmount() {
   return useMutation({
     mutationFn: ({ id, startFraction, trackedFrom }: AdjustVariables) =>
       adjustAmount(id, startFraction, trackedFrom),
-    onSuccess: (product) => storeProduct(queryClient, product),
+    onSuccess: (product) => {
+      storeProduct(queryClient, product);
+      restartUses(queryClient, product.id);
+    },
     onError: (error, { id }) => {
       if (isProductGoneError(error)) {
         queryClient.setQueryData(['products', id], null);
