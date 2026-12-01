@@ -15,6 +15,8 @@ import { useProfile } from '@/features/profile/hooks/useProfile';
 import { ProfileGateScreen } from '@/features/profile/screens/ProfileGateScreen';
 import { SkinDetailsScreen } from '@/features/profile/screens/SkinDetailsScreen';
 import { RoutineStepFormScreen } from '@/features/routines/screens/RoutineStepFormScreen';
+import { ChangePasswordScreen } from '@/features/settings/screens/ChangePasswordScreen';
+import { EditNameScreen } from '@/features/settings/screens/EditNameScreen';
 import { SettingsScreen } from '@/features/settings/screens/SettingsScreen';
 import { MainTabs } from '@/navigation/MainTabs';
 import type { RootStackParamList } from '@/navigation/types';
@@ -86,6 +88,8 @@ export function RootNavigator() {
               <Stack.Screen name="Main" component={MainTabs} />
               <Stack.Screen name="ProductDetails" component={ProductDetailsScreen} />
               <Stack.Screen name="Settings" component={SettingsScreen} />
+              <Stack.Screen name="EditName" component={EditNameScreen} />
+              <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
               <Stack.Screen
                 name="ProductForm"
                 component={ProductFormScreen}

@@ -17,6 +17,8 @@ export type RootStackParamList = {
   ProductForm: { productId?: string; status?: ProductStatus; lockStatus?: boolean } | undefined;
   RoutineStepForm: { period: Period; stepId?: string };
   Settings: undefined;
+  EditName: undefined;
+  ChangePassword: undefined;
   SkinDetails: undefined;
 };
 

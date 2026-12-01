@@ -1,6 +1,7 @@
 import {
   finishOnboarding,
   getProfile,
+  updateDisplayName,
   updateNudges,
   updateSkinDetails,
 } from '@/features/profile/services/profileService';
@@ -144,6 +145,26 @@ describe('updateSkinDetails', () => {
     await expect(
       updateSkinDetails('u1', { skinType: null, concerns: [], skinGoals: [] }),
     ).rejects.toBe(error);
+  });
+});
+
+describe('updateDisplayName', () => {
+  it('sends only the name and returns the saved profile', async () => {
+    const calls = answerUpdateWith({ ...row, display_name: 'Tora' });
+    const saved = await updateDisplayName('u1', 'Tora');
+    expect(calls.values).toEqual({ display_name: 'Tora' });
+    expect(calls.filter).toEqual(['id', 'u1']);
+    expect(saved).toEqual({ ...profile, displayName: 'Tora' });
+  });
+
+  it('throws the error when the save fails', async () => {
+    const error = { message: 'violates check constraint', code: '23514' };
+    mockFrom.mockReturnValue({
+      update: () => ({
+        eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error }) }) }),
+      }),
+    });
+    await expect(updateDisplayName('u1', 'Tora')).rejects.toBe(error);
   });
 });
 

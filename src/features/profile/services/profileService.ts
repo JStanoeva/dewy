@@ -109,6 +109,19 @@ export async function updateSkinDetails(userId: string, details: SkinDetails): P
   return toProfile(data);
 }
 
+export async function updateDisplayName(userId: string, name: string): Promise<Profile> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', userId)
+    .select(profileColumns)
+    .single();
+  if (error) {
+    throw error;
+  }
+  return toProfile(data);
+}
+
 // Returns the saved timestamp, so the caller can switch the app to the tabs without a refetch.
 export async function completeOnboarding(userId: string): Promise<string> {
   const { data, error } = await supabase

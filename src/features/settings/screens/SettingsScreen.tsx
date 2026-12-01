@@ -85,8 +85,19 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
               { backgroundColor: palette.surface, boxShadow: palette.cardShadow },
             ]}
           >
-            <SettingsRow label="Name" value={profile.data?.displayName ?? ''} divider />
-            <SettingsRow label="Email" value={session?.user.email ?? ''} />
+            <SettingsRow
+              label="Name"
+              value={profile.data?.displayName ?? ''}
+              divider
+              onPress={() => navigation.navigate('EditName')}
+            />
+            <SettingsRow label="Email" value={session?.user.email ?? ''} divider />
+            <SettingsRow
+              label="Password"
+              value="Change"
+              accessibilityLabel="Change password"
+              onPress={() => navigation.navigate('ChangePassword')}
+            />
           </View>
         </View>
 
@@ -114,20 +125,61 @@ type SettingsRowProps = {
   label: string;
   value: string;
   divider?: boolean;
+  accessibilityLabel?: string;
+  // A row that opens a screen is a button with a chevron; without it the row is read-only.
+  onPress?: () => void;
 };
 
-function SettingsRow({ label, value, divider = false }: SettingsRowProps) {
+function SettingsRow({
+  label,
+  value,
+  divider = false,
+  accessibilityLabel = `${label}, ${value}`,
+  onPress,
+}: SettingsRowProps) {
   const { palette } = useDewyTheme();
-
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label}, ${value}`}
-      style={[styles.row, divider && [styles.divider, { borderBottomColor: palette.divider }]]}
-    >
+  const rowStyle = [
+    styles.row,
+    divider && [styles.divider, { borderBottomColor: palette.divider }],
+  ];
+  const content = (
+    <>
       <Text style={[styles.rowLabel, { color: palette.text }]}>{label}</Text>
       <Text style={[styles.rowValue, { color: palette.textMuted }]}>{value}</Text>
-    </View>
+      {onPress ? (
+        <Svg
+          width={16}
+          height={16}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke={palette.textMuted}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <Path d="M9 6l6 6-6 6" />
+        </Svg>
+      ) : null}
+    </>
+  );
+
+  if (!onPress) {
+    return (
+      <View accessible accessibilityLabel={accessibilityLabel} style={rowStyle}>
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [rowStyle, { opacity: pressed ? 0.7 : 1 }]}
+    >
+      {content}
+    </Pressable>
   );
 }
 

@@ -12,16 +12,18 @@ export const formHeaderBottom = headerTop + headerHeight;
 type FormHeaderProps = {
   title: string;
   onClose: () => void;
+  // A pushed screen passes its back label, e.g. "Back to settings", and gets Settings' back chevron instead of ×.
+  backLabel?: string;
 };
 
-// The form modals' header: a round close button, a centred title and a spacer that balances it.
-export function FormHeader({ title, onClose }: FormHeaderProps) {
+// The form screens' header: a round close or back button, a centred title and a spacer that balances it.
+export function FormHeader({ title, onClose, backLabel }: FormHeaderProps) {
   const { palette } = useDewyTheme();
   return (
     <View style={styles.header}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Close"
+        accessibilityLabel={backLabel ?? 'Close'}
         onPress={onClose}
         style={({ pressed }) => [
           styles.iconButton,
@@ -32,7 +34,7 @@ export function FormHeader({ title, onClose }: FormHeaderProps) {
           },
         ]}
       >
-        <CloseIcon color={palette.text} />
+        {backLabel ? <BackIcon color={palette.text} /> : <CloseIcon color={palette.text} />}
       </Pressable>
       <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
       <View style={styles.iconButton} />
@@ -52,6 +54,23 @@ function CloseIcon({ color }: { color: string }) {
       strokeLinecap="round"
     >
       <Path d="M6 6l12 12M18 6L6 18" />
+    </Svg>
+  );
+}
+
+function BackIcon({ color }: { color: string }) {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Path d="M15 18l-6-6 6-6" />
     </Svg>
   );
 }
