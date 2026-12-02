@@ -199,7 +199,7 @@ type ProfileHeaderProps = {
 };
 
 function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
-  const { palette } = useDewyTheme();
+  const { palette, paletteName } = useDewyTheme();
   const initial = Array.from(profile.displayName.trim())[0]?.toUpperCase() ?? '';
   const since = new Date(profile.createdAt).toLocaleDateString('en-US', {
     month: 'short',
@@ -222,7 +222,12 @@ function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
         <Text style={[styles.avatarInitial, { color: palette.onAccent }]}>{initial}</Text>
       </View>
       <View style={styles.headerText}>
-        <Text accessibilityRole="header" style={[styles.name, { color: palette.text }]}>
+        {/* Keyed so a recolour redraws it in full; a recoloured title can lose its descenders. */}
+        <Text
+          key={paletteName}
+          accessibilityRole="header"
+          style={[styles.name, { color: palette.text }]}
+        >
           {profile.displayName}
         </Text>
         <Text style={[styles.since, { color: palette.textMuted }]}>

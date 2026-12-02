@@ -65,7 +65,8 @@ function progressLine(routine: TodayRoutine, period: Period) {
 }
 
 export function TodayScreen({ navigation, route }: TodayScreenProps) {
-  const { palette, paletteName } = useDewyTheme();
+  // The greeting follows the clock; the colours follow the Appearance pick.
+  const { palette, paletteName, clockPeriod } = useDewyTheme();
   const { ritualPeriod: period, ritualDate: date, setRitualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
@@ -198,7 +199,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
         {formatWeekdayDayMonth(date)}
       </Text>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-        {isMorning ? 'Good morning' : 'Good evening'}
+        {clockPeriod === 'morning' ? 'Good morning' : 'Good evening'}
         {name ? (
           <>
             {', '}

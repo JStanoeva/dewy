@@ -14,7 +14,8 @@ import { useDewyTheme } from '@/theme/ThemeProvider';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs() {
-  const { paletteName } = useDewyTheme();
+  // The icon tells the time of day, whatever the Appearance pick.
+  const { clockPeriod } = useDewyTheme();
   // Mounted only for a signed-in, onboarded account, as the nudges are.
   useReminderSync();
   useReminderTaps();
@@ -30,7 +31,7 @@ export function MainTabs() {
         options={{
           title: 'Today',
           tabBarIcon: ({ color }) =>
-            paletteName === 'morning' ? <SunIcon color={color} /> : <MoonIcon color={color} />,
+            clockPeriod === 'morning' ? <SunIcon color={color} /> : <MoonIcon color={color} />,
         }}
       />
       <Tab.Screen

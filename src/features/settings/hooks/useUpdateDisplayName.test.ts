@@ -45,6 +45,7 @@ const accountA: Profile = {
   expiryLeadDays: 14,
   lowAlertsEnabled: true,
   lowUsesThreshold: 5,
+  theme: 'auto',
 };
 const accountB: Profile = { ...accountA, id: 'B', displayName: 'Bea' };
 const savedA: Profile = { ...accountA, displayName: 'Anna' };

@@ -8,6 +8,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -67,7 +68,12 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Path d="M15 18l-6-6 6-6" />
             </Svg>
           </Pressable>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.emphasis }]}>
+          {/* Keyed so a recolour redraws it in full; a recoloured title can lose its descenders. */}
+          <Text
+            key={paletteName}
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.emphasis }]}
+          >
             Settings
           </Text>
         </View>
@@ -99,6 +105,16 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
               onPress={() => navigation.navigate('ChangePassword')}
             />
           </View>
+        </View>
+
+        <View>
+          <Text
+            accessibilityRole="header"
+            style={[styles.sectionLabel, { color: palette.textMuted }]}
+          >
+            Appearance
+          </Text>
+          <AppearanceCard />
         </View>
 
         {profile.data ? (

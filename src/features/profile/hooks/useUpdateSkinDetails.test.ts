@@ -43,6 +43,7 @@ const accountA: Profile = {
   expiryLeadDays: 14,
   lowAlertsEnabled: true,
   lowUsesThreshold: 5,
+  theme: 'auto',
 };
 const accountB: Profile = {
   ...accountA,

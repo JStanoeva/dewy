@@ -8,7 +8,8 @@ const config: ExpoConfig = {
   version: '1.2.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
-  userInterfaceStyle: 'light',
+  // Android's own dialogs follow the phone's dark mode, and Appearance's System pick needs it.
+  userInterfaceStyle: 'automatic',
   android: {
     package: 'com.jstanoeva.dewy',
     adaptiveIcon: {

@@ -3,10 +3,11 @@ import { skinConcerns, skinGoals, skinTypes } from '@/features/profile/constants
 import type { SkinDetails } from '@/features/profile/schemas/skinDetailsSchema';
 import type { NudgeSettings, Profile } from '@/features/profile/types';
 import { supabase } from '@/lib/supabase';
+import { parseAppearance, type Appearance } from '@/theme/appearance';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
 const profileColumns =
-  'id, display_name, created_at, skin_type, concerns, skin_goals, onboarding_completed_at, morning_reminder_enabled, morning_reminder_time, evening_reminder_enabled, evening_reminder_time, expiry_alerts_enabled, expiry_lead_days, low_alerts_enabled, low_uses_threshold';
+  'id, display_name, created_at, skin_type, concerns, skin_goals, onboarding_completed_at, morning_reminder_enabled, morning_reminder_time, evening_reminder_enabled, evening_reminder_time, expiry_alerts_enabled, expiry_lead_days, low_alerts_enabled, low_uses_threshold, theme';
 
 type ProfileRow = Pick<
   Tables<'profiles'>,
@@ -25,6 +26,7 @@ type ProfileRow = Pick<
   | 'expiry_lead_days'
   | 'low_alerts_enabled'
   | 'low_uses_threshold'
+  | 'theme'
 >;
 
 // The profile feeds the root gate, so a value this app version does not know is left out instead of failing.
@@ -49,6 +51,7 @@ function toProfile(row: ProfileRow): Profile {
     expiryLeadDays: row.expiry_lead_days,
     lowAlertsEnabled: row.low_alerts_enabled,
     lowUsesThreshold: row.low_uses_threshold,
+    theme: parseAppearance(row.theme),
   };
 }
 
@@ -113,6 +116,19 @@ export async function updateDisplayName(userId: string, name: string): Promise<P
   const { data, error } = await supabase
     .from('profiles')
     .update({ display_name: name })
+    .eq('id', userId)
+    .select(profileColumns)
+    .single();
+  if (error) {
+    throw error;
+  }
+  return toProfile(data);
+}
+
+export async function updateTheme(userId: string, theme: Appearance): Promise<Profile> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ theme })
     .eq('id', userId)
     .select(profileColumns)
     .single();

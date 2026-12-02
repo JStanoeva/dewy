@@ -29,13 +29,22 @@ const profileSplashCapMs = 5000;
 
 export function RootNavigator() {
   const { session, isRestoring } = useAuth();
-  const { palette, paletteName } = useDewyTheme();
+  const { palette, paletteName, appearanceUserId } = useDewyTheme();
   const profile = useProfile(session !== null);
   const [navigationReady, setNavigationReady] = useState(false);
   const [splashCapped, setSplashCapped] = useState(false);
 
+  // The first screen waits until the colours follow this account's saved pick.
+  const awaitingAppearance =
+    profile.data !== undefined &&
+    profile.data.id === session?.user.id &&
+    appearanceUserId !== profile.data.id;
   // Only before the first screen: later loads (after a sign-in) show the gate's loader.
-  const holdSplash = !navigationReady && !splashCapped && session !== null && profile.isPending;
+  const holdSplash =
+    !navigationReady &&
+    !splashCapped &&
+    session !== null &&
+    (profile.isPending || awaitingAppearance);
 
   useEffect(() => {
     if (!holdSplash) {
@@ -70,7 +79,7 @@ export function RootNavigator() {
               component={AuthScreen}
               options={{ animationTypeForReplace: 'pop' }}
             />
-          ) : !profile.data ? (
+          ) : !profile.data || awaitingAppearance ? (
             <Stack.Screen name="ProfileGate" component={ProfileGateScreen} />
           ) : profile.data.onboardingCompletedAt === null ? (
             <Stack.Group navigationKey={session.user.id}>

@@ -1,4 +1,5 @@
 import type { SkinConcern, SkinGoal, SkinType } from '@/features/profile/constants';
+import type { Appearance } from '@/theme/appearance';
 
 export type Profile = {
   id: string;
@@ -20,6 +21,8 @@ export type Profile = {
   lowAlertsEnabled: boolean;
   // Also what "running low" means on the Shelf and Details, whether or not the nudge is on.
   lowUsesThreshold: number;
+  // The Appearance pick; the root applies it when it changes, so a login or another phone's pick arrives.
+  theme: Appearance;
 };
 
 // The four nudges' switches and choices, as onboarding step 3 saves them.

@@ -4,6 +4,7 @@ import {
   updateDisplayName,
   updateNudges,
   updateSkinDetails,
+  updateTheme,
 } from '@/features/profile/services/profileService';
 
 const mockFrom = jest.fn();
@@ -32,6 +33,7 @@ const row = {
   expiry_lead_days: 14,
   low_alerts_enabled: false,
   low_uses_threshold: 5,
+  theme: 'dark',
 };
 
 const profile = {
@@ -50,6 +52,7 @@ const profile = {
   expiryLeadDays: 14,
   lowAlertsEnabled: false,
   lowUsesThreshold: 5,
+  theme: 'dark',
 };
 
 // Records the update's values and filter, and answers its select with the given row.
@@ -103,6 +106,35 @@ describe('getProfile', () => {
     expect(loaded.skinType).toBeNull();
     expect(loaded.concerns).toEqual(['sensitivity', 'dark_spots']);
     expect(loaded.skinGoals).toEqual(['glow', 'smooth']);
+  });
+
+  it('reads a theme it does not know as Dewy', async () => {
+    mockFrom.mockReturnValue({
+      select: () => ({
+        single: () => Promise.resolve({ data: { ...row, theme: 'sepia' }, error: null }),
+      }),
+    });
+    expect((await getProfile()).theme).toBe('auto');
+  });
+});
+
+describe('updateTheme', () => {
+  it('sends only the theme and returns the saved profile', async () => {
+    const calls = answerUpdateWith({ ...row, theme: 'system' });
+    const saved = await updateTheme('u1', 'system');
+    expect(calls.values).toEqual({ theme: 'system' });
+    expect(calls.filter).toEqual(['id', 'u1']);
+    expect(saved).toEqual({ ...profile, theme: 'system' });
+  });
+
+  it('throws the error when the save fails', async () => {
+    const error = { message: 'Network request failed' };
+    mockFrom.mockReturnValue({
+      update: () => ({
+        eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error }) }) }),
+      }),
+    });
+    await expect(updateTheme('u1', 'light')).rejects.toBe(error);
   });
 });
 
