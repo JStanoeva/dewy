@@ -8,7 +8,7 @@ type StatTilesProps = {
   ownedCount: number;
   attentionCount: number;
   wishlistCount: number;
-  onOpenShelf: (tab: ProductStatus) => void;
+  onOpenShelf: (tab: ProductStatus, filter?: 'attention') => void;
 };
 
 export function StatTiles({
@@ -28,9 +28,9 @@ export function StatTiles({
       <StatTile
         count={attentionCount}
         label={attentionCount === 1 ? 'needs attention' : 'need attention'}
-        hint="Opens your shelf"
+        hint={attentionCount > 0 ? 'Shows them on your shelf' : 'Opens your shelf'}
         highlight={attentionCount > 0}
-        onPress={() => onOpenShelf('owned')}
+        onPress={() => onOpenShelf('owned', attentionCount > 0 ? 'attention' : undefined)}
       />
       <StatTile
         count={wishlistCount}

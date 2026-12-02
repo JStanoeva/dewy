@@ -1,8 +1,10 @@
+import Feather from '@expo/vector-icons/Feather';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import {
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -24,6 +26,7 @@ import {
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { useProducts, useProductUses } from '@/features/products/hooks/useProducts';
 import type { Product, ProductStatus } from '@/features/products/types';
+import { needsAttention } from '@/features/products/utils/needsAttention';
 import { getShelfLife } from '@/features/products/utils/shelfLife';
 import {
   defaultLowUsesThreshold,
@@ -35,9 +38,21 @@ import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { RootStackParamList, ShelfStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+import {
+  fixedWidthMaxFontScale,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  radii,
+  spacing,
+} from '@/theme/tokens';
 
 const gridGap = spacing.lg;
+const titleLineHeight = fontSizes.titleLarge * 1.1;
+
+// The chip row's categories, or the Needs attention circle's list, which no chip shares.
+type ShelfFilter = CategoryFilter | 'attention';
 
 type ShelfScreenProps = CompositeScreenProps<
   NativeStackScreenProps<ShelfStackParamList, 'Shelf'>,
@@ -48,6 +63,13 @@ function countLabel(count: number) {
   return `${count} ${count === 1 ? 'product' : 'products'}`;
 }
 
+function attentionLabel(count: number, caughtUp: boolean) {
+  if (caughtUp) {
+    return 'No products need attention';
+  }
+  return count === 1 ? '1 product needs attention' : `${count} products need attention`;
+}
+
 export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const { palette } = useDewyTheme();
   const insets = useSafeAreaInsets();
@@ -55,15 +77,15 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const products = useProducts();
   // Only feeds the AM / PM tags, so the shelf shows no loading or error state for it.
   const routineSteps = useRoutineSteps();
-  // Like the tags, a failed count just shows no running low.
+  // A failed count shows no running low; only the emptied Needs attention view waits for it.
   const productUses = useProductUses();
   const lowThreshold = useProfile().data?.lowUsesThreshold ?? defaultLowUsesThreshold;
   const [chosenStatus, setChosenStatus] = useState<ProductStatus>('owned');
-  const [chosenCategory, setChosenCategory] = useState<CategoryFilter>('all');
-  // A Profile tile's tab, with All, wins until the switch or a chip is touched, so the same tile works again.
+  const [chosenFilter, setChosenFilter] = useState<ShelfFilter>('all');
+  // A Profile tile's view wins until the switch, a chip or the circle is touched, so the same tile works again.
   const initialTab = route.params?.initialTab;
   const status = initialTab ?? chosenStatus;
-  const category: CategoryFilter = initialTab ? 'all' : chosenCategory;
+  const filter: ShelfFilter = initialTab ? (route.params?.initialFilter ?? 'all') : chosenFilter;
   const [refreshing, setRefreshing] = useState(false);
 
   const today = useLocalToday();
@@ -92,9 +114,22 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   ]
     .filter(Boolean)
     .join(' · ');
-  const visible = (products.data ?? []).filter(
-    (product) => product.status === status && (category === 'all' || product.category === category),
+  // The circle's number and its list are the same array, the rule Me's tile counts with.
+  const attentionProducts = owned.filter((product) =>
+    needsAttention(product, productUses.data, lowThreshold, today),
   );
+  const attentionOn = filter === 'attention';
+  // Like "All caught up" below, the tick waits until running low could be checked.
+  const caughtUp = attentionProducts.length === 0 && productUses.data !== undefined;
+  const showAttention =
+    products.data !== undefined &&
+    status === 'owned' &&
+    (attentionProducts.length > 0 || attentionOn);
+  const visible = attentionOn
+    ? attentionProducts
+    : (products.data ?? []).filter(
+        (product) => product.status === status && (filter === 'all' || product.category === filter),
+      );
   const cardWidth = (width - spacing.screen * 2 - gridGap) / 2;
 
   function handleStatusChange(next: ProductStatus) {
@@ -102,14 +137,14 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
       return;
     }
     setChosenStatus(next);
-    setChosenCategory('all');
-    navigation.setParams({ initialTab: undefined });
+    setChosenFilter('all');
+    navigation.setParams({ initialTab: undefined, initialFilter: undefined });
   }
 
-  function handleCategoryChange(next: CategoryFilter) {
+  function handleFilterChange(next: ShelfFilter) {
     setChosenStatus(status);
-    setChosenCategory(next);
-    navigation.setParams({ initialTab: undefined });
+    setChosenFilter(next);
+    navigation.setParams({ initialTab: undefined, initialFilter: undefined });
   }
 
   // Local state, so the spinner only shows for a pull and not for background refetches.
@@ -123,9 +158,41 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const header = (
     <View style={visible.length > 0 && styles.headerAboveGrid}>
       <View style={styles.inset}>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-          Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf</Text>
-        </Text>
+        <View style={styles.titleRow}>
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+            Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf</Text>
+          </Text>
+          {showAttention ? (
+            <Pressable
+              accessibilityRole="togglebutton"
+              accessibilityLabel={attentionLabel(attentionProducts.length, caughtUp)}
+              accessibilityHint={attentionOn ? 'Shows all products' : 'Shows only these products'}
+              accessibilityState={{ checked: attentionOn }}
+              onPress={() => handleFilterChange(attentionOn ? 'all' : 'attention')}
+              style={({ pressed }) => [
+                styles.attention,
+                {
+                  backgroundColor: attentionOn ? palette.ink : palette.attentionTile,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              {caughtUp ? (
+                <Feather name="check" size={20} color={palette.background} />
+              ) : (
+                <Text
+                  maxFontSizeMultiplier={fixedWidthMaxFontScale}
+                  style={[
+                    styles.attentionCount,
+                    { color: attentionOn ? palette.background : palette.text },
+                  ]}
+                >
+                  {attentionProducts.length}
+                </Text>
+              )}
+            </Pressable>
+          ) : null}
+        </View>
         {products.data ? (
           <>
             <Text style={[styles.summary, { color: palette.textMuted }]}>
@@ -151,8 +218,8 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
           <CategoryChips
             key={status}
             options={categoryFilterOptions}
-            value={category}
-            onChange={handleCategoryChange}
+            value={attentionOn ? undefined : filter}
+            onChange={handleFilterChange}
             revealSelected
           />
         </View>
@@ -185,7 +252,17 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={styles.inset}>
-            {products.data ? (
+            {!products.data ? (
+              products.isError ? (
+                <ErrorState
+                  message="We couldn't load your shelf. Check your connection and try again."
+                  onRetry={() => products.refetch()}
+                  retrying={products.isFetching}
+                />
+              ) : (
+                <LoadingState />
+              )
+            ) : !attentionOn ? (
               <EmptyState
                 title="Nothing here yet"
                 message="Add a product and it will show up on this shelf."
@@ -194,11 +271,18 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
                   onPress: () => navigation.navigate('ProductForm', { status }),
                 }}
               />
-            ) : products.isError ? (
+            ) : productUses.data ? (
+              // Only claimed once running low could be checked; a failed refetch keeps its counts.
+              <EmptyState
+                title="All caught up"
+                message="Nothing on your shelf is expiring soon or running low."
+                action={{ label: 'Show all products', onPress: () => handleFilterChange('all') }}
+              />
+            ) : productUses.isError ? (
               <ErrorState
-                message="We couldn't load your shelf. Check your connection and try again."
-                onRetry={() => products.refetch()}
-                retrying={products.isFetching}
+                message="We couldn't check what's running low. Check your connection and try again."
+                onRetry={() => productUses.refetch()}
+                retrying={productUses.isFetching}
               />
             ) : (
               <LoadingState />
@@ -240,12 +324,32 @@ const styles = StyleSheet.create({
   headerAboveGrid: {
     marginBottom: 18,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+  },
   title: {
+    flex: 1,
     overflow: 'visible',
     fontFamily: fonts.display,
     fontSize: fontSizes.titleLarge,
-    lineHeight: fontSizes.titleLarge * 1.1,
+    lineHeight: titleLineHeight,
     letterSpacing: letterSpacings.title,
+  },
+  attention: {
+    alignSelf: 'center',
+    width: minTouchTarget,
+    height: minTouchTarget,
+    // Pulled into the title's line, so showing or hiding it never moves the summary below.
+    marginVertical: (titleLineHeight - minTouchTarget) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.pill,
+  },
+  attentionCount: {
+    fontFamily: fonts.display,
+    fontSize: fontSizes.subSection,
   },
   titleItalic: {
     fontFamily: fonts.displayItalic,

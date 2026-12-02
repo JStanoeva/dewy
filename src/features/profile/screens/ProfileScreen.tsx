@@ -13,6 +13,7 @@ import { Screen } from '@/components/Screen';
 import { signOut } from '@/features/auth/services/authService';
 import { useProducts, useProductUses } from '@/features/products/hooks/useProducts';
 import type { ProductStatus } from '@/features/products/types';
+import { needsAttention } from '@/features/products/utils/needsAttention';
 import { defaultLowUsesThreshold } from '@/features/products/utils/usesLeft';
 import { FavouritesSection } from '@/features/profile/components/FavouritesSection';
 import { SkinProfileCard } from '@/features/profile/components/SkinProfileCard';
@@ -21,7 +22,6 @@ import { StreakCard } from '@/features/profile/components/StreakCard';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useStreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import type { Profile } from '@/features/profile/types';
-import { countNeedAttention } from '@/features/profile/utils/needAttention';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { MainTabParamList, MeStackParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -54,12 +54,10 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
 
   const allProducts = products.data ?? [];
   const ownedCount = allProducts.filter((product) => product.status === 'owned').length;
-  const attentionCount = countNeedAttention(
-    allProducts,
-    productUses.data,
-    profile.data?.lowUsesThreshold ?? defaultLowUsesThreshold,
-    today,
-  );
+  const lowThreshold = profile.data?.lowUsesThreshold ?? defaultLowUsesThreshold;
+  const attentionCount = allProducts.filter((product) =>
+    needsAttention(product, productUses.data, lowThreshold, today),
+  ).length;
   const favourites = allProducts.filter((product) => product.isFavorite);
   const loadFailed = (!profile.data && profile.isError) || (!products.data && products.isError);
   // A refetch after a failure clears isError, so the streak's error card stays while it tries again.
@@ -90,8 +88,8 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
     setRefreshing(false);
   }
 
-  function openShelf(initialTab: ProductStatus) {
-    navigation.navigate('ShelfTab', { screen: 'Shelf', params: { initialTab } });
+  function openShelf(initialTab: ProductStatus, initialFilter?: 'attention') {
+    navigation.navigate('ShelfTab', { screen: 'Shelf', params: { initialTab, initialFilter } });
   }
 
   async function handleLogOut() {

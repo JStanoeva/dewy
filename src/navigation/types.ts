@@ -31,7 +31,8 @@ export type MainTabParamList = {
 };
 
 export type ShelfStackParamList = {
-  Shelf: { initialTab?: ProductStatus } | undefined;
+  // Set by Me's tiles; the Shelf shows that view until its switch, a chip or the circle is touched.
+  Shelf: { initialTab?: ProductStatus; initialFilter?: 'attention' } | undefined;
 };
 
 export type RoutinesStackParamList = {
