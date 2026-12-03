@@ -224,7 +224,11 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
           }
           style={styles.progress}
         >
-          <RitualProgressArc period={period} steps={routine.steps} />
+          <RitualProgressArc
+            key={`${period}-${date}-${routine.total}`}
+            period={period}
+            steps={routine.steps}
+          />
           <View style={styles.progressText}>
             <Text style={[styles.count, { color: palette.text }]}>
               {routine.done} <Text style={[styles.countOf, { color: palette.emphasis }]}>of</Text>{' '}

@@ -2,6 +2,7 @@ import { categoryDetails } from '@/features/products/constants';
 import type { Product } from '@/features/products/types';
 import {
   countedPeriods,
+  daysTint,
   durationStops,
   formatDuration,
   moveStepIds,
@@ -174,6 +175,19 @@ describe('countedPeriods', () => {
     expect(countedPeriods(['morning', 'evening'], ['morning'])).toEqual(['evening']);
     expect(countedPeriods(['morning'], ['morning'])).toEqual([]);
     expect(countedPeriods([], [])).toEqual([]);
+  });
+});
+
+describe('daysTint', () => {
+  it('takes the one counted ritual, and Morning when none counts', () => {
+    expect(daysTint(['morning'])).toBe('morning');
+    expect(daysTint(['evening'])).toBe('evening');
+    expect(daysTint([])).toBe('morning');
+  });
+
+  it('splits only when both rituals count', () => {
+    expect(daysTint(['morning', 'evening'])).toBe('both');
+    expect(daysTint(countedPeriods(['morning', 'evening'], ['morning']))).toBe('evening');
   });
 });
 

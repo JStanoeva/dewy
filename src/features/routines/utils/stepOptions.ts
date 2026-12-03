@@ -75,6 +75,14 @@ export function countedPeriods(ticked: readonly Period[], locked: readonly Perio
   return ritualOrder.filter((period) => ticked.includes(period) && !locked.includes(period));
 }
 
+// The days' colour: the counted ritual's, split when both count, and Morning's when none does.
+export function daysTint(counted: readonly Period[]): Period | 'both' {
+  if (counted.length === 2) {
+    return 'both';
+  }
+  return counted[0] === 'evening' ? 'evening' : 'morning';
+}
+
 // The ritual's ids with one step swapped with its neighbour; unchanged at either end.
 export function moveStepIds(ids: readonly string[], id: string, direction: 'up' | 'down') {
   const from = ids.indexOf(id);

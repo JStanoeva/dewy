@@ -41,6 +41,7 @@ import { createStepConflict } from '@/features/routines/services/routineService'
 import type { RoutineStep } from '@/features/routines/types';
 import {
   countedPeriods,
+  daysTint,
   durationStops,
   everyDay,
   formatDuration,
@@ -540,7 +541,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
             name="weekdays"
             render={({ field, fieldState }) => (
               <WeekdaySelector
-                period={counted.length === 1 && counted[0] === 'evening' ? 'evening' : 'morning'}
+                tint={daysTint(counted)}
                 value={field.value}
                 onToggleDay={(day) =>
                   setWeekdays((current) =>

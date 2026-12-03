@@ -1,4 +1,11 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { categoryDetails } from '@/features/products/constants';
@@ -20,6 +27,20 @@ export function TodayStepRow({ item, localDate, onOpenProduct }: TodayStepRowPro
   const { palette } = useDewyTheme();
   const toggle = useToggleCompletion(item.step.id, item.step.period, item.step.productId);
   const { step, number, done } = item;
+  const scale = useSharedValue(1);
+  // Set by an accepted tick, so only the user's own tick pops; a flip-back, a refetch or an untick redraws at once.
+  const tapped = useRef(false);
+  const checkStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  useEffect(() => {
+    scale.set(
+      done && tapped.current
+        ? withSequence(withTiming(1.15, { duration: 100 }), withTiming(1, { duration: 150 }))
+        : 1,
+    );
+    tapped.current = false;
+  }, [done, scale]);
+
   const accessibilityLabel = [
     `Step ${number}`,
     categoryDetails[step.product.category].stepKind,
@@ -38,7 +59,11 @@ export function TodayStepRow({ item, localDate, onOpenProduct }: TodayStepRowPro
           onOpenProduct();
         }
       }}
-      onPress={() => toggle(localDate)}
+      onPress={() => {
+        if (toggle(localDate)) {
+          tapped.current = true;
+        }
+      }}
       onLongPress={onOpenProduct}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
@@ -47,13 +72,14 @@ export function TodayStepRow({ item, localDate, onOpenProduct }: TodayStepRowPro
         number={number}
         done={done}
         accessory={
-          <View
+          <Animated.View
             style={[
               styles.check,
               {
                 borderColor: done ? palette.accentStrong : palette.uncheckedRing,
                 backgroundColor: done ? palette.accentStrong : 'transparent',
               },
+              checkStyle,
             ]}
           >
             {done ? (
@@ -70,7 +96,7 @@ export function TodayStepRow({ item, localDate, onOpenProduct }: TodayStepRowPro
                 <Path d="M5 12.5l4.5 4.5L19 7.5" />
               </Svg>
             ) : null}
-          </View>
+          </Animated.View>
         }
       />
     </Pressable>

@@ -1,9 +1,10 @@
 import Feather from '@expo/vector-icons/Feather';
-import type { CompositeScreenProps } from '@react-navigation/native';
+import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -24,8 +25,10 @@ import {
   type CategoryFilter,
 } from '@/features/products/components/CategoryChips';
 import { ProductCard } from '@/features/products/components/ProductCard';
+import { ShelfSearchField } from '@/features/products/components/ShelfSearchField';
 import { useProducts, useProductUses } from '@/features/products/hooks/useProducts';
 import type { Product, ProductStatus } from '@/features/products/types';
+import { matchesSearch } from '@/features/products/utils/matchesSearch';
 import { needsAttention } from '@/features/products/utils/needsAttention';
 import { getShelfLife } from '@/features/products/utils/shelfLife';
 import {
@@ -82,10 +85,16 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const lowThreshold = useProfile().data?.lowUsesThreshold ?? defaultLowUsesThreshold;
   const [chosenStatus, setChosenStatus] = useState<ProductStatus>('owned');
   const [chosenFilter, setChosenFilter] = useState<ShelfFilter>('all');
-  // A Profile tile's view wins until the switch, a chip or the circle is touched, so the same tile works again.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  // The chip hidden under the field, handed back when the circle turns off while searching.
+  const [searchChip, setSearchChip] = useState<CategoryFilter>('all');
+  // A Profile tile's view wins until the switch, a chip, the circle or Search is touched, so the same tile works again.
   const initialTab = route.params?.initialTab;
   const status = initialTab ?? chosenStatus;
   const filter: ShelfFilter = initialTab ? (route.params?.initialFilter ?? 'all') : chosenFilter;
+  // A tile's view shows exactly what it counted, so the search stays closed under it.
+  const searching = searchOpen && !initialTab;
   const [refreshing, setRefreshing] = useState(false);
 
   const today = useLocalToday();
@@ -125,25 +134,63 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
     products.data !== undefined &&
     status === 'owned' &&
     (attentionProducts.length > 0 || attentionOn);
-  const visible = attentionOn
+  // While searching, the hidden chip is set aside but kept, and the circle's list stays its own.
+  const unsearched = attentionOn
     ? attentionProducts
     : (products.data ?? []).filter(
-        (product) => product.status === status && (filter === 'all' || product.category === filter),
+        (product) =>
+          product.status === status &&
+          (searching || filter === 'all' || product.category === filter),
       );
+  const visible = searching
+    ? unsearched.filter((product) => matchesSearch(product, searchText))
+    : unsearched;
+  const circleOffFilter: ShelfFilter = searching ? searchChip : 'all';
+  const searchedList = attentionOn
+    ? 'Nothing that needs attention'
+    : status === 'owned'
+      ? 'Nothing you own'
+      : 'Nothing on your wishlist';
   const cardWidth = (width - spacing.screen * 2 - gridGap) / 2;
+
+  // Leaving the Shelf (a card, the + button, another tab) closes the search's keyboard; the field stays.
+  useFocusEffect(useCallback(() => () => Keyboard.dismiss(), []));
+
+  function closeSearch() {
+    Keyboard.dismiss();
+    setSearchOpen(false);
+    setSearchText('');
+  }
 
   function handleStatusChange(next: ProductStatus) {
     if (next === status) {
       return;
     }
+    // Leaving a tile's view drops the search it closed, so it never comes back stale.
+    if (initialTab) {
+      closeSearch();
+    }
     setChosenStatus(next);
     setChosenFilter('all');
+    setSearchChip('all');
     navigation.setParams({ initialTab: undefined, initialFilter: undefined });
   }
 
   function handleFilterChange(next: ShelfFilter) {
+    if (initialTab) {
+      closeSearch();
+    }
     setChosenStatus(status);
     setChosenFilter(next);
+    navigation.setParams({ initialTab: undefined, initialFilter: undefined });
+  }
+
+  function handleOpenSearch() {
+    setChosenStatus(status);
+    setChosenFilter(filter);
+    setSearchChip(filter === 'attention' ? 'all' : filter);
+    setSearchText('');
+    setSearchOpen(true);
     navigation.setParams({ initialTab: undefined, initialFilter: undefined });
   }
 
@@ -168,7 +215,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
               accessibilityLabel={attentionLabel(attentionProducts.length, caughtUp)}
               accessibilityHint={attentionOn ? 'Shows all products' : 'Shows only these products'}
               accessibilityState={{ checked: attentionOn }}
-              onPress={() => handleFilterChange(attentionOn ? 'all' : 'attention')}
+              onPress={() => handleFilterChange(attentionOn ? circleOffFilter : 'attention')}
               style={({ pressed }) => [
                 styles.attention,
                 {
@@ -214,15 +261,42 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
         ) : null}
       </View>
       {products.data ? (
-        <View style={styles.chips}>
-          <CategoryChips
-            key={status}
-            options={categoryFilterOptions}
-            value={attentionOn ? undefined : filter}
-            onChange={handleFilterChange}
-            revealSelected
-          />
-        </View>
+        searching ? (
+          <View style={[styles.inset, styles.chips]}>
+            <ShelfSearchField
+              value={searchText}
+              onChangeText={setSearchText}
+              onClose={closeSearch}
+            />
+          </View>
+        ) : (
+          <View style={styles.chips}>
+            <CategoryChips
+              key={status}
+              options={categoryFilterOptions}
+              value={attentionOn ? undefined : filter}
+              onChange={handleFilterChange}
+              revealSelected
+              leading={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Search your shelf"
+                  onPress={handleOpenSearch}
+                  style={({ pressed }) => [
+                    styles.searchButton,
+                    {
+                      backgroundColor: palette.surface,
+                      boxShadow: palette.iconButtonShadow,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                >
+                  <Feather name="search" size={20} color={palette.text} />
+                </Pressable>
+              }
+            />
+          </View>
+        )
       ) : null}
     </View>
   );
@@ -249,6 +323,9 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
           />
         )}
         extraData={[today, routineSteps.data, productUses.data]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        // An element, not a component, so typing never remounts the search field and drops its focus.
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={styles.inset}>
@@ -262,6 +339,13 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
               ) : (
                 <LoadingState />
               )
+            ) : unsearched.length > 0 ? (
+              // Only the search can empty a list that has products.
+              <EmptyState
+                title="No matches"
+                message={`${searchedList} matches “${searchText.trim()}”.`}
+                action={{ label: 'Clear search', onPress: () => setSearchText('') }}
+              />
             ) : !attentionOn ? (
               <EmptyState
                 title="Nothing here yet"
@@ -276,7 +360,10 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
               <EmptyState
                 title="All caught up"
                 message="Nothing on your shelf is expiring soon or running low."
-                action={{ label: 'Show all products', onPress: () => handleFilterChange('all') }}
+                action={{
+                  label: 'Show all products',
+                  onPress: () => handleFilterChange(circleOffFilter),
+                }}
               />
             ) : productUses.isError ? (
               <ErrorState
@@ -364,6 +451,13 @@ const styles = StyleSheet.create({
   },
   chips: {
     marginTop: spacing.lg,
+  },
+  searchButton: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.pill,
   },
   row: {
     gap: gridGap,

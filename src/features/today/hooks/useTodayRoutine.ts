@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
 import { Alert } from 'react-native';
 
@@ -153,14 +154,19 @@ export function useToggleCompletion(stepId: string, period: Period, productId: s
     },
   });
 
-  // The direction and the guard come from the caches, so a tap before the next render, or after a remount, still reads the truth.
+  // The direction and the guard come from the caches, so a tap before the next render, or after a remount, still reads the truth; true means an accepted tick.
   function toggle(localDate: LocalDate) {
     if (queryClient.isMutating({ mutationKey }) > 0) {
-      return;
+      return false;
     }
     const wasDone =
       queryClient.getQueryData<string[]>(['completions', localDate])?.includes(stepId) ?? false;
+    // A light key-press tap on a tick only; it follows the phone's touch-vibration setting.
+    if (!wasDone) {
+      void Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Virtual_Key).catch(() => {});
+    }
     mutation.mutate({ stepId, localDate, wasDone });
+    return !wasDone;
   }
 
   return toggle;

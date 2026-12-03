@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  View,
   type LayoutRectangle,
   type ScrollViewInstance,
 } from 'react-native';
@@ -38,6 +39,8 @@ type CategoryChipsProps<T extends string> = {
   shadow?: boolean;
   // Scrolls the selected chip into view, also when Edit or label reading picks it.
   revealSelected?: boolean;
+  // Drawn at the row's start and kept in place while the chips scroll beside it.
+  leading?: ReactNode;
 };
 
 export function CategoryChips<T extends string>({
@@ -46,6 +49,7 @@ export function CategoryChips<T extends string>({
   onChange,
   shadow = true,
   revealSelected = false,
+  leading,
 }: CategoryChipsProps<T>) {
   const { palette } = useDewyTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -53,22 +57,23 @@ export function CategoryChips<T extends string>({
   const chipFrames = useRef(new Map<T, LayoutRectangle>());
   const [chipsLaidOut, setChipsLaidOut] = useState(false);
   const [viewWidth, setViewWidth] = useState(0);
+  const leftInset = leading ? spacing.xs : spacing.screen;
 
   useEffect(() => {
     const frame = value === undefined ? undefined : chipFrames.current.get(value);
     if (!revealSelected || !chipsLaidOut || !frame || viewWidth === 0) {
       return;
     }
-    const left = frame.x - spacing.screen;
+    const left = frame.x - leftInset;
     const right = frame.x + frame.width + spacing.screen - viewWidth;
     if (left < scrollX.current) {
       scrollRef.current?.scrollTo({ x: left, animated: true });
     } else if (right > scrollX.current) {
       scrollRef.current?.scrollTo({ x: right, animated: true });
     }
-  }, [revealSelected, value, chipsLaidOut, viewWidth]);
+  }, [revealSelected, value, chipsLaidOut, viewWidth, leftInset]);
 
-  return (
+  const chips = (
     <ScrollView
       ref={scrollRef}
       horizontal
@@ -79,8 +84,8 @@ export function CategoryChips<T extends string>({
         scrollX.current = event.nativeEvent.contentOffset.x;
       }}
       scrollEventThrottle={16}
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
+      style={[styles.scroll, leading ? styles.scrollBesideLeading : null]}
+      contentContainerStyle={[styles.content, leading ? styles.contentBesideLeading : null]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -117,19 +122,44 @@ export function CategoryChips<T extends string>({
       })}
     </ScrollView>
   );
+
+  if (!leading) {
+    return chips;
+  }
+  return (
+    <View style={styles.leadingRow}>
+      {leading}
+      {chips}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  leadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: spacing.screen,
+  },
   scroll: {
     flexGrow: 0,
     marginTop: -shadowTop,
     marginBottom: -shadowBottom,
+  },
+  // Longhands, since Yoga lets the scroll's own flexGrow 0 beat the flex shorthand.
+  scrollBesideLeading: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   content: {
     gap: spacing.xs,
     paddingHorizontal: spacing.screen,
     paddingTop: shadowTop,
     paddingBottom: shadowBottom,
+  },
+  contentBesideLeading: {
+    paddingLeft: spacing.xs,
   },
   chip: {
     height: minTouchTarget,

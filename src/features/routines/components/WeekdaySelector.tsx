@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Polygon } from 'react-native-svg';
 
 import { FieldError } from '@/components/FieldError';
 import { everyDay } from '@/features/routines/utils/stepOptions';
@@ -12,8 +13,8 @@ type WeekdaySelectorProps = {
   value: readonly number[];
   onToggleDay: (day: number) => void;
   onEveryDay: () => void;
-  // Ticked days take the ritual's colour, as the Routines week strip does.
-  period: Period;
+  // Ticked days take the ritual's colour, as the Routines week strip does; with both, they split corner to corner.
+  tint: Period | 'both';
   error?: string;
   disabled?: boolean;
 };
@@ -27,12 +28,12 @@ export function WeekdaySelector({
   value,
   onToggleDay,
   onEveryDay,
-  period,
+  tint,
   error,
   disabled,
 }: WeekdaySelectorProps) {
   const { palette } = useDewyTheme();
-  const tickedColor = period === 'morning' ? palette.peach : palette.rose;
+  const tickedColor = tint === 'evening' ? palette.rose : palette.peach;
   const isEveryDay = everyDay.every((day) => value.includes(day));
 
   return (
@@ -56,6 +57,7 @@ export function WeekdaySelector({
         {dayLetters.map((letter, index) => {
           const day = index + 1;
           const checked = value.includes(day);
+          const split = checked && tint === 'both';
           return (
             <Pressable
               key={day}
@@ -70,8 +72,21 @@ export function WeekdaySelector({
                 checked
                   ? { backgroundColor: tickedColor, borderColor: tickedColor }
                   : { backgroundColor: palette.surface, borderColor: palette.mauve },
+                split ? styles.splitTile : null,
               ]}
             >
+              {split ? (
+                <Svg
+                  width="100%"
+                  height="100%"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  pointerEvents="none"
+                  style={StyleSheet.absoluteFill}
+                >
+                  <Polygon points="100,0 100,100 0,100" fill={palette.rose} />
+                </Svg>
+              ) : null}
               <Text style={[styles.letter, { color: checked ? palette.onAccent : palette.text }]}>
                 {letter}
               </Text>
@@ -112,6 +127,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderRadius: radii.tile,
+  },
+  // No border, so the rounded clip and the rose half reach the tile's outer edge.
+  splitTile: {
+    borderWidth: 0,
+    overflow: 'hidden',
   },
   letter: {
     fontFamily: fonts.bodyBold,
