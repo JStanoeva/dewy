@@ -26,7 +26,16 @@ const config: ExpoConfig = {
     ],
   },
   plugins: [
-    ['expo-splash-screen', { backgroundColor: '#FFF5EF' }],
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#FFF5EF',
+        image: './assets/splash-icon.png',
+        imageWidth: 240,
+        // Android picks this from the phone's dark mode before any app code runs.
+        dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#36313D' },
+      },
+    ],
     ['expo-navigation-bar', { enforceContrast: false, style: 'dark' }],
     'expo-secure-store',
     [
