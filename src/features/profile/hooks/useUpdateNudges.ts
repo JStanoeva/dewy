@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { updateNudges } from '@/features/profile/services/profileService';
 import type { NudgeSettings, Profile } from '@/features/profile/types';
+import { handOverRollback, isLastQueued } from '@/lib/queuedChanges';
 
 const nudgesKey = ['updateNudges'];
 // A switch and a tile save one at a time, in the order they were changed; skin details and name saves join the same queue.
@@ -29,27 +30,26 @@ export function useUpdateNudges() {
       }
       return { before };
     },
-    // Only the fields this change touched go back, so a later change saved in the meantime stays.
-    onError: (_error, { userId }, context) => {
+    // Only the fields this change touched go back, so a later change saved or queued in the meantime stays.
+    onError: (_error, variables, context) => {
       // After a logout or an account switch, the old account's values stay out of the next one.
-      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+      if (!context || queryClient.getQueryData<Profile>(['profile'])?.id !== variables.userId) {
         return;
       }
-      if (context) {
-        queryClient.setQueryData<Profile>(
-          ['profile'],
-          (profile) => profile && { ...profile, ...context.before },
-        );
-      }
+      const before = handOverRollback(queryClient, nudgesKey, variables, context.before);
+      queryClient.setQueryData<Profile>(
+        ['profile'],
+        (profile) => profile && { ...profile, ...before },
+      );
     },
     // A refetch started during the save may still carry the old row; while another change waits, the saved row would undo it on screen.
-    onSuccess: async (profile, { userId }) => {
+    onSuccess: async (profile, variables) => {
       // Checked before the cancel, so after a logout or an account switch the next profile load still lands.
-      if (queryClient.getQueryData<Profile>(['profile'])?.id !== userId) {
+      if (queryClient.getQueryData<Profile>(['profile'])?.id !== variables.userId) {
         return;
       }
       await queryClient.cancelQueries({ queryKey: ['profile'] });
-      if (queryClient.isMutating({ mutationKey: nudgesKey }) === 1) {
+      if (isLastQueued(queryClient, nudgesKey, variables)) {
         queryClient.setQueryData(['profile'], profile);
       }
     },

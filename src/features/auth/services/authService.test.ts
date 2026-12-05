@@ -9,18 +9,26 @@ import {
   getAuthErrorFeedback,
   getChangePasswordFeedback,
   PasswordUpdateError,
+  signOut,
 } from '@/features/auth/services/authService';
 
 const mockSignInWithPassword = jest.fn();
+const mockSignOut = jest.fn();
 const mockUpdateUser = jest.fn();
+const mockStoredSession = jest.fn();
 
 jest.mock('@/lib/supabase', () => ({
+  authStorageKey: 'sb-test-auth-token',
   supabase: {
     auth: {
       signInWithPassword: (credentials: unknown) => mockSignInWithPassword(credentials),
+      signOut: (options: unknown) => mockSignOut(options),
       updateUser: (attributes: unknown) => mockUpdateUser(attributes),
     },
   },
+}));
+jest.mock('@/lib/secureSessionStorage', () => ({
+  secureSessionStorage: { getItem: (key: string) => mockStoredSession(key) },
 }));
 
 const change = { email: 'ana@example.com', current: 'old-pass', next: 'fresh-pass' };
@@ -28,7 +36,45 @@ const offline = () => new AuthRetryableFetchError('Failed to fetch', 0);
 
 beforeEach(() => {
   mockSignInWithPassword.mockReset();
+  mockSignOut.mockReset();
   mockUpdateUser.mockReset();
+  mockStoredSession.mockReset();
+});
+
+describe('signOut', () => {
+  it('signs only this phone out', async () => {
+    mockSignOut.mockResolvedValue({ error: null });
+    await expect(signOut()).resolves.toBeUndefined();
+    expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('counts a failed server revoke as logged out once the session has left the phone', async () => {
+    const revokeFailed = new AuthApiError('Internal server error', 500, 'unexpected_failure');
+    mockSignOut.mockResolvedValue({ error: revokeFailed });
+    mockStoredSession.mockResolvedValue(null);
+    await expect(signOut()).resolves.toBeUndefined();
+    expect(mockStoredSession).toHaveBeenCalledWith('sb-test-auth-token');
+  });
+
+  it('counts an offline logout as logged out once the session has left the phone', async () => {
+    mockSignOut.mockResolvedValue({ error: offline() });
+    mockStoredSession.mockResolvedValue(null);
+    await expect(signOut()).resolves.toBeUndefined();
+  });
+
+  it('fails with the returned error while the session is still on the phone', async () => {
+    const stillSignedIn = offline();
+    mockSignOut.mockResolvedValue({ error: stillSignedIn });
+    mockStoredSession.mockResolvedValue('{"access_token":"stored"}');
+    await expect(signOut()).rejects.toBe(stillSignedIn);
+  });
+
+  it('passes on an error the sign-out throws', async () => {
+    const thrown = new Error('The keystore is unavailable');
+    mockSignOut.mockRejectedValue(thrown);
+    await expect(signOut()).rejects.toBe(thrown);
+    expect(mockStoredSession).not.toHaveBeenCalled();
+  });
 });
 
 describe('changePassword', () => {

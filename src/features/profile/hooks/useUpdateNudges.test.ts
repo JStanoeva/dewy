@@ -49,7 +49,9 @@ const accountB: Profile = {
   displayName: 'Bea',
   morningReminderEnabled: false,
 };
-const turnMorningOff = { userId: 'A', nudges: { morningReminderEnabled: false } };
+type NudgesVariables = Parameters<ReturnType<typeof useUpdateNudges>['mutate']>[0];
+
+const turnMorningOff: NudgesVariables = { userId: 'A', nudges: { morningReminderEnabled: false } };
 const savedA: Profile = { ...accountA, morningReminderEnabled: false };
 
 function deferred<T>() {
@@ -191,6 +193,136 @@ describe('useUpdateNudges', () => {
     save.resolve(savedA);
     await saving;
     expect(mockQueryClient.getQueryData(['profile'])).toBeUndefined();
+  });
+
+  describe('with a second change queued behind the first', () => {
+    const pick = (morningReminderTime: string) => ({
+      userId: 'A',
+      nudges: { morningReminderTime },
+    });
+    const failed = () => new Error('Network request failed');
+    const shown = () => mockQueryClient.getQueryData<Profile>(['profile']);
+
+    function startTwo(first: NudgesVariables, second: NudgesVariables) {
+      mockQueryClient.setQueryData(['profile'], accountA);
+      const saveFirst = deferred<Profile>();
+      const saveSecond = deferred<Profile>();
+      mockUpdateNudges
+        .mockReturnValueOnce(saveFirst.promise)
+        .mockReturnValueOnce(saveSecond.promise);
+      const savingFirst = start(nudgesOptions(), first).catch(() => undefined);
+      const savingSecond = start(nudgesOptions(), second).catch(() => undefined);
+      return { saveFirst, saveSecond, savingFirst, savingSecond };
+    }
+
+    it('goes back to the saved time when two picks of the morning time both fail', async () => {
+      const two = startTwo(pick('08:30:00'), pick('09:00:00'));
+      await flush();
+      expect(shown()?.morningReminderTime).toBe('09:00:00');
+
+      two.saveFirst.reject(failed());
+      await two.savingFirst;
+      await flush();
+      expect(shown()?.morningReminderTime).toBe('09:00:00');
+
+      two.saveSecond.reject(failed());
+      await two.savingSecond;
+      expect(shown()).toEqual(accountA);
+    });
+
+    it('keeps the first time when it saved and the second failed', async () => {
+      const two = startTwo(pick('08:30:00'), pick('09:00:00'));
+      await flush();
+      two.saveFirst.resolve({ ...accountA, morningReminderTime: '08:30:00' });
+      await two.savingFirst;
+      await flush();
+      expect(shown()?.morningReminderTime).toBe('09:00:00');
+
+      two.saveSecond.reject(failed());
+      await two.savingSecond;
+      expect(shown()).toEqual({ ...accountA, morningReminderTime: '08:30:00' });
+    });
+
+    it('ends on the second save when the first failed', async () => {
+      const two = startTwo(pick('08:30:00'), pick('09:00:00'));
+      await flush();
+      two.saveFirst.reject(failed());
+      await two.savingFirst;
+      await flush();
+
+      two.saveSecond.resolve({ ...accountA, morningReminderTime: '09:00:00' });
+      await two.savingSecond;
+      expect(shown()).toEqual({ ...accountA, morningReminderTime: '09:00:00' });
+    });
+
+    it('puts back a failed change at once when the queued one changes another nudge', async () => {
+      const two = startTwo(turnMorningOff, {
+        userId: 'A',
+        nudges: { eveningReminderTime: '22:00:00' },
+      });
+      await flush();
+      two.saveFirst.reject(failed());
+      await two.savingFirst;
+      expect(shown()?.morningReminderEnabled).toBe(true);
+      expect(shown()?.eveningReminderTime).toBe('22:00:00');
+
+      await flush();
+      two.saveSecond.reject(failed());
+      await two.savingSecond;
+      expect(shown()).toEqual(accountA);
+    });
+
+    it('goes back to the saved nudges when three changes fail and the middle one changes another nudge', async () => {
+      mockQueryClient.setQueryData(['profile'], accountA);
+      const changes: NudgesVariables[] = [
+        turnMorningOff,
+        { userId: 'A', nudges: { eveningReminderTime: '22:00:00' } },
+        { userId: 'A', nudges: { morningReminderEnabled: true } },
+      ];
+      const saves = changes.map(() => deferred<Profile>());
+      for (const save of saves) {
+        mockUpdateNudges.mockReturnValueOnce(save.promise);
+      }
+      const saving = changes.map((change) => start(nudgesOptions(), change).catch(() => undefined));
+      await flush();
+      for (const [index, save] of saves.entries()) {
+        save.reject(failed());
+        await saving[index];
+        await flush();
+      }
+      expect(shown()).toEqual(accountA);
+    });
+  });
+
+  it('stores the saved row when the same account logged back in and its profile loaded before the save answered', async () => {
+    mockQueryClient.setQueryData(['profile'], accountA);
+    const save = deferred<Profile>();
+    mockUpdateNudges.mockReturnValue(save.promise);
+    const saving = start(nudgesOptions(), turnMorningOff);
+    await flush();
+    mockQueryClient.clear();
+    mockQueryClient.setQueryData(['profile'], accountA);
+    save.resolve(savedA);
+    await saving;
+    expect(mockQueryClient.getQueryData(['profile'])).toEqual(savedA);
+  });
+
+  it('keeps the reloaded profile when a change from before a logout fails after logging back in', async () => {
+    mockQueryClient.setQueryData(['profile'], accountA);
+    const save = deferred<Profile>();
+    mockUpdateNudges.mockReturnValue(save.promise);
+    const saving = start(nudgesOptions(), {
+      userId: 'A',
+      nudges: { morningReminderTime: '08:30:00' },
+    }).catch(() => undefined);
+    await flush();
+    mockQueryClient.clear();
+    // Another phone moved the morning nudge while this one was logged out.
+    const reloaded = { ...accountA, morningReminderTime: '07:00:00' };
+    mockQueryClient.setQueryData(['profile'], reloaded);
+    save.reject(new Error('Network request failed'));
+    await saving;
+    expect(mockQueryClient.getQueryData(['profile'])).toEqual(reloaded);
   });
 
   it('lets the profile load finish when the same account logs straight back in', async () => {

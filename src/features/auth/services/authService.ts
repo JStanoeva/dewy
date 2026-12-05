@@ -1,6 +1,7 @@
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
-import { supabase } from '@/lib/supabase';
+import { secureSessionStorage } from '@/lib/secureSessionStorage';
+import { authStorageKey, supabase } from '@/lib/supabase';
 
 type Credentials = {
   email: string;
@@ -25,9 +26,12 @@ export async function signIn({ email, password }: Credentials) {
   }
 }
 
-// 'local' removes this device's session before calling the server, so a returned error only means the revoke failed.
+// With 'local' the session leaves this device even when the server can't be reached, so an error with the session gone only means a server call failed.
 export async function signOut() {
-  await supabase.auth.signOut({ scope: 'local' });
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
+  if (error && (await secureSessionStorage.getItem(authStorageKey)) !== null) {
+    throw error;
+  }
 }
 
 // Thrown when the change itself fails, because its answer can be lost after the server saved the new password.

@@ -205,6 +205,13 @@ export function useSetFavorite() {
   });
 }
 
+// The server's order: newest first, then by id.
+function listedBefore(a: Product, b: Product) {
+  const aTime = Date.parse(a.createdAt);
+  const bTime = Date.parse(b.createdAt);
+  return aTime > bTime || (aTime === bTime && a.id < b.id);
+}
+
 // Never refetches or removes ['products', id]: either would make the open Details flash "not found".
 export function useDeleteProduct() {
   const queryClient = useQueryClient();
@@ -214,18 +221,35 @@ export function useDeleteProduct() {
     onMutate: async (id: string) => {
       const accountId = cachedAccountId(queryClient);
       await queryClient.cancelQueries({ queryKey: ['products'] });
-      const previous = queryClient.getQueryData<Product[]>(['products']);
+      const product = queryClient
+        .getQueryData<Product[]>(['products'])
+        ?.find((item) => item.id === id);
       queryClient.setQueryData<Product[]>(['products'], (old) =>
-        old?.filter((product) => product.id !== id),
+        old?.filter((item) => item.id !== id),
       );
-      return { previous, accountId };
+      return { product, accountId };
     },
-    onError: (_error, _id, context) => {
-      if (context?.accountId && cachedAccountId(queryClient) === context.accountId) {
-        queryClient.setQueryData(['products'], context.previous);
+    // Only this product comes back, in its place, so another delete or a save made in the meantime stays.
+    onError: (_error, id, context) => {
+      if (
+        !context?.product ||
+        !context.accountId ||
+        cachedAccountId(queryClient) !== context.accountId
+      ) {
+        return;
       }
+      const { product } = context;
+      queryClient.setQueryData<Product[]>(['products'], (old) => {
+        if (!old || old.some((item) => item.id === id)) {
+          return old;
+        }
+        const index = old.findIndex((item) => listedBefore(product, item));
+        return index === -1
+          ? [...old, product]
+          : [...old.slice(0, index), product, ...old.slice(index)];
+      });
     },
-    // Also after a failure, as two deletes in flight roll back to their own snapshots; steps and ticks go with the product, done stamps stay.
+    // Also after a failure, so the list ends on the server's; steps and ticks go with the product, done stamps stay.
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['products'], exact: true });
       queryClient.invalidateQueries({ queryKey: ['routineSteps'] });

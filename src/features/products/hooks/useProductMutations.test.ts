@@ -282,6 +282,85 @@ describe('useDeleteProduct', () => {
     await saving;
     expect(ids(['products'])).toEqual(['a2']);
   });
+
+  describe('with two deletes running at once', () => {
+    const shelf = [product('a1', 'Barrier Cream'), product('a2', 'Night Balm'), newA];
+    const failed = () => new Error('Network request failed');
+
+    function startTwo(first: string, second: string) {
+      mockQueryClient.setQueryData(['profile'], { id: 'A' });
+      mockQueryClient.setQueryData(['products'], shelf);
+      const deleteFirst = deferred<void>();
+      const deleteSecond = deferred<void>();
+      mockDeleteProduct
+        .mockReturnValueOnce(deleteFirst.promise)
+        .mockReturnValueOnce(deleteSecond.promise);
+      const deletingFirst = start(deleteOptions(), first).catch(() => undefined);
+      const deletingSecond = start(deleteOptions(), second).catch(() => undefined);
+      return { deleteFirst, deleteSecond, deletingFirst, deletingSecond };
+    }
+
+    it.each([
+      ['the first', 'deleteFirst', 'deleteSecond'],
+      ['the second', 'deleteSecond', 'deleteFirst'],
+    ] as const)(
+      'puts both back in their places when both fail and %s fails first',
+      async (_label, early, late) => {
+        const two = startTwo('a1', 'aNew');
+        await flush();
+        expect(ids(['products'])).toEqual(['a2']);
+
+        two[early].reject(failed());
+        await flush();
+        two[late].reject(failed());
+        await Promise.all([two.deletingFirst, two.deletingSecond]);
+        expect(ids(['products'])).toEqual(['a1', 'a2', 'aNew']);
+      },
+    );
+
+    it('keeps the other product gone when one delete fails after the other saved', async () => {
+      const two = startTwo('a1', 'a2');
+      await flush();
+      two.deleteSecond.resolve();
+      await two.deletingSecond;
+
+      two.deleteFirst.reject(failed());
+      await two.deletingFirst;
+      expect(ids(['products'])).toEqual(['a1', 'aNew']);
+    });
+  });
+
+  it('never lists a product twice when the list reloaded before the delete failed', async () => {
+    mockQueryClient.setQueryData(['profile'], { id: 'A' });
+    mockQueryClient.setQueryData(['products'], shelfA);
+    const save = deferred<void>();
+    mockDeleteProduct.mockReturnValue(save.promise);
+    const saving = start(deleteOptions(), 'a1').catch(() => undefined);
+    await flush();
+    // A refetch from the server, which still has the product.
+    mockQueryClient.setQueryData(['products'], shelfA);
+
+    save.reject(new Error('Network request failed'));
+    await saving;
+    expect(ids(['products'])).toEqual(['a1', 'a2']);
+  });
+
+  it('puts a product back by date, below one added in the meantime', async () => {
+    const older = { ...product('old', 'Clay Mask'), createdAt: '2026-10-01T08:00:00+00:00' };
+    const newer = { ...product('new', 'Lip Balm'), createdAt: '2026-11-20T08:00:00+00:00' };
+    const added = { ...product('added', 'Eye Gel'), createdAt: '2026-12-05T08:00:00+00:00' };
+    mockQueryClient.setQueryData(['profile'], { id: 'A' });
+    mockQueryClient.setQueryData(['products'], [newer, shelfA[0], older]);
+    const save = deferred<void>();
+    mockDeleteProduct.mockReturnValue(save.promise);
+    const saving = start(deleteOptions(), 'a1').catch(() => undefined);
+    await flush();
+    mockQueryClient.setQueryData<Product[]>(['products'], (old) => old && [added, ...old]);
+
+    save.reject(new Error('Network request failed'));
+    await saving;
+    expect(ids(['products'])).toEqual(['added', 'new', 'a1', 'old']);
+  });
 });
 
 describe('useSetFavorite', () => {

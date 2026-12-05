@@ -25,9 +25,11 @@ export function ProfileGateScreen() {
     try {
       await signOut();
     } catch {
+      Alert.alert("Couldn't log out", 'Please try again.');
+    } finally {
+      // A logout that worked swaps this screen for Auth, so resetting here only matters after a failure.
       signingOut.current = false;
       setIsSigningOut(false);
-      Alert.alert("Couldn't log out", 'Please try again.');
     }
   }
 
