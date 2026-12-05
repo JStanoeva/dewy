@@ -12,10 +12,28 @@ import {
   todayLocalDate,
 } from '@/utils/localDate';
 
+describe('the pinned test time zone', () => {
+  it('runs every test in Europe/Sofia', () => {
+    expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe('Europe/Sofia');
+  });
+
+  it("follows Sofia's winter and summer offsets", () => {
+    expect(new Date(2026, 0, 10).getTimezoneOffset()).toBe(-120);
+    expect(new Date(2026, 6, 10).getTimezoneOffset()).toBe(-180);
+  });
+});
+
 describe('toLocalDate', () => {
   it('uses the local calendar day, not the UTC one', () => {
     expect(toLocalDate(new Date(2026, 10, 3, 0, 30))).toBe('2026-11-03');
     expect(toLocalDate(new Date(2026, 10, 3, 23, 59))).toBe('2026-11-03');
+  });
+
+  it('reads an instant on the Sofia calendar, which starts the day two or three hours before UTC', () => {
+    expect(toLocalDate(new Date('2026-11-02T21:59:59Z'))).toBe('2026-11-02');
+    expect(toLocalDate(new Date('2026-11-02T22:00:00Z'))).toBe('2026-11-03');
+    expect(toLocalDate(new Date('2026-07-10T20:59:59Z'))).toBe('2026-07-10');
+    expect(toLocalDate(new Date('2026-07-10T21:00:00Z'))).toBe('2026-07-11');
   });
 
   it('pads months and days', () => {
@@ -55,6 +73,13 @@ describe('parseLocalDate', () => {
     expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([
       2026, 10, 3, 0,
     ]);
+  });
+
+  it('returns local midnight around the 2026 DST Sundays, so those days last 23 and 25 hours', () => {
+    expect(parseLocalDate('2026-03-29').toISOString()).toBe('2026-03-28T22:00:00.000Z');
+    expect(parseLocalDate('2026-03-30').toISOString()).toBe('2026-03-29T21:00:00.000Z');
+    expect(parseLocalDate('2026-10-25').toISOString()).toBe('2026-10-24T21:00:00.000Z');
+    expect(parseLocalDate('2026-10-26').toISOString()).toBe('2026-10-25T22:00:00.000Z');
   });
 
   it('round-trips through toLocalDate', () => {

@@ -131,6 +131,42 @@ describe('planReminders', () => {
     expect(week[0].content.body).toBe('Best used by 28 Feb.');
   });
 
+  it('keeps the morning time for a warning on the Sunday the clocks go forward', () => {
+    const settings = {
+      ...allOff,
+      morningReminderEnabled: true,
+      morningReminderTime: '07:00:00',
+      expiryAlertsEnabled: true,
+    };
+    const winter = new Date(2026, 0, 10, 12, 0);
+    // Expires 12 Apr 2026, so two weeks before is 29 Mar, the first EEST morning.
+    const sunday = planReminders(settings, [{ ...serum, openedOn: '2025-10-12' }], winter)[1];
+    const date = new Date('2026-03-29T04:00:00.000Z');
+    expect(sunday.trigger).toEqual({ kind: 'once', date });
+    expect([date.getDate(), date.getHours(), date.getMinutes()]).toEqual([29, 7, 0]);
+    expect(sunday.id).toBe(`dewy-expiry-serum-${date.getTime()}`);
+    expect(sunday.content.body).toBe('Best used by 12 Apr.');
+    // The day before is still EET, so its 07:00 is an hour later in UTC.
+    const saturday = planReminders(settings, [{ ...serum, openedOn: '2025-10-11' }], winter)[1];
+    expect(saturday.trigger).toEqual({ kind: 'once', date: new Date('2026-03-28T05:00:00.000Z') });
+  });
+
+  it('keeps the morning time for a warning on the Sunday the clocks go back', () => {
+    const settings = {
+      ...allOff,
+      morningReminderEnabled: true,
+      morningReminderTime: '07:00:00',
+      expiryAlertsEnabled: true,
+    };
+    // Expires 8 Nov 2026, so two weeks before is 25 Oct, the first EET morning.
+    const product = { ...serum, openedOn: '2025-11-08', paoMonths: 12 };
+    const plan = planReminders(settings, [product], new Date(2026, 0, 10, 12, 0));
+    const date = new Date('2026-10-25T05:00:00.000Z');
+    expect(plan[1].trigger).toEqual({ kind: 'once', date });
+    expect([date.getDate(), date.getHours(), date.getMinutes()]).toEqual([25, 7, 0]);
+    expect(plan[1].content.body).toBe('Best used by 8 Nov.');
+  });
+
   it('leaves out wishlist and unopened products', () => {
     const products = [
       { ...serum, id: 'wish', status: 'wishlist' as const, openedOn: null, paoMonths: null },

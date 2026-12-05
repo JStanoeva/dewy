@@ -1,4 +1,5 @@
 import {
+  completeOnboarding,
   finishOnboarding,
   getProfile,
   updateDisplayName,
@@ -116,6 +117,14 @@ describe('getProfile', () => {
     });
     expect((await getProfile()).theme).toBe('auto');
   });
+
+  it('throws the error when the read fails', async () => {
+    const error = { message: 'Network request failed' };
+    mockFrom.mockReturnValue({
+      select: () => ({ single: () => Promise.resolve({ data: null, error }) }),
+    });
+    await expect(getProfile()).rejects.toBe(error);
+  });
 });
 
 describe('updateTheme', () => {
@@ -224,6 +233,39 @@ describe('updateNudges', () => {
       }),
     });
     await expect(updateNudges('u1', { morningReminderEnabled: false })).rejects.toBe(error);
+  });
+});
+
+describe('completeOnboarding', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-11-26T08:00:00.000Z') });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('stamps the current time and returns the timestamp the database saved', async () => {
+    const calls = answerUpdateWith({ onboarding_completed_at: '2026-11-26T08:00:00.412+00:00' });
+    const finishedAt = await completeOnboarding('u1');
+    expect(calls.values).toEqual({ onboarding_completed_at: '2026-11-26T08:00:00.000Z' });
+    expect(calls.filter).toEqual(['id', 'u1']);
+    expect(finishedAt).toBe('2026-11-26T08:00:00.412+00:00');
+  });
+
+  it('throws when the saved row has no timestamp', async () => {
+    answerUpdateWith({ onboarding_completed_at: null });
+    await expect(completeOnboarding('u1')).rejects.toThrow('Onboarding was not saved');
+  });
+
+  it('throws the error when the save fails', async () => {
+    const error = { code: 'PGRST116', message: 'no rows' };
+    mockFrom.mockReturnValue({
+      update: () => ({
+        eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error }) }) }),
+      }),
+    });
+    await expect(completeOnboarding('u1')).rejects.toBe(error);
   });
 });
 

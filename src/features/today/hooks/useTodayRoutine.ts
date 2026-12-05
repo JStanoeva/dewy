@@ -103,7 +103,7 @@ function setDone(queryClient: QueryClient, stepId: string, localDate: LocalDate,
 }
 
 // An untick removes the ritual's stamp first, so a failure can't leave a stamp on an unfinished ritual.
-async function toggleStep(period: Period, { stepId, localDate, wasDone }: ToggleVariables) {
+export async function toggleStep(period: Period, { stepId, localDate, wasDone }: ToggleVariables) {
   if (wasDone) {
     await clearRitualDone(localDate, period);
     await uncompleteStep(stepId, localDate);

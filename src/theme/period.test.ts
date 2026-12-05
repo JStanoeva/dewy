@@ -137,5 +137,28 @@ describe('getRitualDate', () => {
   it('is not shifted by a DST night', () => {
     expect(getRitualDate(new Date(2026, 2, 29, 4, 30))).toBe('2026-03-28');
     expect(getRitualDate(new Date(2026, 9, 25, 4, 30))).toBe('2026-10-24');
+    // 00:30 on 30 Mar is only 23 hours after the previous midnight.
+    expect(getRitualDate(new Date(2026, 2, 30, 0, 30))).toBe('2026-03-29');
+  });
+
+  it('turns over at 05:00 on the morning the clocks go forward', () => {
+    expect(getRitualDate(new Date('2026-03-29T02:30:00Z'))).toBe('2026-03-29');
+    expect(getRitualDate(new Date(2026, 2, 29, 5, 30))).toBe('2026-03-29');
+    expect(getRitualDate(new Date('2026-03-29T02:00:00Z'))).toBe('2026-03-29');
+    expect(getRitualDate(new Date('2026-03-29T01:59:59Z'))).toBe('2026-03-28');
+    expect(getClockSlot(new Date('2026-03-29T02:30:00Z'))).toBe('2026-03-29:morning');
+  });
+
+  it('keeps both sides of the skipped 03:00 hour in the night before', () => {
+    // 02:59:59 EET, then 04:00 EEST a second later.
+    expect(getRitualDate(new Date('2026-03-29T00:59:59Z'))).toBe('2026-03-28');
+    expect(getRitualDate(new Date('2026-03-29T01:00:00Z'))).toBe('2026-03-28');
+  });
+
+  it('keeps both runs of the repeated 03:00 hour in the night before', () => {
+    // 03:30 EEST, then 03:30 EET an hour later.
+    expect(getRitualDate(new Date('2026-10-25T00:30:00Z'))).toBe('2026-10-24');
+    expect(getRitualDate(new Date('2026-10-25T01:30:00Z'))).toBe('2026-10-24');
+    expect(getRitualDate(new Date('2026-10-25T03:00:00Z'))).toBe('2026-10-25');
   });
 });

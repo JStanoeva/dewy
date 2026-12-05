@@ -37,7 +37,7 @@ Dewy keeps a shelf of the skincare products you own and the ones on your wishlis
 - Reanimated 4 and Gesture Handler 3 for dragging routine steps into a new order and swiping them away, and for Today's tick and progress arc animations
 - expo-haptics for the light tap when a step is ticked
 - @react-native-community/datetimepicker and @react-native-community/slider for the opened date and a step's time
-- Jest with jest-expo, ESLint and Prettier
+- Jest with jest-expo and React Native Testing Library, ESLint and Prettier; GitHub Actions runs the typecheck, lint and tests
 
 ## Prerequisites
 
@@ -152,6 +152,8 @@ npm run format
 - `npm run typecheck` checks types with the TypeScript compiler.
 - `npm run lint` runs ESLint.
 - `npm run format` formats the code with Prettier.
+
+The tests run in the Europe/Sofia time zone whatever your machine's zone is (`jest.globalSetup.js`), so the daylight-saving cases behave the same everywhere. GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, lint and tests on every push and pull request to `main`.
 
 ## Building the APK
 

@@ -6,6 +6,7 @@ import {
 
 import {
   changePassword,
+  getAuthErrorFeedback,
   getChangePasswordFeedback,
   PasswordUpdateError,
 } from '@/features/auth/services/authService';
@@ -68,6 +69,77 @@ describe('changePassword', () => {
     const failure = changePassword(change);
     await expect(failure).rejects.toBeInstanceOf(PasswordUpdateError);
     await expect(failure).rejects.toHaveProperty('reason', same);
+  });
+});
+
+describe('getAuthErrorFeedback', () => {
+  const generic = { field: 'root', message: 'Something went wrong. Please try again.' };
+
+  it('asks for a retry when Dewy could not be reached', () => {
+    expect(getAuthErrorFeedback(offline())).toEqual({
+      field: 'root',
+      message: "We couldn't reach Dewy. Check your connection and try again.",
+    });
+  });
+
+  it('shows wrong credentials above the form, without saying which field is wrong', () => {
+    const wrong = new AuthApiError('Invalid login credentials', 400, 'invalid_credentials');
+    expect(getAuthErrorFeedback(wrong)).toEqual({
+      field: 'root',
+      message: "That email and password don't match. Try again.",
+    });
+  });
+
+  it.each(['user_already_exists', 'email_exists'])(
+    'sends a taken email (%s) to log in instead',
+    (code) => {
+      const taken = new AuthApiError('User already registered', 422, code);
+      expect(getAuthErrorFeedback(taken)).toEqual({
+        field: 'email',
+        message: 'This email already has an account. Log in instead.',
+      });
+    },
+  );
+
+  it('puts an address the server refuses on the Email field', () => {
+    const invalid = new AuthApiError('Email address is invalid', 400, 'email_address_invalid');
+    expect(getAuthErrorFeedback(invalid)).toEqual({
+      field: 'email',
+      message: 'Enter a valid email address',
+    });
+  });
+
+  it('puts a weak password on the Password field', () => {
+    const weak = new AuthWeakPasswordError('Password is known to be weak', 422, ['pwned']);
+    expect(getAuthErrorFeedback(weak)).toEqual({
+      field: 'password',
+      message: 'That password is too easy to guess. Try another.',
+    });
+  });
+
+  it('asks for a pause after too many tries', () => {
+    const limited = new AuthApiError('Request rate limit reached', 429, 'over_request_rate_limit');
+    expect(getAuthErrorFeedback(limited)).toEqual({
+      field: 'root',
+      message: 'Too many tries. Wait a minute, then try again.',
+    });
+  });
+
+  it('falls back to a general message for an auth error it does not know', () => {
+    const disabled = new AuthApiError('Signups not allowed', 422, 'signup_disabled');
+    const noCode = new AuthApiError('Unexpected failure', 500, undefined);
+    expect(getAuthErrorFeedback(disabled)).toEqual(generic);
+    expect(getAuthErrorFeedback(noCode)).toEqual(generic);
+  });
+
+  it('falls back to a general message for anything that is not an auth error', () => {
+    for (const error of [new Error('boom'), 'boom', null, undefined]) {
+      expect(getAuthErrorFeedback(error)).toEqual(generic);
+    }
+  });
+
+  it('ignores a plain object that only looks like an auth error', () => {
+    expect(getAuthErrorFeedback({ code: 'invalid_credentials', status: 400 })).toEqual(generic);
   });
 });
 
