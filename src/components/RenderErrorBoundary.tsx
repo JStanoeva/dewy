@@ -34,7 +34,7 @@ export class RenderErrorBoundary extends Component<
 }
 
 function RenderErrorScreen({ onRetry }: { onRetry: () => void }) {
-  // The error can come before the navigator is ready, which is what normally hides the splash.
+  // The error can come before the first screen has hidden the splash.
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);

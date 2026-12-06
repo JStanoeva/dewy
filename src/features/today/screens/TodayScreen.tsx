@@ -1,6 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -94,6 +95,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
     hasOwnedProducts: products.data?.some((product) => product.status === 'owned'),
     productsFailed: products.isLoadingError,
   });
+  const loaded = state !== 'loading' && hiddenTips !== undefined;
   const showRitualHeader = state === 'list' || state === 'dayOff';
   const tips = state === 'list' && routine ? routine.tips : [];
   const tipsShown = hiddenTips !== undefined && tips.length > 0;
@@ -116,6 +118,13 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       navigation.setParams({ period: undefined });
     }
   }, [requestedPeriod, setRitualPeriod, navigation]);
+
+  // Two frames after the loaded ritual commits, so the splash fades over the drawn screen; a no-op once hidden.
+  useEffect(() => {
+    if (loaded) {
+      requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hideAsync()));
+    }
+  }, [loaded]);
 
   // Read once; until then Today shows no banner area, and a failed read counts as shown.
   useEffect(() => {
@@ -345,6 +354,8 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       <FlatList
         ref={listRef}
         data={state === 'list' && routine ? routine.steps : []}
+        // Every row mounts with the loaded ritual, before the splash fades, so none mounts during the fade.
+        initialNumToRender={routine?.steps.length}
         keyExtractor={(item) => item.step.id}
         renderItem={({ item }) => (
           <View style={styles.inset}>

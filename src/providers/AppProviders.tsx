@@ -12,7 +12,7 @@ import { queryClient } from '@/lib/queryClient';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { fontAssets } from '@/theme/tokens';
 
-// The first screen hides the splash: RootNavigator once the session is restored, or ConfigErrorScreen.
+// The first screen hides the splash: RootNavigator, Today when it opens first, or ConfigErrorScreen.
 SplashScreen.preventAutoHideAsync();
 
 export function AppProviders({ children }: { children: ReactNode }) {

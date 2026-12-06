@@ -24,8 +24,8 @@ import { useDewyTheme } from '@/theme/ThemeProvider';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// Like the session restore's cap: a slow profile load ends the splash and shows the loader instead.
-const profileSplashCapMs = 5000;
+// Like the session restore's cap: a slow profile or ritual load ends the splash and shows its loader instead.
+const splashCapMs = 5000;
 
 export function RootNavigator() {
   const { session, isRestoring } = useAuth();
@@ -45,12 +45,18 @@ export function RootNavigator() {
     !splashCapped &&
     session !== null &&
     (profile.isPending || awaitingAppearance);
+  // A signed-in, onboarded account opens on Today, which hides the splash once its ritual has loaded.
+  const showsMain =
+    session !== null &&
+    profile.data !== undefined &&
+    !awaitingAppearance &&
+    profile.data.onboardingCompletedAt !== null;
 
   useEffect(() => {
     if (!holdSplash) {
       return;
     }
-    const timer = setTimeout(() => setSplashCapped(true), profileSplashCapMs);
+    const timer = setTimeout(() => setSplashCapped(true), splashCapMs);
     return () => clearTimeout(timer);
   }, [holdSplash]);
 
@@ -66,7 +72,11 @@ export function RootNavigator() {
 
   function handleReady() {
     setNavigationReady(true);
-    SplashScreen.hideAsync();
+    if (showsMain) {
+      setTimeout(() => SplashScreen.hideAsync(), splashCapMs);
+    } else {
+      SplashScreen.hideAsync();
+    }
   }
 
   return (
@@ -81,7 +91,7 @@ export function RootNavigator() {
             />
           ) : !profile.data || awaitingAppearance ? (
             <Stack.Screen name="ProfileGate" component={ProfileGateScreen} />
-          ) : profile.data.onboardingCompletedAt === null ? (
+          ) : !showsMain ? (
             <Stack.Group navigationKey={session.user.id}>
               <Stack.Screen name="ShelfStep" component={ShelfStepScreen} />
               <Stack.Screen name="RitualsStep" component={RitualsStepScreen} />
