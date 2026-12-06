@@ -16,9 +16,13 @@ Your skincare ritual, beautifully kept. Dewy keeps a shelf of the products you o
 
 </details>
 
+<div align="center">
+
 **[Download the Android APK](https://github.com/JStanoeva/dewy/releases/latest/download/dewy.apk)**
 
 <img src="docs/images/apk-qr.png" width="220" alt="QR code that downloads the Dewy APK">
+
+</div>
 
 Scan the code with your phone's camera to download the APK. Android asks once to allow installs from your browser or file manager. The APK uses the hosted Dewy backend, so you can sign up and try it with no setup.
 
