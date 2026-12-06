@@ -5,7 +5,7 @@ const config: ExpoConfig = {
   slug: 'dewy',
   owner: 'torablaze',
   scheme: 'dewy',
-  version: '1.2.0',
+  version: '1.3.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   // Android's own dialogs follow the phone's dark mode, and Appearance's System pick needs it.
