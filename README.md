@@ -2,6 +2,20 @@
 
 Your skincare ritual, beautifully kept. Dewy keeps a shelf of the products you own and the ones you want, builds your morning and evening routines from them, and lets you tick off today's steps while it tracks each product's shelf life and uses left.
 
+<details open>
+<summary>☀️ Morning</summary>
+
+![Dewy in its Morning colours: the Auth, Today and Me screens](docs/images/readme-hero.png)
+
+</details>
+
+<details>
+<summary>🌙 Evening</summary>
+
+![Dewy in its Evening colours: the Auth, Today and Me screens](docs/images/readme-hero-evening.png)
+
+</details>
+
 **[Download the Android APK](https://github.com/JStanoeva/dewy/releases/latest/download/dewy.apk)**
 
 <img src="docs/images/apk-qr.png" width="220" alt="QR code that downloads the Dewy APK">
@@ -57,6 +71,20 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 - **Application Name:** Dewy
 - **Application Category / Topic:** Health and beauty: a personal skincare companion.
 - **Main Purpose:** Dewy helps people keep their skincare in order. Users keep a shelf of the products they own and a wishlist of the ones they want, and Dewy tracks how long each opened product has left and about how many uses remain. Owned products make up a morning and an evening routine that users tick off each day on Today, guided by ritual tips drawn from the products' key actives. Local reminders, a ritual streak and a profile with the user's skin details round it off.
+
+<details open>
+<summary>☀️ Morning</summary>
+
+![Five Morning screens from sign-up to the routine builder: Auth, Your first rituals, Today, Shelf and Routines](docs/images/readme-tour.png)
+
+</details>
+
+<details>
+<summary>🌙 Evening</summary>
+
+![Five Evening screens from sign-up to the routine builder: Auth, Your first rituals, Today, Shelf and Routines](docs/images/readme-tour-evening.png)
+
+</details>
 
 ### User Access & Permissions
 
