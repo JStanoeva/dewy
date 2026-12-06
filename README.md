@@ -43,7 +43,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 
    If a value is missing or invalid, Dewy shows a setup screen that names the problem instead of crashing.
 
-5. **Run it:** `npx expo start`, then scan the QR code in the terminal with Expo Go (the phone and the computer must be on the same network). If the terminal asks you to log in to Expo, choose **Proceed anonymously**.
+5. **Run it:** `npx expo start`, then scan the QR code in the terminal with Expo Go (the phone and the computer must be on the same network). If the terminal asks you to log in to Expo, choose **Proceed anonymously**. Expo Go can close when you tap one of Dewy's notifications (an Expo Go limitation); the APK handles taps.
 6. **Optional, label reading:** to let Dewy fill in a new product from its photo, deploy the Edge Function with your own [Anthropic API key](https://console.anthropic.com/), answering `y` when asked:
 
    ```bash
