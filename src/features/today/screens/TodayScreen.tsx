@@ -27,7 +27,11 @@ import { TodayTipBanner } from '@/features/today/components/TodayTipBanner';
 import { TodayTipsFolded } from '@/features/today/components/TodayTipsFolded';
 import { useRitualStamps, useTodayRoutine } from '@/features/today/hooks/useTodayRoutine';
 import { loadHiddenTips, saveHiddenTips } from '@/features/today/services/todayTipsService';
-import { todayState, type TodayRoutine } from '@/features/today/utils/buildTodayRoutine';
+import {
+  todayState,
+  type TodayRoutine,
+  type TodayStep,
+} from '@/features/today/utils/buildTodayRoutine';
 import { foldChanges, isFolded, ritualTipIds } from '@/features/today/utils/tipFold';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types';
@@ -81,6 +85,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
   const [focusRequest, setFocusRequest] = useState(0);
   const foldedRef = useRef<ViewInstance>(null);
   const hideRef = useRef<ViewInstance>(null);
+  const listRef = useRef<FlatList<TodayStep>>(null);
   const isMorning = paletteName === 'morning';
   const name = profile.data?.displayName;
   const state = todayState({
@@ -103,10 +108,11 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
 
   const requestedPeriod = route.params?.period;
 
-  // A ritual nudge's tap picks its ritual; clearing the param lets the same one arrive again.
+  // A ritual nudge's tap opens its ritual from the top; clearing the param lets it arrive again.
   useEffect(() => {
     if (requestedPeriod) {
       setRitualPeriod(requestedPeriod);
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
       navigation.setParams({ period: undefined });
     }
   }, [requestedPeriod, setRitualPeriod, navigation]);
@@ -337,6 +343,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
   return (
     <Screen edges={['left', 'right']} statusBarBackdrop={scrolled}>
       <FlatList
+        ref={listRef}
         data={state === 'list' && routine ? routine.steps : []}
         keyExtractor={(item) => item.step.id}
         renderItem={({ item }) => (
