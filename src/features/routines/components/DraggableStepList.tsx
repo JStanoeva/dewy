@@ -1,5 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useEffect, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -83,9 +83,9 @@ export function DraggableStepList({
 }: DraggableStepListProps) {
   const insets = useSafeAreaInsets();
   const scrollY = useScrollOffset(scrollRef);
-  const idsKey = steps.map((step) => step.id).join(',');
+  const ids = steps.map((step) => step.id);
 
-  const order = useSharedValue(idsKey.split(','));
+  const order = useSharedValue(ids);
   const heights = useSharedValue<Record<string, number>>({});
   const tops = useDerivedValue(() => rowTops(order.get(), heights.get(), gap));
   const activeId = useSharedValue<string | null>(null);
@@ -101,12 +101,31 @@ export function DraggableStepList({
   });
   const finger = useSharedValue({ translationY: 0, y: 0 });
 
-  // Follows the saved order (after a drop, a Move up or down, or a refetch), except during a drag.
-  useEffect(() => {
-    if (activeId.get() === null) {
-      order.set(idsKey.split(','));
-    }
-  }, [idsKey, order, activeId]);
+  // Drops that changed the order, counted on the UI thread; startedDrops counts those whose save has started.
+  const drops = useSharedValue(0);
+  const startedDrops = useRef(0);
+  // The cached order, with how many drops it already includes.
+  const cached = useSharedValue({ ids, drops: 0 });
+
+  // Runs after every render, inside the commit, so the count always matches the order it sends.
+  useLayoutEffect(() => {
+    cached.set({ ids, drops: startedDrops.current });
+  });
+
+  // Follows the cached order (a save, its rollback, a Move up or down, a refetch) once no step is held and it includes every drop.
+  useAnimatedReaction(
+    () => (activeId.get() === null ? cached.get() : null),
+    (latest) => {
+      if (latest && latest.drops === drops.get() && !sameOrder(order.get(), latest.ids)) {
+        order.set(latest.ids);
+      }
+    },
+  );
+
+  function reorder(stepIds: string[], drop: number) {
+    startedDrops.current = drop;
+    onReorder(stepIds);
+  }
 
   function measureRow(id: string, height: number) {
     heights.modify((value) => {
@@ -185,11 +204,13 @@ export function DraggableStepList({
       if (activeId.get() !== id) {
         return;
       }
+      if (!sameOrder(order.get(), dragStart.get().order)) {
+        const drop = drops.get() + 1;
+        drops.set(drop);
+        scheduleOnRN(reorder, order.get(), drop);
+      }
       activeId.set(null);
       scheduleOnRN(setAutoscroll, false);
-      if (!sameOrder(order.get(), dragStart.get().order)) {
-        scheduleOnRN(onReorder, order.get());
-      }
     },
   };
 

@@ -74,6 +74,7 @@ export function RoutineStepRow({
                 ]}
               >
                 <Text
+                  numberOfLines={1}
                   style={[styles.daysLabel, { color: daily ? palette.text : palette.onAccent }]}
                 >
                   {formatWeekdays(step.weekdays)}
@@ -129,7 +130,9 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.xs,
   },
+  // At a big font a long schedule ends in "…" instead of running past the card.
   daysChip: {
+    flexShrink: 1,
     paddingVertical: 5,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.pill,
