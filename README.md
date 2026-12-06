@@ -30,7 +30,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 
 **You need:** [Node.js](https://nodejs.org/) 22.13+, 24.3+ or 26+, Expo Go for SDK 58 on an Android phone, and a [Supabase](https://supabase.com/) project of your own.
 
-1. **Install the dependencies:** `npm install`. On Windows, if PowerShell refuses to run `npm` or `npx`, type `npm.cmd` and `npx.cmd` instead.
+1. **Get the code and install the dependencies:** `git clone https://github.com/JStanoeva/dewy.git`, then `cd dewy` and `npm install`. On Windows, if PowerShell refuses to run `npm` or `npx`, type `npm.cmd` and `npx.cmd` instead.
 2. **Create the database:** in your Supabase project's **SQL Editor**, run every file in `supabase/migrations` once, in number order, from `001_profiles.sql` to `020_theme_system.sql`, before anyone signs up. `003` creates the private `product-photos` bucket itself, so don't create it by hand.
 3. **Turn off email confirmation:** under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** and save, so new accounts can sign in straight away (with it on, sign-up leaves you on the Auth screen).
 4. **Add your keys:** copy `.env.example` to `.env` (`cp .env.example .env`, or `Copy-Item .env.example .env` in PowerShell) and replace both placeholders with the values from your project's **Connect** dialog:
@@ -51,7 +51,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 
    `your-project-ref` is the `abcd1234` part of your project URL. The function checks the signed-in user itself, hence `--no-verify-jwt`. Skip this step and the fields simply stay empty for you to fill in.
 
-7. **Check the code:** `npm test`, `npm run typecheck`, `npm run lint` and `npm run format` (Prettier). GitHub Actions runs the first three on every push and pull request to `main`.
+7. **Check the code:** `npm test`, `npm run typecheck` and `npm run lint`. GitHub Actions runs all three on every push and pull request to `main`. `npm run format` formats the code with Prettier.
 8. **Build your own APK (optional) with EAS:**
    1. Run `npx eas-cli login`. In `app.config.ts`, set `owner` to your Expo username and delete `extra.eas.projectId`.
    2. Run `npx eas-cli init` and confirm. It prints your new project ID, then stops with an error because it can't edit `app.config.ts`: paste the ID into `extra.eas.projectId`.
@@ -155,12 +155,12 @@ One root native stack whose screens depend on the session. Only one group exists
 
 #### List / Overview Screen
 
-- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a routine tag ("AM", "PM", "AM · PM" or "Wish") and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, or "Expired". A summary counts the products, the ones expiring and the ones running low.
+- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a routine tag ("AM", "PM", "AM · PM" or "Wish") and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, "Expired" or "Unopened", or, on the wishlist, the day it was saved. A summary counts the products, the ones expiring and the ones running low.
 - **Interaction:** switch between Owned and Wishlist, filter by category chip, search, turn the (!) circle on or off, pull down to refresh, and tap a card to open it.
 
 #### Details Screen
 
-- **Trigger:** tapping a card calls `navigation.navigate('ProductDetails', { productId })`.
+- **Trigger:** tapping a card calls `navigation.navigate('ProductDetails', { productId: item.id })`.
 - **Route params:** only `productId`. The screen shows the cached product at once, then fetches the latest version of it by that id.
 - **Shows:** the photo, type and brand, a shelf-life card, the uses left ("30 ml · about 6 weeks at 1 use a day") with "Feels off? Adjust", key actives, ritual tips, notes, a chip per routine it is in (which opens Routines there), the heart, and More options (Edit, Move to shelf or Add to wishlist, Delete).
 
@@ -181,14 +181,14 @@ A **real backend: Supabase**, used through `@supabase/supabase-js`. No data is m
 
 All database reads go through TanStack Query: each screen shows a loader, then the data or an error with Try again.
 
-| Screen                 | Reads                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Shelf                  | All the user's products, their use counts (the `product_uses()` function) and the routine steps for the tags; pull down to refresh |
-| Product details        | One product by id, its use counts and the routine steps it is in                                                                   |
-| Today                  | The routine steps with their products, the day's ticks and finished rituals, and the profile for the greeting                      |
-| Routines and Edit step | The routine steps of both rituals and the products; one step by id                                                                 |
-| Me                     | The profile, products and use counts for the tiles, and `ritual_days` with the weekday history for the streak                      |
-| Settings               | The cached profile, the session's email and the app's version                                                                      |
+| Screen                 | Reads                                                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shelf                  | All the user's products, their use counts (the `product_uses()` function), the routine steps for the tags and the profile's running-low threshold; pull down to refresh |
+| Product details        | One product by id, its use counts and the routine steps it is in                                                                                                        |
+| Today                  | The routine steps with their products, the day's ticks and finished rituals, the products for the empty states, and the profile for the greeting                        |
+| Routines and Edit step | The routine steps of both rituals and the products; one step by id                                                                                                      |
+| Me                     | The profile, products and use counts for the tiles, and `ritual_days` with the weekday history for the streak                                                           |
+| Settings               | The profile, the session's email and the app's version                                                                                                                  |
 
 #### Create (POST)
 
@@ -263,7 +263,7 @@ Every form except Adjust (a single tap) uses React Hook Form with a Zod schema. 
 - **Authentication errors:** shown on the right field or above the button in plain language: a wrong email or password, an email that already has an account, an invalid email, a weak password, too many attempts and no connection. Change password also reports a wrong current password.
 - **Network or data errors:**
   - Every data screen shows "Something went wrong" with Try again; data already on screen stays visible.
-  - Every request gives up after 15 seconds (photo uploads 60, label reads 20), so a spinner never runs forever. A screen retries once before it shows its error.
+  - Every request gives up if the server hasn't started answering within 15 seconds (photo uploads 60, label reads 20), so a request that gets no answer ends in an error, not an endless spinner. A screen retries once before it shows its error.
   - A failed save keeps the form open with its error above Save, and a change shown at once (a tick, heart, swiped-away step, reorder, theme or reminder) rolls back with a message.
   - Buttons are disabled while their request runs, so a double tap can't save twice, and a product whose save reply was lost isn't added twice on retry.
   - Product, step and tick rows from the server are checked with Zod, so a malformed row shows the screen's error instead of crashing it.
@@ -329,7 +329,7 @@ dewy/
 - **Instant feedback:** ticks, hearts, swiped-away steps and reorders show at once and roll back if the save fails; saves that depend on each other run one at a time.
 - **A local ritual day:** the day turns over at 05:00 local time, so evening steps ticked after midnight count for that evening.
 - **Two palettes:** Morning and Evening colours switch at 05:00 and 17:00, or as Appearance sets them; no screen hard-codes a colour.
-- **Bounded requests:** every request is aborted after 15 seconds (photo uploads after 60, label reads after 20), so a stalled network ends in an error, not an endless spinner.
+- **Bounded requests:** a request is aborted if the server hasn't started answering within 15 seconds (photo uploads 60, label reads 20), so a request that gets no answer ends in an error, not an endless spinner.
 - **Local notifications only:** reminders are scheduled on the phone from the profile's settings, with no push server.
 - **Optional AI:** label reading lives in one Edge Function that keeps the Anthropic key on the server, and the app works fully without it.
 
