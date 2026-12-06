@@ -41,15 +41,7 @@ import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { RootStackParamList, ShelfStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  letterSpacings,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 const gridGap = spacing.lg;
 const titleLineHeight = fontSizes.titleLarge * 1.1;
@@ -123,7 +115,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   ]
     .filter(Boolean)
     .join(' · ');
-  // The circle's number and its list are the same array, the rule Me's tile counts with.
+  // The circle's spoken count and its list are the same array, the rule Me's tile counts with.
   const attentionProducts = owned.filter((product) =>
     needsAttention(product, productUses.data, lowThreshold, today),
   );
@@ -204,7 +196,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   // The chip row runs edge to edge, so only the other parts carry the screen inset.
   const header = (
     <View style={visible.length > 0 && styles.headerAboveGrid}>
-      <View style={styles.inset}>
+      <View style={[styles.inset, styles.overChips]}>
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
             Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf</Text>
@@ -227,15 +219,11 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
               {caughtUp ? (
                 <Feather name="check" size={20} color={palette.background} />
               ) : (
-                <Text
-                  maxFontSizeMultiplier={fixedWidthMaxFontScale}
-                  style={[
-                    styles.attentionCount,
-                    { color: attentionOn ? palette.background : palette.text },
-                  ]}
-                >
-                  {attentionProducts.length}
-                </Text>
+                <Feather
+                  name="alert-circle"
+                  size={24}
+                  color={attentionOn ? palette.background : palette.warning}
+                />
               )}
             </Pressable>
           ) : null}
@@ -411,6 +399,10 @@ const styles = StyleSheet.create({
   headerAboveGrid: {
     marginBottom: 18,
   },
+  // Over the chip row, so the switch's shadow falls across the search button's ring instead of stopping at it.
+  overChips: {
+    zIndex: 1,
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -433,10 +425,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
-  },
-  attentionCount: {
-    fontFamily: fonts.display,
-    fontSize: fontSizes.subSection,
   },
   titleItalic: {
     fontFamily: fonts.displayItalic,

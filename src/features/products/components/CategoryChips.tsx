@@ -30,6 +30,10 @@ export const categoryFilterOptions: ChipOption<CategoryFilter>[] = [
 // Room inside the scroll view for the chip shadow, which Android would otherwise clip.
 const shadowTop = 8;
 const shadowBottom = 16;
+// The leading button's ring of background, which the chips slide under so their cut follows its circle.
+const leadingRing = spacing.xs;
+// The chips start under the leading button's centre, so at rest the first one sits a ring's width beside it.
+const besideLeading = minTouchTarget / 2 + leadingRing;
 
 type CategoryChipsProps<T extends string> = {
   options: readonly ChipOption<T>[];
@@ -39,7 +43,7 @@ type CategoryChipsProps<T extends string> = {
   shadow?: boolean;
   // Scrolls the selected chip into view, also when Edit or label reading picks it.
   revealSelected?: boolean;
-  // Drawn at the row's start and kept in place while the chips scroll beside it.
+  // A round 44 button at the row's start, kept in place while the chips scroll under its edge.
   leading?: ReactNode;
 };
 
@@ -57,7 +61,7 @@ export function CategoryChips<T extends string>({
   const chipFrames = useRef(new Map<T, LayoutRectangle>());
   const [chipsLaidOut, setChipsLaidOut] = useState(false);
   const [viewWidth, setViewWidth] = useState(0);
-  const leftInset = leading ? spacing.xs : spacing.screen;
+  const leftInset = leading ? besideLeading : spacing.screen;
 
   useEffect(() => {
     const frame = value === undefined ? undefined : chipFrames.current.get(value);
@@ -128,8 +132,8 @@ export function CategoryChips<T extends string>({
   }
   return (
     <View style={styles.leadingRow}>
-      {leading}
       {chips}
+      <View style={[styles.leading, { backgroundColor: palette.background }]}>{leading}</View>
     </View>
   );
 }
@@ -137,8 +141,15 @@ export function CategoryChips<T extends string>({
 const styles = StyleSheet.create({
   leadingRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: spacing.screen,
+    paddingLeft: spacing.screen + minTouchTarget / 2,
+  },
+  // After the chips, so it draws over them; Android still reads it first, as it sits left of them.
+  leading: {
+    position: 'absolute',
+    top: -leadingRing,
+    left: spacing.screen - leadingRing,
+    padding: leadingRing,
+    borderRadius: radii.pill,
   },
   scroll: {
     flexGrow: 0,
@@ -159,7 +170,7 @@ const styles = StyleSheet.create({
     paddingBottom: shadowBottom,
   },
   contentBesideLeading: {
-    paddingLeft: spacing.xs,
+    paddingLeft: besideLeading,
   },
   chip: {
     height: minTouchTarget,
