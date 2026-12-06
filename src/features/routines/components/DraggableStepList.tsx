@@ -1,5 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -50,6 +50,8 @@ type DraggableStepListProps = {
   onRemoveStep: (step: RoutineStep) => void;
   // Called as a drag starts, so the screen can send a delete still waiting for Undo first.
   onDragStart: () => void;
+  // Called once the held step is let go, or the list goes away during a drag.
+  onDragEnd: () => void;
 };
 
 // What every row reads and calls while one of them is dragged.
@@ -80,6 +82,7 @@ export function DraggableStepList({
   onReorder,
   onRemoveStep,
   onDragStart,
+  onDragEnd,
 }: DraggableStepListProps) {
   const insets = useSafeAreaInsets();
   const scrollY = useScrollOffset(scrollRef);
@@ -126,6 +129,27 @@ export function DraggableStepList({
     startedDrops.current = drop;
     onReorder(stepIds);
   }
+
+  // Whether the screen was told a drag started and not yet that it ended.
+  const dragging = useRef(false);
+
+  function startDrag() {
+    dragging.current = true;
+    onDragStart();
+  }
+
+  function endDrag() {
+    dragging.current = false;
+    onDragEnd();
+  }
+
+  const endDragOnUnmount = useEffectEvent(() => {
+    if (dragging.current) {
+      endDrag();
+    }
+  });
+
+  useEffect(() => () => endDragOnUnmount(), []);
 
   function measureRow(id: string, height: number) {
     heights.modify((value) => {
@@ -192,7 +216,7 @@ export function DraggableStepList({
       activeId.set(id);
       liftedId.set(id);
       scheduleOnRN(setAutoscroll, true);
-      scheduleOnRN(onDragStart);
+      scheduleOnRN(startDrag);
     },
     move: (translationY, fingerY) => {
       'worklet';
@@ -211,6 +235,7 @@ export function DraggableStepList({
       }
       activeId.set(null);
       scheduleOnRN(setAutoscroll, false);
+      scheduleOnRN(endDrag);
     },
   };
 

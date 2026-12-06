@@ -11,7 +11,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import Animated, { useAnimatedRef } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -49,6 +55,8 @@ const periodOptions = [
 ] as const;
 
 const undoMillis = 5000;
+// Room under the list for the Undo bar, so it never covers the last step or the add button.
+const undoBarRoom = 72;
 
 export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   const { palette } = useDewyTheme();
@@ -71,6 +79,9 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   const [undoStep, setUndoStep] = useState<RoutineStep | null>(null);
   // The same step, for the timer, a drag and leaving, which can run with an older render's functions.
   const undoRef = useRef<RoutineStep | null>(null);
+  const undoRoom = useSharedValue(0);
+  const undoRoomStyle = useAnimatedStyle(() => ({ height: undoRoom.get() }));
+  const dragging = useRef(false);
 
   const loaded = steps.data !== undefined && products.data !== undefined;
   const shownSteps = steps.data?.filter((step) => !hiddenIds.includes(step.id));
@@ -79,9 +90,19 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   // Shown for either ritual's steps, so switching the control never moves it.
   const hasSteps = (shownSteps?.length ?? 0) > 0;
 
+  // There at once for the bar, eased away after it and kept while a step is held, so the list never jumps at its end.
+  function fitUndoRoom() {
+    if (undoRef.current) {
+      undoRoom.set(undoBarRoom);
+    } else if (!dragging.current) {
+      undoRoom.set(withTiming(0, { duration: 250 }));
+    }
+  }
+
   function offerUndo(step: RoutineStep | null) {
     undoRef.current = step;
     setUndoStep(step);
+    fitUndoRoom();
   }
 
   function showAgain(id: string) {
@@ -117,6 +138,17 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
       offerUndo(null);
       showAgain(step.id);
     }
+  }
+
+  function startDrag() {
+    dragging.current = true;
+    cancelAnimation(undoRoom);
+    commitRemoval();
+  }
+
+  function endDrag() {
+    dragging.current = false;
+    fitUndoRoom();
   }
 
   const sendHeldRemoval = useEffectEvent(commitRemoval);
@@ -227,7 +259,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
     <Screen edges={['left', 'right']} statusBarBackdrop>
       <Animated.ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, undoStep && styles.contentAboveUndo]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -251,7 +283,8 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
             }
             onReorder={reorder}
             onRemoveStep={removeSwiped}
-            onDragStart={commitRemoval}
+            onDragStart={startDrag}
+            onDragEnd={endDrag}
             footer={
               <Pressable
                 accessibilityRole="button"
@@ -304,6 +337,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
         ) : (
           <LoadingState />
         )}
+        <Animated.View style={undoRoomStyle} />
       </Animated.ScrollView>
       {undoStep ? (
         <UndoBar key={undoStep.id} productName={undoStep.product.name} onUndo={undo} />
@@ -318,10 +352,6 @@ const styles = StyleSheet.create({
     paddingTop: 56,
     paddingHorizontal: spacing.screen,
     paddingBottom: spacing.screen,
-  },
-  // Room for the Undo bar, so it never covers the last step or the add button.
-  contentAboveUndo: {
-    paddingBottom: 96,
   },
   headerAboveList: {
     marginBottom: spacing.sm,
