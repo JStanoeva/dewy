@@ -353,6 +353,7 @@ function ProductForm({
   }
 
   function markNotOpened() {
+    Keyboard.dismiss();
     setValue('openedOn', null);
     clearErrors(['openedOn', 'paoMonths']);
   }
@@ -466,7 +467,11 @@ function ProductForm({
                     <CategoryChips
                       options={categoryOptions}
                       value={field.value}
-                      onChange={field.onChange}
+                      onChange={(value) => {
+                        // A field left focused would pull the form back to itself as this pick clears an error line.
+                        Keyboard.dismiss();
+                        field.onChange(value);
+                      }}
                       shadow={false}
                       revealSelected
                     />
@@ -537,7 +542,10 @@ function ProductForm({
                               hitSlop={paoTileSlop}
                               accessibilityLabel={`Use within ${months} months`}
                               accessibilityState={{ selected }}
-                              onPress={() => field.onChange(months)}
+                              onPress={() => {
+                                Keyboard.dismiss();
+                                field.onChange(months);
+                              }}
                               style={[
                                 styles.paoTile,
                                 { backgroundColor: selected ? palette.rose : palette.surface },
