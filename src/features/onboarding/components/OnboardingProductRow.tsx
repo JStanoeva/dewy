@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Product } from '@/features/products/types';
+import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { StepTile } from '@/features/routines/components/StepTile';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
@@ -32,7 +33,11 @@ export function OnboardingProductRow({
         size={44}
       />
       <View accessible style={styles.text}>
-        <Text numberOfLines={2} style={[styles.name, { color: palette.text }]}>
+        <Text
+          numberOfLines={2}
+          android_hyphenationFrequency={nameHyphenation(product.name)}
+          style={[styles.name, { color: palette.text }]}
+        >
           {product.name}
         </Text>
         <Text

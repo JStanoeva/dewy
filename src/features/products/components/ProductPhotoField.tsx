@@ -60,7 +60,7 @@ export function ProductPhotoField({
       if (error instanceof CameraPermissionError) {
         Alert.alert('Camera access is off', 'Turn it on in Settings to take product photos.', [
           { text: 'Not now', style: 'cancel' },
-          { text: 'Open settings', onPress: () => Linking.openSettings() },
+          { text: 'Open settings', onPress: () => Linking.openSettings().catch(() => undefined) },
         ]);
       } else {
         Alert.alert("Couldn't use that photo", 'Try again or pick another one.');

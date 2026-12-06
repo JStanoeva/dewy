@@ -156,6 +156,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
         <Text
           importantForAccessibility="no"
           accessibilityElementsHidden
+          textBreakStrategy="balanced"
           style={[styles.footerText, { color: palette.textMuted }]}
         >
           {footer}

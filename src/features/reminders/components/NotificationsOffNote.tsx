@@ -35,7 +35,7 @@ export function NotificationsOffNote({ onAllow, style }: NotificationsOffNotePro
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={linkLabel}
-        onPress={onAllow ?? (() => Linking.openSettings())}
+        onPress={onAllow ?? (() => Linking.openSettings().catch(() => undefined))}
         style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
       >
         <Text style={[styles.linkText, { color: palette.text }]}>{linkLabel}</Text>

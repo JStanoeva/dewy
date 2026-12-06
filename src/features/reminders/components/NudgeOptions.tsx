@@ -43,7 +43,12 @@ export function NudgeOptions<T extends string | number>({
             accessibilityRole="togglebutton"
             accessibilityState={{ checked: picked, disabled }}
             disabled={disabled}
-            onPress={() => onPick(option)}
+            onPress={() => {
+              // Tapping the picked option again would only save the same value a second time.
+              if (!picked) {
+                onPick(option);
+              }
+            }}
             style={({ pressed }) => [
               styles.option,
               {

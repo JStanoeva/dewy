@@ -157,6 +157,8 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${product.name}`}
+                    accessibilityState={{ disabled: skipping }}
+                    disabled={skipping}
                     onPress={() => remove(product)}
                     style={({ pressed }) => [styles.remove, { opacity: pressed ? 0.6 : 1 }]}
                   >
