@@ -22,7 +22,7 @@ import { requestNotificationPermission } from '@/features/reminders/services/not
 import { timeLabel } from '@/features/reminders/utils/planReminders';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type NudgesStepScreenProps = NativeStackScreenProps<RootStackParamList, 'NudgesStep'>;
 
@@ -178,6 +178,8 @@ const styles = StyleSheet.create({
   title: {
     marginTop: spacing.xs,
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.12,

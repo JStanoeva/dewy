@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ProductStatus } from '@/features/products/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
 
 type StatTilesProps = {
   ownedCount: number;
@@ -95,6 +95,8 @@ const styles = StyleSheet.create({
   },
   count: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.statCount,
     lineHeight: fontSizes.statCount * 1.1,

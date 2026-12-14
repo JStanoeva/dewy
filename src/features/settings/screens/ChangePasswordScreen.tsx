@@ -20,7 +20,7 @@ import {
 } from '@/features/settings/schemas/changePasswordSchema';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, minTouchTarget, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, spacing } from '@/theme/tokens';
 
 type ChangePasswordScreenProps = NativeStackScreenProps<RootStackParamList, 'ChangePassword'>;
 
@@ -263,6 +263,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,

@@ -44,7 +44,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { bottleColorsFor, photoScrim } from '@/theme/bottleColors';
 import { getRitualDate, type Period } from '@/theme/period';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
 import type { LocalDate } from '@/utils/localDate';
 
 type ProductDetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'ProductDetails'>;
@@ -734,6 +734,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     marginTop: spacing.snug,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,

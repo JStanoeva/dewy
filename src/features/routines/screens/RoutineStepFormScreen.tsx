@@ -55,7 +55,7 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import {
-  fixedWidthMaxFontScale,
+  descenderRoom, fixedWidthMaxFontScale,
   fonts,
   fontSizes,
   letterSpacings,
@@ -773,6 +773,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,

@@ -13,7 +13,7 @@ import { TextField } from '@/components/TextField';
 import { logInSchema, signUpSchema, type AuthFormValues } from '@/features/auth/schemas/authSchema';
 import { getAuthErrorFeedback, signIn, signUp } from '@/features/auth/services/authService';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type AuthMode = 'signup' | 'login';
 
@@ -292,6 +292,8 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.displayItalic,
     fontSize: fontSizes.wordmark,
     lineHeight: fontSizes.wordmark,
@@ -313,6 +315,8 @@ const styles = StyleSheet.create({
   },
   heading: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.authTitle,
     lineHeight: fontSizes.authTitle * 1.15,

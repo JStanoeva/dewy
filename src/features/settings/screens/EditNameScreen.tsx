@@ -19,7 +19,7 @@ import { useUpdateDisplayName } from '@/features/settings/hooks/useUpdateDisplay
 import { editNameSchema, type EditNameValues } from '@/features/settings/schemas/editNameSchema';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
 
 type EditNameScreenProps = NativeStackScreenProps<RootStackParamList, 'EditName'>;
 type Navigation = EditNameScreenProps['navigation'];
@@ -215,6 +215,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,

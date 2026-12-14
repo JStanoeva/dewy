@@ -38,7 +38,7 @@ import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
 import { formatWeekdayDayMonth, isoWeekday } from '@/utils/localDate';
 
 type TodayScreenProps = CompositeScreenProps<
@@ -451,6 +451,8 @@ const styles = StyleSheet.create({
   title: {
     marginTop: spacing.snug,
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.title,
     lineHeight: fontSizes.title * 1.15,
@@ -479,6 +481,8 @@ const styles = StyleSheet.create({
   },
   count: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.progressCount,
     lineHeight: fontSizes.progressCount,

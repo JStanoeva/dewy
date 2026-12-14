@@ -5,7 +5,7 @@ import { calculateStreak, type StreakDay } from '@/features/profile/utils/calcul
 import { dayLetters, dayNames } from '@/features/routines/utils/weekSchedule';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import {
-  fixedWidthMaxFontScale,
+  descenderRoom, fixedWidthMaxFontScale,
   fonts,
   fontSizes,
   letterSpacings,
@@ -216,6 +216,8 @@ const styles = StyleSheet.create({
   number: {
     marginTop: spacing.xxs,
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.streakCount,
     lineHeight: fontSizes.streakCount,

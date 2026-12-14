@@ -12,7 +12,7 @@ import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type SettingsScreenProps = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
@@ -227,6 +227,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.displayItalic,
     fontSize: fontSizes.titleLarge,
     lineHeight: fontSizes.titleLarge * 1.1,

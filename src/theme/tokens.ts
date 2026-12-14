@@ -91,3 +91,6 @@ export const minTouchTarget = 44;
 
 // Text in fixed-width tiles and fields stops growing at this font scale, the largest at which all of it fits a 360dp screen.
 export const fixedWidthMaxFontScale = 1.1;
+
+// Room under a Fraunces title for its tails, cancelled by an equal negative margin; 16dp is whole pixels at common densities, so Android's text clip keeps it.
+export const descenderRoom = 16;

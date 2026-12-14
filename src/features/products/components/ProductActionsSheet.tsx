@@ -17,7 +17,7 @@ import type { Product } from '@/features/products/types';
 import { useModalSettled } from '@/hooks/useModalSettled';
 import { BottleIcon } from '@/navigation/TabIcons';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type ProductActionsSheetProps = {
   product: Product;
@@ -352,6 +352,8 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.section,
     lineHeight: fontSizes.section * 1.15,

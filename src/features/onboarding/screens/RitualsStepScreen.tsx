@@ -24,7 +24,7 @@ import { useProducts } from '@/features/products/hooks/useProducts';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type RitualsStepScreenProps = NativeStackScreenProps<RootStackParamList, 'RitualsStep'>;
 
@@ -189,6 +189,8 @@ const styles = StyleSheet.create({
   title: {
     marginTop: spacing.xs,
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.12,

@@ -25,7 +25,7 @@ import type { Profile } from '@/features/profile/types';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { MainTabParamList, MeStackParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type ProfileScreenProps = CompositeScreenProps<
   NativeStackScreenProps<MeStackParamList, 'Profile'>,
@@ -305,6 +305,8 @@ const styles = StyleSheet.create({
   },
   name: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.profileName,
     lineHeight: fontSizes.profileName * 1.1,

@@ -41,7 +41,7 @@ import { useLocalToday } from '@/hooks/useLocalToday';
 import type { RootStackParamList, RoutinesStackParamList } from '@/navigation/types';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 import { isoWeekday } from '@/utils/localDate';
 
 type RoutinesScreenProps = CompositeScreenProps<
@@ -358,6 +358,8 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
+    paddingBottom: descenderRoom,
+    marginBottom: -descenderRoom,
     fontFamily: fonts.display,
     fontSize: fontSizes.titleLarge,
     lineHeight: fontSizes.titleLarge * 1.1,
