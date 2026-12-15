@@ -13,7 +13,15 @@ import { TextField } from '@/components/TextField';
 import { logInSchema, signUpSchema, type AuthFormValues } from '@/features/auth/schemas/authSchema';
 import { getAuthErrorFeedback, signIn, signUp } from '@/features/auth/services/authService';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import {
+  descenderRoom,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  radii,
+  spacing,
+} from '@/theme/tokens';
 
 type AuthMode = 'signup' | 'login';
 

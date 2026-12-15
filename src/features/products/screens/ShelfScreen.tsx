@@ -41,7 +41,15 @@ import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { RootStackParamList, ShelfStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import {
+  descenderRoom,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  radii,
+  spacing,
+} from '@/theme/tokens';
 
 const gridGap = spacing.lg;
 const titleLineHeight = fontSizes.titleLarge * 1.1;

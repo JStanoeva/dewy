@@ -19,7 +19,15 @@ import type { Product } from '@/features/products/types';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import {
+  descenderRoom,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  radii,
+  spacing,
+} from '@/theme/tokens';
 
 type ShelfStepScreenProps = NativeStackScreenProps<RootStackParamList, 'ShelfStep'>;
 

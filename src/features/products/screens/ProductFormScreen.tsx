@@ -50,7 +50,8 @@ import type { RootStackParamList } from '@/navigation/types';
 import { getRitualDate } from '@/theme/period';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
-  descenderRoom, fixedWidthMaxFontScale,
+  descenderRoom,
+  fixedWidthMaxFontScale,
   fonts,
   fontSizes,
   letterSpacings,

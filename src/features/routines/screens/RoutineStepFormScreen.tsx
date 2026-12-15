@@ -55,7 +55,8 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import {
-  descenderRoom, fixedWidthMaxFontScale,
+  descenderRoom,
+  fixedWidthMaxFontScale,
   fonts,
   fontSizes,
   letterSpacings,

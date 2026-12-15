@@ -12,7 +12,15 @@ import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import {
+  descenderRoom,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  radii,
+  spacing,
+} from '@/theme/tokens';
 
 type SettingsScreenProps = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
@@ -68,12 +76,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Path d="M15 18l-6-6 6-6" />
             </Svg>
           </Pressable>
-          {/* Keyed so a recolour redraws it in full; a recoloured title can lose its descenders. */}
-          <Text
-            key={paletteName}
-            accessibilityRole="header"
-            style={[styles.title, { color: palette.emphasis }]}
-          >
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.emphasis }]}>
             Settings
           </Text>
         </View>

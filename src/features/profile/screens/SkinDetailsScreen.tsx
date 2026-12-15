@@ -26,7 +26,14 @@ import { skinDetailsSchema, type SkinDetails } from '@/features/profile/schemas/
 import type { Profile } from '@/features/profile/types';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, minTouchTarget, spacing } from '@/theme/tokens';
+import {
+  descenderRoom,
+  fonts,
+  fontSizes,
+  letterSpacings,
+  minTouchTarget,
+  spacing,
+} from '@/theme/tokens';
 
 type SkinDetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'SkinDetails'>;
 type Navigation = SkinDetailsScreenProps['navigation'];
