@@ -41,7 +41,9 @@ describe('ProfileGateScreen', () => {
 
     await user.press(logOutButton());
 
-    expect(Alert.alert).toHaveBeenCalledWith("Couldn't log out", 'Please try again.');
+    expect(Alert.alert).toHaveBeenCalledWith("Couldn't log out", 'Please try again.', [
+      { text: 'OK' },
+    ]);
     expect(logOutButton()).toBeEnabled();
   });
 

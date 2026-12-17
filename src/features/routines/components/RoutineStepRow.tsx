@@ -8,6 +8,7 @@ import { StepCard, stepTileCenter } from '@/features/routines/components/StepCar
 import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
 import { describeWeekdays, formatWeekdays, isDaily } from '@/features/routines/utils/weekSchedule';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
 
@@ -38,6 +39,7 @@ export function RoutineStepRow({
   underCard,
 }: RoutineStepRowProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const daily = isDaily(step.weekdays);
   const waitMinutes = showWait ? step.waitMinutes : null;
   const accessibilityLabel = [
@@ -45,7 +47,7 @@ export function RoutineStepRow({
     categoryDetails[step.product.category].stepKind,
     step.product.name,
     formatDuration(step.durationSeconds),
-    describeWeekdays(step.weekdays),
+    describeWeekdays(step.weekdays, messages),
     waitMinutes ? `then wait ${waitMinutes} min` : null,
   ]
     .filter(Boolean)
@@ -77,7 +79,7 @@ export function RoutineStepRow({
                   numberOfLines={1}
                   style={[styles.daysLabel, { color: daily ? palette.text : palette.onAccent }]}
                 >
-                  {formatWeekdays(step.weekdays)}
+                  {formatWeekdays(step.weekdays, messages)}
                 </Text>
               </View>
             }

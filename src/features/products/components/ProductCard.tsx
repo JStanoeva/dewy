@@ -10,6 +10,7 @@ import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { getShelfLife, savedLabel } from '@/features/products/utils/shelfLife';
 import { getAmountProgress, isRunningLow } from '@/features/products/utils/usesLeft';
 import { describeRoutines, routineTag } from '@/features/routines/utils/routineMembership';
+import { useMessages } from '@/i18n/useMessages';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -38,6 +39,7 @@ export function ProductCard({
   onPress,
 }: ProductCardProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const colors = bottleColorsFor(product.id);
   const isWish = product.status === 'wishlist';
   const shelfLife = isWish ? null : getShelfLife(product.openedOn, product.paoMonths, today);
@@ -48,7 +50,7 @@ export function ProductCard({
   const lowLabel =
     lowUsesLeft === null ? null : `${lowUsesLeft} ${lowUsesLeft === 1 ? 'use' : 'uses'} left`;
   const status = isWish
-    ? savedLabel(product.createdAt, today)
+    ? savedLabel(product.createdAt, today, messages)
     : lowLabel
       ? `≈ ${lowLabel}`
       : (shelfLife?.label ?? 'Unopened');

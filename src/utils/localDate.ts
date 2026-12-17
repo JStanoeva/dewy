@@ -1,45 +1,7 @@
+import type { Messages } from '@/i18n/en';
+
 // Day-based values are local calendar dates stored as 'YYYY-MM-DD', never UTC slices of an ISO string.
 export type LocalDate = string;
-
-const shortMonths = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const;
-
-const longMonths = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
-
-const weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const;
 
 const localDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
 const millisecondsPerDay = 86_400_000;
@@ -113,20 +75,26 @@ export function addMonths(value: LocalDate, months: number): LocalDate {
   return `${targetYear}-${pad(targetMonth + 1)}-${pad(Math.min(day, lastDay))}`;
 }
 
-// "3 Nov 2026", spelled out by hand so every device and test runner prints the same month names.
-export function formatLocalDate(value: LocalDate): string {
+// "3 Nov 2026".
+export function formatLocalDate(value: LocalDate, messages: Messages): string {
   const [year, month, day] = dateParts(value);
-  return `${day} ${shortMonths[month - 1]} ${year}`;
+  return messages.dates.full(day, month, year);
 }
 
 // "3 Nov", for short labels such as "Saved 3 Nov".
-export function formatDayMonth(value: LocalDate): string {
+export function formatDayMonth(value: LocalDate, messages: Messages): string {
   const [, month, day] = dateParts(value);
-  return `${day} ${shortMonths[month - 1]}`;
+  return messages.dates.dayMonth(day, month);
+}
+
+// "Nov 2026", for "Glowing with Dewy since Nov 2026".
+export function formatMonthYear(value: LocalDate, messages: Messages): string {
+  const [year, month] = dateParts(value);
+  return messages.dates.monthYear(month, year);
 }
 
 // "Tuesday · 3 November", for Today's date kicker.
-export function formatWeekdayDayMonth(value: LocalDate): string {
+export function formatWeekdayDayMonth(value: LocalDate, messages: Messages): string {
   const [, month, day] = dateParts(value);
-  return `${weekdayNames[isoWeekday(value) - 1]} · ${day} ${longMonths[month - 1]}`;
+  return messages.dates.weekdayDayMonth(isoWeekday(value), day, month);
 }

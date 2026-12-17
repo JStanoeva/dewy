@@ -38,6 +38,7 @@ import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import type { RoutineStep } from '@/features/routines/types';
 import { routineMeta } from '@/features/routines/utils/weekSchedule';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList, RoutinesStackParamList } from '@/navigation/types';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
@@ -60,6 +61,7 @@ const undoBarRoom = 72;
 
 export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const { ritualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
   const steps = useRoutineSteps();
@@ -120,7 +122,9 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
       () => showAgain(step.id),
       () => {
         showAgain(step.id);
-        Alert.alert("Couldn't remove the step", 'Check your connection and try again.');
+        Alert.alert("Couldn't remove the step", 'Check your connection and try again.', [
+          { text: messages.common.ok },
+        ]);
       },
     );
   }
@@ -208,7 +212,9 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
       { period, stepIds },
       {
         onError: () =>
-          Alert.alert("Couldn't save the new order", 'Check your connection and try again.'),
+          Alert.alert("Couldn't save the new order", 'Check your connection and try again.', [
+            { text: messages.common.ok },
+          ]),
       },
     );
   }

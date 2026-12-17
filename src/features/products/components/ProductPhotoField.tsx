@@ -10,6 +10,7 @@ import {
   type PhotoSource,
 } from '@/features/products/services/productPhotoService';
 import type { ProductPhotoValue } from '@/features/products/types';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
@@ -40,6 +41,7 @@ export function ProductPhotoField({
   labelStatus,
 }: ProductPhotoFieldProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const [picking, setPicking] = useState(false);
   // picking only changes on the next render, so two taps in one frame would open two pickers.
   const launching = useRef(false);
@@ -63,7 +65,9 @@ export function ProductPhotoField({
           { text: 'Open settings', onPress: () => Linking.openSettings().catch(() => undefined) },
         ]);
       } else {
-        Alert.alert("Couldn't use that photo", 'Try again or pick another one.');
+        Alert.alert("Couldn't use that photo", 'Try again or pick another one.', [
+          { text: messages.common.ok },
+        ]);
       }
     } finally {
       launching.current = false;

@@ -39,6 +39,7 @@ import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { routineMemberships } from '@/features/routines/utils/routineMembership';
 import { getProductTips } from '@/features/routines/utils/ritualTips';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { RootStackParamList } from '@/navigation/types';
 import { bottleColorsFor, photoScrim } from '@/theme/bottleColors';
@@ -126,6 +127,7 @@ type ProductDetailsContentProps = {
 
 function ProductDetailsContent({ product, today, navigation }: ProductDetailsContentProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const [sheetOpen, setSheetOpen] = useState(false);
   const setFavorite = useSetFavorite();
@@ -184,12 +186,12 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
             text: 'View it',
             onPress: () => navigation.push('ProductDetails', { productId: wishlistNotice.copyId }),
           },
-          { text: 'OK' },
+          { text: messages.common.ok },
         ],
       );
     }, wishlistNoticeDelayMs);
     return () => clearTimeout(timer);
-  }, [wishlistNotice, sheetOpen, isFocused, navigation]);
+  }, [wishlistNotice, sheetOpen, isFocused, navigation, messages]);
 
   function toggleFavorite() {
     if (setFavorite.isPending || deleting) {
@@ -253,6 +255,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
           Alert.alert(
             `Couldn't move ${product.name} to your shelf`,
             'Check your connection and try again.',
+            [{ text: messages.common.ok }],
           );
         }
       });
@@ -292,6 +295,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
           Alert.alert(
             `Couldn't add ${product.name} to your wishlist`,
             'Check your connection and try again.',
+            [{ text: messages.common.ok }],
           );
         }
       });
@@ -327,7 +331,9 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
       })
       .catch(() => {
         if (!shownInSheet) {
-          Alert.alert(`Couldn't delete ${product.name}`, 'Check your connection and try again.');
+          Alert.alert(`Couldn't delete ${product.name}`, 'Check your connection and try again.', [
+            { text: messages.common.ok },
+          ]);
         }
       });
   }

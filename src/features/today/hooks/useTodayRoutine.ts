@@ -24,6 +24,7 @@ import {
   markRitualDone,
 } from '@/features/today/services/ritualDayService';
 import { buildTodayRoutine, finishedRituals } from '@/features/today/utils/buildTodayRoutine';
+import { messages } from '@/i18n/messages';
 import type { Period } from '@/theme/period';
 import type { LocalDate } from '@/utils/localDate';
 
@@ -136,11 +137,19 @@ export function useToggleCompletion(stepId: string, period: Period, productId: s
       setDone(queryClient, id, localDate, wasDone);
       if (isStepGoneError(error)) {
         queryClient.invalidateQueries({ queryKey: ['routineSteps'], exact: true });
-        Alert.alert('This step is no longer in your routine.');
+        Alert.alert('This step is no longer in your routine.', undefined, [
+          { text: messages().common.ok },
+        ]);
       } else if (isOutsideDayError(error)) {
-        Alert.alert("Couldn't save this step", "Check your phone's date and time, then try again.");
+        Alert.alert(
+          "Couldn't save this step",
+          "Check your phone's date and time, then try again.",
+          [{ text: messages().common.ok }],
+        );
       } else {
-        Alert.alert("Couldn't save this step", 'Check your connection and try again.');
+        Alert.alert("Couldn't save this step", 'Check your connection and try again.', [
+          { text: messages().common.ok },
+        ]);
       }
     },
     // Refetches once the last tick has settled (this one still counts itself), so an early refetch can't undo a later tick.

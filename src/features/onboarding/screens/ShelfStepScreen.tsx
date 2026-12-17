@@ -17,6 +17,7 @@ import { useDeleteProduct } from '@/features/products/hooks/useProductMutations'
 import { useProducts } from '@/features/products/hooks/useProducts';
 import type { Product } from '@/features/products/types';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
@@ -37,6 +38,7 @@ const removalLockMs = 700;
 
 export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -88,7 +90,9 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
     try {
       await deleteProduct.mutateAsync(product.id);
     } catch {
-      Alert.alert(`Couldn't remove ${product.name}`, 'Check your connection and try again.');
+      Alert.alert(`Couldn't remove ${product.name}`, 'Check your connection and try again.', [
+        { text: messages.common.ok },
+      ]);
     }
   }
 

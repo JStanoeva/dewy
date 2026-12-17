@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Product } from '@/features/products/types';
 import { getShelfLife } from '@/features/products/utils/shelfLife';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 import { formatLocalDate, toLocalDate, type LocalDate } from '@/utils/localDate';
@@ -49,6 +50,7 @@ const addDateSlop = { top: spacing.sm, bottom: spacing.xl, left: spacing.xl, rig
 
 export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: ShelfLifeCardProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const shelfLife = getShelfLife(product.openedOn, product.paoMonths, today);
 
   let label = 'Shelf life';
@@ -56,11 +58,11 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
   let footer: string[] = [];
   if (product.status === 'wishlist') {
     label = 'Saved';
-    value = formatLocalDate(toLocalDate(new Date(product.createdAt)));
+    value = formatLocalDate(toLocalDate(new Date(product.createdAt)), messages);
   } else if (shelfLife && product.openedOn) {
     value = shelfLife.label;
     footer = [
-      `Opened ${formatLocalDate(product.openedOn)}`,
+      `Opened ${formatLocalDate(product.openedOn, messages)}`,
       `Use within ${product.paoMonths} months`,
     ];
   } else if (product.paoMonths) {

@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
 import { formatLocalDate, parseLocalDate, toLocalDate, type LocalDate } from '@/utils/localDate';
@@ -36,6 +37,7 @@ export function DateField({
   style,
 }: DateFieldProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
 
   function openPicker() {
     Keyboard.dismiss();
@@ -44,6 +46,8 @@ export function DateField({
       value: value ? parseLocalDate(value) : maximumDate,
       minimumDate,
       maximumDate,
+      positiveButton: { label: messages.common.ok },
+      negativeButton: { label: messages.common.cancel },
       onValueChange: (_event, date) => onChange(toLocalDate(date)),
     });
   }
@@ -53,7 +57,7 @@ export function DateField({
       <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${value ? formatLocalDate(value) : placeholder}`}
+        accessibilityLabel={`${label}, ${value ? formatLocalDate(value, messages) : placeholder}`}
         accessibilityHint="Opens a calendar"
         onPress={openPicker}
         style={({ pressed }) => [
@@ -70,7 +74,7 @@ export function DateField({
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
           style={[styles.value, { color: value ? palette.text : palette.placeholder }]}
         >
-          {value ? formatLocalDate(value) : placeholder}
+          {value ? formatLocalDate(value, messages) : placeholder}
         </Text>
       </Pressable>
     </View>

@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { RoutineStep } from '@/features/routines/types';
 import { buildWeekStrip } from '@/features/routines/utils/weekSchedule';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
@@ -14,7 +15,8 @@ type WeekStripProps = {
 
 export function WeekStrip({ period, steps, todayWeekday }: WeekStripProps) {
   const { palette } = useDewyTheme();
-  const strip = buildWeekStrip(steps, todayWeekday, period);
+  const messages = useMessages();
+  const strip = buildWeekStrip(steps, todayWeekday, period, messages);
   const fill = period === 'morning' ? palette.peach : palette.rose;
   const today = strip.days.find((day) => day.isToday);
   const extraDays = strip.days.filter((day) => day.filled).map((day) => day.name);

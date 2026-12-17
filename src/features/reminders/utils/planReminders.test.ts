@@ -4,6 +4,8 @@ import {
   timeLabel,
   type ReminderSettings,
 } from '@/features/reminders/utils/planReminders';
+import { bg } from '@/i18n/bg';
+import { en } from '@/i18n/en';
 
 const allOff: ReminderSettings = {
   morningReminderEnabled: false,
@@ -42,7 +44,7 @@ describe('timeLabel', () => {
 
 describe('planReminders', () => {
   it('plans nothing while every nudge is off', () => {
-    expect(planReminders(allOff, [serum], now)).toEqual([]);
+    expect(planReminders(allOff, [serum], now, en)).toEqual([]);
   });
 
   it('plans the ritual reminders daily at their times', () => {
@@ -50,6 +52,7 @@ describe('planReminders', () => {
       { ...allOff, morningReminderEnabled: true, eveningReminderEnabled: true },
       [],
       now,
+      en,
     );
     expect(plan.map((reminder) => [reminder.id, reminder.trigger])).toEqual([
       ['dewy-morning', { kind: 'daily', hour: 8, minute: 0 }],
@@ -68,6 +71,7 @@ describe('planReminders', () => {
       { ...allOff, morningReminderEnabled: true, expiryAlertsEnabled: true },
       [serum],
       now,
+      en,
     );
     // Opened 8 Jun with 6 months: expires 8 Dec, so two weeks before is 24 Nov.
     const date = new Date(2026, 10, 24, 8, 0);
@@ -85,24 +89,31 @@ describe('planReminders', () => {
   it('gives a warning an edit moved into the past hour a new id, so the old one is not kept', () => {
     const settings = { ...allOff, expiryAlertsEnabled: true };
     const halfPastNine = new Date(2026, 10, 24, 9, 30);
-    const before = planReminders(settings, [{ ...serum, openedOn: '2026-06-09' }], halfPastNine);
-    const after = planReminders(settings, [serum], halfPastNine);
+    const before = planReminders(
+      settings,
+      [{ ...serum, openedOn: '2026-06-09' }],
+      halfPastNine,
+      en,
+    );
+    const after = planReminders(settings, [serum], halfPastNine, en);
     expect(before[0].id).toBe(`dewy-expiry-serum-${new Date(2026, 10, 25, 9, 0).getTime()}`);
     expect(after[0].id).toBe(`dewy-expiry-serum-${new Date(2026, 10, 24, 9, 0).getTime()}`);
   });
 
   it('warns at 9:00 while the morning reminder is off', () => {
-    const plan = planReminders({ ...allOff, expiryAlertsEnabled: true }, [serum], now);
+    const plan = planReminders({ ...allOff, expiryAlertsEnabled: true }, [serum], now, en);
     expect(plan[0].trigger).toEqual({ kind: 'once', date: new Date(2026, 10, 24, 9, 0) });
   });
 
   it('keeps a passed warning for the hour Android may still deliver it, then drops it', () => {
     const settings = { ...allOff, expiryAlertsEnabled: true };
     const due = { kind: 'once', date: new Date(2026, 10, 24, 9, 0) };
-    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 9, 0))[0].trigger).toEqual(due);
+    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 9, 0), en)[0].trigger).toEqual(
+      due,
+    );
     const lastMoment = new Date(2026, 10, 24, 9, 59, 59, 999);
-    expect(planReminders(settings, [serum], lastMoment)[0].trigger).toEqual(due);
-    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 10, 0))).toEqual([]);
+    expect(planReminders(settings, [serum], lastMoment, en)[0].trigger).toEqual(due);
+    expect(planReminders(settings, [serum], new Date(2026, 10, 24, 10, 0), en)).toEqual([]);
   });
 
   it('names each lead and counts calendar days back from a clamped month end', () => {
@@ -112,6 +123,7 @@ describe('planReminders', () => {
       { ...allOff, expiryAlertsEnabled: true, expiryLeadDays: 30 },
       [product],
       now,
+      en,
     );
     expect(month[0].content.title).toBe('C-Bright Serum expires in 1 month');
     expect(month[0].trigger).toEqual({ kind: 'once', date: new Date(2027, 0, 29, 9, 0) });
@@ -119,6 +131,7 @@ describe('planReminders', () => {
       { ...allOff, expiryAlertsEnabled: true, expiryLeadDays: 3 },
       [product],
       now,
+      en,
     );
     expect(days[0].content.title).toBe('C-Bright Serum expires in 3 days');
     expect(days[0].trigger).toEqual({ kind: 'once', date: new Date(2027, 1, 25, 9, 0) });
@@ -126,6 +139,7 @@ describe('planReminders', () => {
       { ...allOff, expiryAlertsEnabled: true, expiryLeadDays: 7 },
       [product],
       now,
+      en,
     );
     expect(week[0].content.title).toBe('C-Bright Serum expires in 1 week');
     expect(week[0].content.body).toBe('Best used by 28 Feb.');
@@ -140,14 +154,14 @@ describe('planReminders', () => {
     };
     const winter = new Date(2026, 0, 10, 12, 0);
     // Expires 12 Apr 2026, so two weeks before is 29 Mar, the first EEST morning.
-    const sunday = planReminders(settings, [{ ...serum, openedOn: '2025-10-12' }], winter)[1];
+    const sunday = planReminders(settings, [{ ...serum, openedOn: '2025-10-12' }], winter, en)[1];
     const date = new Date('2026-03-29T04:00:00.000Z');
     expect(sunday.trigger).toEqual({ kind: 'once', date });
     expect([date.getDate(), date.getHours(), date.getMinutes()]).toEqual([29, 7, 0]);
     expect(sunday.id).toBe(`dewy-expiry-serum-${date.getTime()}`);
     expect(sunday.content.body).toBe('Best used by 12 Apr.');
     // The day before is still EET, so its 07:00 is an hour later in UTC.
-    const saturday = planReminders(settings, [{ ...serum, openedOn: '2025-10-11' }], winter)[1];
+    const saturday = planReminders(settings, [{ ...serum, openedOn: '2025-10-11' }], winter, en)[1];
     expect(saturday.trigger).toEqual({ kind: 'once', date: new Date('2026-03-28T05:00:00.000Z') });
   });
 
@@ -160,11 +174,25 @@ describe('planReminders', () => {
     };
     // Expires 8 Nov 2026, so two weeks before is 25 Oct, the first EET morning.
     const product = { ...serum, openedOn: '2025-11-08', paoMonths: 12 };
-    const plan = planReminders(settings, [product], new Date(2026, 0, 10, 12, 0));
+    const plan = planReminders(settings, [product], new Date(2026, 0, 10, 12, 0), en);
     const date = new Date('2026-10-25T05:00:00.000Z');
     expect(plan[1].trigger).toEqual({ kind: 'once', date });
     expect([date.getDate(), date.getHours(), date.getMinutes()]).toEqual([25, 7, 0]);
     expect(plan[1].content.body).toBe('Best used by 8 Nov.');
+  });
+
+  it('writes the reminders in Bulgarian', () => {
+    const plan = planReminders(
+      { ...allOff, eveningReminderEnabled: true, expiryAlertsEnabled: true, expiryLeadDays: 7 },
+      [serum],
+      now,
+      bg,
+    );
+    expect(plan.map((reminder) => reminder.content.title)).toEqual([
+      'Вечерен ритуал',
+      '„C-Bright Serum“ изтича след 1 седмица',
+    ]);
+    expect(plan[1].content.body).toBe('Използвай до 8\u00A0декември.');
   });
 
   it('leaves out wishlist and unopened products', () => {
@@ -172,6 +200,6 @@ describe('planReminders', () => {
       { ...serum, id: 'wish', status: 'wishlist' as const, openedOn: null, paoMonths: null },
       { ...serum, id: 'closed', openedOn: null },
     ];
-    expect(planReminders({ ...allOff, expiryAlertsEnabled: true }, products, now)).toEqual([]);
+    expect(planReminders({ ...allOff, expiryAlertsEnabled: true }, products, now, en)).toEqual([]);
   });
 });

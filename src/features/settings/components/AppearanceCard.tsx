@@ -5,6 +5,7 @@ import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import type { Profile } from '@/features/profile/types';
 import { themeKey, useUpdateTheme } from '@/features/settings/hooks/useUpdateTheme';
+import { useMessages } from '@/i18n/useMessages';
 import type { Appearance } from '@/theme/appearance';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
@@ -21,6 +22,7 @@ const noteLineHeight = fontSizes.meta * 1.4;
 // The Theme pill: a pick recolours at once and is saved on the phone, then on the account.
 export function AppearanceCard() {
   const { palette, appearance, setAppearance } = useDewyTheme();
+  const messages = useMessages();
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const updateTheme = useUpdateTheme();
@@ -59,7 +61,9 @@ export function AppearanceCard() {
       const restored = cached?.theme ?? previous;
       setAppearance(restored);
       setPicked(restored);
-      Alert.alert("Couldn't save your theme", 'Check your connection and try again.');
+      Alert.alert("Couldn't save your theme", 'Check your connection and try again.', [
+        { text: messages.common.ok },
+      ]);
     } finally {
       savingRef.current = false;
     }

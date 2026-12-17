@@ -25,6 +25,7 @@ import {
   isRunningLow,
 } from '@/features/products/utils/usesLeft';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { useMessages } from '@/i18n/useMessages';
 import { getRitualDate } from '@/theme/period';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
@@ -42,6 +43,7 @@ const linkSlop = { top: 13, bottom: 13, left: spacing.xs, right: spacing.xs };
 // The Shelf life card's lower half: uses left, the bar, and "Feels off? Adjust".
 export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const navigation = useNavigation();
   const productUses = useProductUses();
   const lowThreshold = useProfile().data?.lowUsesThreshold ?? defaultLowUsesThreshold;
@@ -122,6 +124,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
           Alert.alert(
             `Couldn't save how full ${product.name} is`,
             'Check your connection and try again.',
+            [{ text: messages.common.ok }],
           );
         }
       });

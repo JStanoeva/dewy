@@ -18,6 +18,7 @@ import {
   changePasswordSchema,
   type ChangePasswordValues,
 } from '@/features/settings/schemas/changePasswordSchema';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
@@ -38,6 +39,7 @@ const fieldOrder = ['current', 'next', 'confirm'] as const;
 
 export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const formRef = useRef<FormScrollViewHandle>(null);
@@ -77,7 +79,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
       setError(field === 'root' ? 'root.server' : field, { message });
       // The inline error goes with this screen, and a change that may have saved must still be heard of.
       if (!navigation.isFocused()) {
-        Alert.alert("Couldn't change your password", message);
+        Alert.alert("Couldn't change your password", message, [{ text: messages.common.ok }]);
       }
       return;
     }
@@ -85,7 +87,9 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
       navigation.goBack();
     }
     // Shown after any success, even off screen, because the password did change.
-    Alert.alert('Password changed', 'Use your new password next time you log in.');
+    Alert.alert('Password changed', 'Use your new password next time you log in.', [
+      { text: messages.common.ok },
+    ]);
   }
 
   // Android's Back hides the keyboard but leaves the field focused, and focusing it again would do nothing.

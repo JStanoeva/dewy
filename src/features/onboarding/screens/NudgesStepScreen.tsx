@@ -13,13 +13,14 @@ import { NudgeCard } from '@/features/reminders/components/NudgeCard';
 import {
   eveningTimes,
   expiryLeadDays,
-  leadLabels,
+  leadLabel,
   lowUsesThresholds,
   morningTimes,
   usesLabel,
 } from '@/features/reminders/constants';
 import { requestNotificationPermission } from '@/features/reminders/services/notificationService';
 import { timeLabel } from '@/features/reminders/utils/planReminders';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
@@ -30,6 +31,7 @@ const MIN_BOTTOM_SPACE = 28;
 
 export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { nudges, updateNudges, nudgesRefused, refuseNudges } = useOnboardingDraft();
   const finishOnboarding = useFinishOnboarding();
@@ -111,10 +113,10 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <NudgeCard
             kind="expiry"
             on={nudges.expiryAlertsEnabled}
-            summary={`${leadLabels[nudges.expiryLeadDays]} before a product expires`}
+            summary={`${leadLabel(nudges.expiryLeadDays, messages)} before a product expires`}
             options={expiryLeadDays}
             value={nudges.expiryLeadDays}
-            optionLabel={(days) => leadLabels[days]}
+            optionLabel={(days) => leadLabel(days, messages)}
             disabled={starting}
             onToggle={() => updateNudges({ expiryAlertsEnabled: !nudges.expiryAlertsEnabled })}
             onPick={(expiryLeadDays) => updateNudges({ expiryLeadDays })}

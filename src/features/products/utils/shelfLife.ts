@@ -1,7 +1,9 @@
+import type { Messages } from '@/i18n/en';
 import {
   addMonths,
   daysBetween,
   formatDayMonth,
+  formatLocalDate,
   toLocalDate,
   type LocalDate,
 } from '@/utils/localDate';
@@ -61,8 +63,8 @@ export function getShelfLife(
 }
 
 // "Saved 12 Oct", with the year only when it was saved in an earlier year.
-export function savedLabel(createdAt: string, today: LocalDate): string {
+export function savedLabel(createdAt: string, today: LocalDate, messages: Messages): string {
   const savedOn = toLocalDate(new Date(createdAt));
-  const year = savedOn.slice(0, 4);
-  return `Saved ${formatDayMonth(savedOn)}${year < today.slice(0, 4) ? ` ${year}` : ''}`;
+  const isEarlierYear = savedOn.slice(0, 4) < today.slice(0, 4);
+  return `Saved ${(isEarlierYear ? formatLocalDate : formatDayMonth)(savedOn, messages)}`;
 }

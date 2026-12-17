@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import type { StreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import { calculateStreak, type StreakDay } from '@/features/profile/utils/calculateStreak';
-import { dayLetters, dayNames } from '@/features/routines/utils/weekSchedule';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
@@ -45,6 +45,7 @@ function describeDay(day: StreakDay, isToday: boolean) {
 // Profile's Ritual streak: the run, the best run and the last seven ritual days ending on Today's day.
 export function StreakCard({ history, failed, retrying, onRetry }: StreakCardProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const { ritualDate } = useRitualPeriod();
   const kicker = <Text style={[styles.kicker, { color: palette.peach }]}>Ritual streak</Text>;
 
@@ -94,7 +95,7 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
     .map((day) =>
       day.date === ritualDate
         ? `today, ${describeDay(day, true)}`
-        : `${dayNames[isoWeekday(day.date) - 1]}, ${describeDay(day, false)}`,
+        : `${messages.dates.weekdays[isoWeekday(day.date) - 1]}, ${describeDay(day, false)}`,
     )
     .join('; ');
   const bestText = best > 0 ? ` Best: ${best} ${dayWord(best)}.` : '';
@@ -136,7 +137,7 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
                   { color: isToday ? palette.onPlum : palette.lilac },
                 ]}
               >
-                {isToday ? 'Today' : dayLetters[isoWeekday(day.date) - 1]}
+                {isToday ? 'Today' : messages.dates.weekdayLetters[isoWeekday(day.date) - 1]}
               </Text>
               <View
                 style={[

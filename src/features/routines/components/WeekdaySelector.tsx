@@ -3,7 +3,7 @@ import Svg, { Polygon } from 'react-native-svg';
 
 import { FieldError } from '@/components/FieldError';
 import { everyDay } from '@/features/routines/utils/stepOptions';
-import { dayLetters, dayNames } from '@/features/routines/utils/weekSchedule';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -33,6 +33,7 @@ export function WeekdaySelector({
   disabled,
 }: WeekdaySelectorProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const tickedColor = tint === 'evening' ? palette.rose : palette.peach;
   const isEveryDay = everyDay.every((day) => value.includes(day));
 
@@ -54,7 +55,7 @@ export function WeekdaySelector({
         )}
       </View>
       <View style={styles.tiles}>
-        {dayLetters.map((letter, index) => {
+        {messages.dates.weekdayLetters.map((letter, index) => {
           const day = index + 1;
           const checked = value.includes(day);
           const split = checked && tint === 'both';
@@ -62,7 +63,7 @@ export function WeekdaySelector({
             <Pressable
               key={day}
               accessibilityRole="checkbox"
-              accessibilityLabel={dayNames[index]}
+              accessibilityLabel={messages.dates.weekdays[index]}
               accessibilityState={{ checked, disabled }}
               disabled={disabled}
               hitSlop={tileSlop}

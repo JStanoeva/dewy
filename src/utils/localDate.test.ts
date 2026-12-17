@@ -1,9 +1,12 @@
+import { bg } from '@/i18n/bg';
+import { en } from '@/i18n/en';
 import {
   addDays,
   addMonths,
   daysBetween,
   formatDayMonth,
   formatLocalDate,
+  formatMonthYear,
   formatWeekdayDayMonth,
   isValidLocalDate,
   isoWeekday,
@@ -93,24 +96,40 @@ describe('parseLocalDate', () => {
 
 describe('formatLocalDate', () => {
   it('prints day, short month and year', () => {
-    expect(formatLocalDate('2026-11-03')).toBe('3 Nov 2026');
-    expect(formatLocalDate('2026-09-02')).toBe('2 Sep 2026');
-    expect(formatLocalDate('2027-01-31')).toBe('31 Jan 2027');
+    expect(formatLocalDate('2026-11-03', en)).toBe('3 Nov 2026');
+    expect(formatLocalDate('2026-09-02', en)).toBe('2 Sep 2026');
+    expect(formatLocalDate('2027-01-31', en)).toBe('31 Jan 2027');
   });
 });
 
 describe('formatDayMonth', () => {
   it('prints day and short month', () => {
-    expect(formatDayMonth('2026-10-12')).toBe('12 Oct');
-    expect(formatDayMonth('2027-01-01')).toBe('1 Jan');
+    expect(formatDayMonth('2026-10-12', en)).toBe('12 Oct');
+    expect(formatDayMonth('2027-01-01', en)).toBe('1 Jan');
+  });
+});
+
+describe('formatMonthYear', () => {
+  it('prints short month and year', () => {
+    expect(formatMonthYear('2026-11-30', en)).toBe('Nov 2026');
+    expect(formatMonthYear('2027-01-01', en)).toBe('Jan 2027');
   });
 });
 
 describe('formatWeekdayDayMonth', () => {
   it('prints the weekday, day and full month', () => {
-    expect(formatWeekdayDayMonth('2026-11-03')).toBe('Tuesday · 3 November');
-    expect(formatWeekdayDayMonth('2026-11-15')).toBe('Sunday · 15 November');
-    expect(formatWeekdayDayMonth('2027-01-04')).toBe('Monday · 4 January');
+    expect(formatWeekdayDayMonth('2026-11-03', en)).toBe('Tuesday · 3 November');
+    expect(formatWeekdayDayMonth('2026-11-15', en)).toBe('Sunday · 15 November');
+    expect(formatWeekdayDayMonth('2027-01-04', en)).toBe('Monday · 4 January');
+  });
+});
+
+describe('the dates in Bulgarian', () => {
+  it('keeps months and weekdays lowercase and puts г. after a year', () => {
+    expect(formatLocalDate('2026-11-03', bg)).toBe('3\u00A0ноем. 2026\u00A0г.');
+    expect(formatDayMonth('2026-10-12', bg)).toBe('12\u00A0октомври');
+    expect(formatMonthYear('2026-12-01', bg)).toBe('декември 2026\u00A0г.');
+    expect(formatWeekdayDayMonth('2026-11-04', bg)).toBe('сряда · 4\u00A0ноември');
   });
 });
 

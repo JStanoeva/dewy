@@ -10,7 +10,7 @@ import { NudgeSwitch } from '@/features/reminders/components/NudgeSwitch';
 import {
   eveningTimes,
   expiryLeadDays,
-  leadLabels,
+  leadLabel,
   lowUsesThresholds,
   morningTimes,
   nudgeLabels,
@@ -19,12 +19,14 @@ import {
 } from '@/features/reminders/constants';
 import { useNotificationPermission } from '@/features/reminders/hooks/useNotificationPermission';
 import { timeLabel } from '@/features/reminders/utils/planReminders';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
 
 // The four nudges, each saved as it changes, and the note while the phone doesn't let Dewy notify.
 export function NotificationSettings({ profile }: { profile: Profile }) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const { session } = useAuth();
   const updateNudges = useUpdateNudges();
   const { permission, ask } = useNotificationPermission();
@@ -81,7 +83,9 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
       }
       await updateNudges.mutateAsync({ userId: session.user.id, nudges });
     } catch {
-      Alert.alert("Couldn't save your nudge", 'Check your connection and try again.');
+      Alert.alert("Couldn't save your nudge", 'Check your connection and try again.', [
+        { text: messages.common.ok },
+      ]);
     } finally {
       markSaving(kind, false);
       setTurningOn((current) => (current === kind ? null : current));
@@ -136,10 +140,10 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
         <NotificationRow
           kind="expiry"
           on={profile.expiryAlertsEnabled || turningOn === 'expiry'}
-          summary={`${leadLabels[profile.expiryLeadDays]} before a product expires`}
+          summary={`${leadLabel(profile.expiryLeadDays, messages)} before a product expires`}
           options={expiryLeadDays}
           value={profile.expiryLeadDays}
-          optionLabel={(days) => leadLabels[days]}
+          optionLabel={(days) => leadLabel(days, messages)}
           disabled={busy('expiry')}
           onToggle={() =>
             save(

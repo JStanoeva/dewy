@@ -20,6 +20,7 @@ import {
 } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types';
 import type { Profile } from '@/features/profile/types';
+import { messages } from '@/i18n/messages';
 import type { LocalDate } from '@/utils/localDate';
 
 type CreateVariables = {
@@ -196,7 +197,9 @@ export function useSetFavorite() {
       queryClient.setQueryData<Product | null>(['products', id], (old) =>
         old ? { ...old, isFavorite: !isFavorite } : old,
       );
-      Alert.alert("Couldn't save your favourite", 'Check your connection and try again.');
+      Alert.alert("Couldn't save your favourite", 'Check your connection and try again.', [
+        { text: messages().common.ok },
+      ]);
     },
     onSuccess: (product) => storeProduct(queryClient, product),
     onSettled: () => {

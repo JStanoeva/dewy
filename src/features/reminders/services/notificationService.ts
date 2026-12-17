@@ -8,6 +8,7 @@ import type {
   ReminderContent,
   ReminderData,
 } from '@/features/reminders/utils/planReminders';
+import { messages } from '@/i18n/messages';
 
 const channelId = 'reminders';
 
@@ -32,7 +33,7 @@ export function setUpNotifications() {
 async function ensureChannel() {
   try {
     await Notifications.setNotificationChannelAsync(channelId, {
-      name: 'Reminders',
+      name: messages().reminders.channelName,
       importance: AndroidImportance.HIGH,
     });
   } catch {

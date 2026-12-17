@@ -6,12 +6,14 @@ import { LoadingState } from '@/components/LoadingState';
 import { Screen } from '@/components/Screen';
 import { signOut } from '@/features/auth/services/authService';
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 // Shown while a signed-in account's profile loads; the root swaps it for onboarding or the tabs.
 export function ProfileGateScreen() {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const profile = useProfile();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const signingOut = useRef(false);
@@ -25,7 +27,7 @@ export function ProfileGateScreen() {
     try {
       await signOut();
     } catch {
-      Alert.alert("Couldn't log out", 'Please try again.');
+      Alert.alert("Couldn't log out", 'Please try again.', [{ text: messages.common.ok }]);
     } finally {
       // A logout that worked swaps this screen for Auth, so resetting here only matters after a failure.
       signingOut.current = false;

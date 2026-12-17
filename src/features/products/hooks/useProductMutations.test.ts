@@ -378,6 +378,7 @@ describe('useSetFavorite', () => {
     expect(alert).toHaveBeenCalledWith(
       "Couldn't save your favourite",
       'Check your connection and try again.',
+      [{ text: 'OK' }],
     );
     alert.mockRestore();
   });

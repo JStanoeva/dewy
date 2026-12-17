@@ -1,6 +1,7 @@
 import type { Product } from '@/features/products/types';
 import type { Profile } from '@/features/profile/types';
-import { leadLabels } from '@/features/reminders/constants';
+import { leadLabel } from '@/features/reminders/constants';
+import type { Messages } from '@/i18n/en';
 import type { Period } from '@/theme/period';
 import { addMonths, formatDayMonth, parseLocalDate } from '@/utils/localDate';
 
@@ -26,19 +27,6 @@ export type ReminderSettings = Pick<
 
 type ReminderProduct = Pick<Product, 'id' | 'name' | 'status' | 'openedOn' | 'paoMonths'>;
 
-const ritualContent: Record<Period, ReminderContent> = {
-  morning: {
-    title: 'Morning ritual',
-    body: 'Your morning steps are ready when you are.',
-    data: { period: 'morning' },
-  },
-  evening: {
-    title: 'Evening ritual',
-    body: 'Time to wind down with your evening steps.',
-    data: { period: 'evening' },
-  },
-};
-
 // The database's 'HH:MM:SS' as an hour and a minute.
 export function reminderTime(value: string) {
   const [hour, minute] = value.split(':').map(Number);
@@ -59,20 +47,29 @@ export function planReminders(
   settings: ReminderSettings,
   products: readonly ReminderProduct[],
   now: Date,
+  messages: Messages,
 ): PlannedReminder[] {
   const morning = reminderTime(settings.morningReminderTime);
   const plan: PlannedReminder[] = [];
   if (settings.morningReminderEnabled) {
     plan.push({
       id: 'dewy-morning',
-      content: ritualContent.morning,
+      content: {
+        title: messages.reminders.morningTitle,
+        body: messages.reminders.morningBody,
+        data: { period: 'morning' },
+      },
       trigger: { kind: 'daily', ...morning },
     });
   }
   if (settings.eveningReminderEnabled) {
     plan.push({
       id: 'dewy-evening',
-      content: ritualContent.evening,
+      content: {
+        title: messages.reminders.eveningTitle,
+        body: messages.reminders.eveningBody,
+        data: { period: 'evening' },
+      },
       trigger: { kind: 'daily', ...reminderTime(settings.eveningReminderTime) },
     });
   }
@@ -81,7 +78,7 @@ export function planReminders(
   }
   // Next to the morning reminder while it is on, so it arrives at the shelf; otherwise at 9:00.
   const at = settings.morningReminderEnabled ? morning : { hour: 9, minute: 0 };
-  const lead = leadLabels[settings.expiryLeadDays] ?? `${settings.expiryLeadDays} days`;
+  const lead = leadLabel(settings.expiryLeadDays, messages);
   for (const product of products) {
     if (product.status !== 'owned' || product.openedOn === null || product.paoMonths === null) {
       continue;
@@ -97,8 +94,8 @@ export function planReminders(
       // The moment is in the id, so a moved warning is a new nudge and the old one is cancelled.
       id: `dewy-expiry-${product.id}-${date.getTime()}`,
       content: {
-        title: `${product.name} expires in ${lead}`,
-        body: `Best used by ${formatDayMonth(expiresOn)}.`,
+        title: messages.reminders.expiryTitle(product.name, lead),
+        body: messages.reminders.expiryBody(formatDayMonth(expiresOn, messages)),
         data: { productId: product.id },
       },
       trigger: { kind: 'once', date },

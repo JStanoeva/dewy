@@ -1,4 +1,5 @@
 import { getShelfLife, savedLabel } from '@/features/products/utils/shelfLife';
+import { en } from '@/i18n/en';
 
 // Opened 25 May 2026 with a 6-month PAO: expires 25 Nov 2026, 184 days in total.
 function retinal(today: string) {
@@ -140,18 +141,20 @@ describe('getShelfLife', () => {
 
 describe('savedLabel', () => {
   it('uses the local calendar day of the timestamp', () => {
-    expect(savedLabel(new Date(2026, 10, 11, 1, 30).toISOString(), '2026-11-11')).toBe(
+    expect(savedLabel(new Date(2026, 10, 11, 1, 30).toISOString(), '2026-11-11', en)).toBe(
       'Saved 11 Nov',
     );
-    expect(savedLabel(new Date(2026, 9, 12, 23, 59).toISOString(), '2026-11-11')).toBe(
+    expect(savedLabel(new Date(2026, 9, 12, 23, 59).toISOString(), '2026-11-11', en)).toBe(
       'Saved 12 Oct',
     );
   });
 
   it('adds the year only for an earlier year', () => {
-    expect(savedLabel(new Date(2025, 7, 19, 12).toISOString(), '2026-11-11')).toBe(
+    expect(savedLabel(new Date(2025, 7, 19, 12).toISOString(), '2026-11-11', en)).toBe(
       'Saved 19 Aug 2025',
     );
-    expect(savedLabel(new Date(2026, 0, 1, 12).toISOString(), '2026-12-31')).toBe('Saved 1 Jan');
+    expect(savedLabel(new Date(2026, 0, 1, 12).toISOString(), '2026-12-31', en)).toBe(
+      'Saved 1 Jan',
+    );
   });
 });

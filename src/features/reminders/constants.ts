@@ -1,4 +1,5 @@
 import type { NudgeSettings } from '@/features/profile/types';
+import type { Messages } from '@/i18n/en';
 
 // The options each nudge offers; times as the database returns them.
 export const morningTimes: readonly string[] = ['07:00:00', '07:30:00', '08:00:00', '08:30:00'];
@@ -6,12 +7,13 @@ export const eveningTimes: readonly string[] = ['21:00:00', '21:30:00', '22:00:0
 export const expiryLeadDays: readonly number[] = [3, 7, 14, 30];
 export const lowUsesThresholds: readonly number[] = [3, 5, 10, 20];
 
-export const leadLabels: Record<number, string> = {
-  3: '3 days',
-  7: '1 week',
-  14: '2 weeks',
-  30: '1 month',
-};
+// "3 days", "1 week", "2 weeks" or "1 month".
+export function leadLabel(days: number, { durations }: Messages) {
+  if (days === 30) {
+    return durations.months(1);
+  }
+  return days % 7 === 0 ? durations.weeks(days / 7) : durations.days(days);
+}
 
 export function usesLabel(uses: number) {
   return `${uses} uses`;

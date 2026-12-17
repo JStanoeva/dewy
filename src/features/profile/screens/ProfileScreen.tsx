@@ -23,9 +23,11 @@ import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useStreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import type { Profile } from '@/features/profile/types';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useMessages } from '@/i18n/useMessages';
 import type { MainTabParamList, MeStackParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { descenderRoom, fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { formatMonthYear, toLocalDate } from '@/utils/localDate';
 
 type ProfileScreenProps = CompositeScreenProps<
   NativeStackScreenProps<MeStackParamList, 'Profile'>,
@@ -37,6 +39,7 @@ type ProfileScreenProps = CompositeScreenProps<
 
 export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const { palette, paletteName } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
   const products = useProducts();
@@ -101,7 +104,7 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
     try {
       await signOut();
     } catch {
-      Alert.alert("Couldn't log out", 'Please try again.');
+      Alert.alert("Couldn't log out", 'Please try again.', [{ text: messages.common.ok }]);
     } finally {
       // A logout that worked swaps this screen for Auth, so resetting here only matters after a failure.
       signingOut.current = false;
@@ -201,10 +204,8 @@ type ProfileHeaderProps = {
 function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
   const { palette } = useDewyTheme();
   const initial = Array.from(profile.displayName.trim())[0]?.toUpperCase() ?? '';
-  const since = new Date(profile.createdAt).toLocaleDateString('en-US', {
-    month: 'short',
-    year: 'numeric',
-  });
+  const messages = useMessages();
+  const since = formatMonthYear(toLocalDate(new Date(profile.createdAt)), messages);
 
   return (
     <View style={styles.header}>

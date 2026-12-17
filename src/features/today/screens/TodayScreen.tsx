@@ -34,6 +34,7 @@ import {
   type TodayStep,
 } from '@/features/today/utils/buildTodayRoutine';
 import { foldChanges, isFolded, ritualTipIds } from '@/features/today/utils/tipFold';
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
@@ -80,6 +81,7 @@ function progressLine(routine: TodayRoutine, period: Period) {
 export function TodayScreen({ navigation, route }: TodayScreenProps) {
   // The greeting follows the clock; the colours follow the Appearance pick.
   const { palette, paletteName, clockPeriod } = useDewyTheme();
+  const messages = useMessages();
   const { ritualPeriod: period, ritualDate: date, setRitualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
@@ -219,7 +221,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       )}
 
       <Text style={[styles.kicker, { color: palette.textMuted }]}>
-        {formatWeekdayDayMonth(date)}
+        {formatWeekdayDayMonth(date, messages)}
       </Text>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
         {clockPeriod === 'morning' ? 'Good morning' : 'Good evening'}

@@ -51,6 +51,7 @@ import {
   productPeriods,
   waitChoices,
 } from '@/features/routines/utils/stepOptions';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
@@ -198,6 +199,7 @@ type RoutineStepFormProps = {
 
 function RoutineStepForm({ navigation, period, step, products }: RoutineStepFormProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
   // A drag means the user chose the time, so picking a product no longer resets it.
@@ -397,7 +399,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       .catch(() => {
         // The inline error goes with this screen; the promise still settles, so a user who left still hears of it.
         if (!navigation.isFocused()) {
-          Alert.alert("Couldn't save the new order", 'Check your connection and try again.');
+          Alert.alert("Couldn't save the new order", 'Check your connection and try again.', [
+            { text: messages.common.ok },
+          ]);
         }
       });
   }
@@ -434,7 +438,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       })
       .catch(() => {
         if (!shownInSheet) {
-          Alert.alert("Couldn't remove the step", 'Check your connection and try again.');
+          Alert.alert("Couldn't remove the step", 'Check your connection and try again.', [
+            { text: messages.common.ok },
+          ]);
         }
       });
   }
