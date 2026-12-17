@@ -44,10 +44,10 @@ import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { RootStackParamList } from '@/navigation/types';
 import { bottleColorsFor, photoScrim } from '@/theme/bottleColors';
 import { getRitualDate, type Period } from '@/theme/period';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -127,6 +127,7 @@ type ProductDetailsContentProps = {
 
 function ProductDetailsContent({ product, today, navigation }: ProductDetailsContentProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -375,16 +376,20 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
             ]}
           >
             <View>
-              <Text style={[styles.kicker, { color: palette.textMuted }]}>
+              <Text
+                style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+              >
                 {product.brand ? `${category.label} · ${product.brand}` : category.label}
               </Text>
               <Text
                 accessibilityRole="header"
                 android_hyphenationFrequency={nameHyphenation(product.name)}
-                style={[styles.title, { color: palette.text }]}
+                style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
               >
                 {title.head}
-                <Text style={[styles.titleItalic, { color: palette.emphasis }]}>{title.last}</Text>
+                <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+                  {title.last}
+                </Text>
               </Text>
               <View style={styles.chips}>
                 {memberships?.map(({ period, stepNumber }) => (
@@ -396,7 +401,12 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
                   />
                 ))}
                 <View style={[styles.statusChip, { backgroundColor: palette.plum }]}>
-                  <Text style={[styles.chipLabel, { color: palette.onPlum }]}>
+                  <Text
+                    style={[
+                      styles.chipLabel,
+                      { color: palette.onPlum, fontFamily: fonts.bodySemiBold },
+                    ]}
+                  >
                     {product.status === 'owned' ? 'Owned' : 'Wishlist'}
                   </Text>
                 </View>
@@ -425,7 +435,10 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
               <View>
                 <Text
                   accessibilityRole="header"
-                  style={[styles.sectionLabel, { color: palette.textMuted }]}
+                  style={[
+                    styles.sectionLabel,
+                    { color: palette.textMuted, fontFamily: fonts.bodyBold },
+                  ]}
                 >
                   Key actives
                 </Text>
@@ -460,7 +473,11 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
                     >
                       <CheckIcon color={palette.plum} />
                     </View>
-                    <Text style={[styles.noteText, { color: palette.text }]}>{line}</Text>
+                    <Text
+                      style={[styles.noteText, { color: palette.text, fontFamily: fonts.body }]}
+                    >
+                      {line}
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -539,6 +556,7 @@ type RoutineChipProps = {
 
 function RoutineChip({ period, stepNumber, onPress }: RoutineChipProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const name = period === 'morning' ? 'Morning' : 'Evening';
   return (
     <Pressable
@@ -561,7 +579,7 @@ function RoutineChip({ period, stepNumber, onPress }: RoutineChipProps) {
       ) : (
         <MoonIcon color={palette.rose} size={16} strokeWidth={2} />
       )}
-      <Text style={[styles.chipLabel, { color: palette.text }]}>
+      <Text style={[styles.chipLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
         {name} · step {stepNumber}
       </Text>
     </Pressable>
@@ -741,7 +759,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radii.sheet,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -751,13 +768,9 @@ const styles = StyleSheet.create({
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
     marginTop: spacing.snug,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
-  },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
   },
   chips: {
     flexDirection: 'row',
@@ -780,11 +793,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   chipLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   sectionLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
     letterSpacing: letterSpacings.section,
     textTransform: 'uppercase',
@@ -813,7 +824,6 @@ const styles = StyleSheet.create({
   },
   noteText: {
     flex: 1,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: 18.9,
   },

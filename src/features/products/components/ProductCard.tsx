@@ -13,8 +13,9 @@ import { describeRoutines, routineTag } from '@/features/routines/utils/routineM
 import { useMessages } from '@/i18n/useMessages';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 import type { LocalDate } from '@/utils/localDate';
 
 type ProductCardProps = {
@@ -39,6 +40,7 @@ export function ProductCard({
   onPress,
 }: ProductCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const colors = bottleColorsFor(product.id);
   const isWish = product.status === 'wishlist';
@@ -110,22 +112,33 @@ export function ProductCard({
         {isWish ? (
           <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
             <Feather name="heart" size={11} color={palette.onAccent} />
-            <Text style={[styles.tagLabel, { color: palette.onAccent }]}>Wish</Text>
+            <Text
+              style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
+            >
+              Wish
+            </Text>
           </View>
         ) : routineTagText ? (
           <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
-            <Text style={[styles.tagLabel, { color: palette.onAccent }]}>{routineTagText}</Text>
+            <Text
+              style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
+            >
+              {routineTagText}
+            </Text>
           </View>
         ) : null}
       </View>
       <View style={styles.body}>
-        <Text numberOfLines={1} style={[styles.brand, { color: palette.textMuted }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.brand, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+        >
           {product.brand}
         </Text>
         <Text
           numberOfLines={2}
           android_hyphenationFrequency={nameHyphenation(product.name)}
-          style={[styles.name, { color: palette.text }]}
+          style={[styles.name, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
         >
           {product.name}
         </Text>
@@ -136,7 +149,13 @@ export function ProductCard({
         ) : null}
         <Text
           numberOfLines={2}
-          style={[styles.status, { color: bar?.highlight ? palette.warning : palette.textMuted }]}
+          style={[
+            styles.status,
+            {
+              color: bar?.highlight ? palette.warning : palette.textMuted,
+              fontFamily: fonts.bodySemiBold,
+            },
+          ]}
         >
           {status}
         </Text>
@@ -171,7 +190,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   tagLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     lineHeight: 14,
   },
@@ -186,7 +204,6 @@ const styles = StyleSheet.create({
   },
   brand: {
     minHeight: 14,
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     lineHeight: 14,
     letterSpacing: 0.88,
@@ -194,7 +211,6 @@ const styles = StyleSheet.create({
   },
   name: {
     minHeight: 38,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
     lineHeight: 18.75,
   },
@@ -203,7 +219,6 @@ const styles = StyleSheet.create({
   },
   status: {
     marginTop: 3,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
     lineHeight: 16,
   },

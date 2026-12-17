@@ -1,14 +1,8 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type NudgeOptionsProps<T extends string | number> = {
   // What TalkBack calls the group, like "Morning reminder time".
@@ -32,6 +26,7 @@ export function NudgeOptions<T extends string | number>({
   style,
 }: NudgeOptionsProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.options, style]}>
@@ -59,7 +54,10 @@ export function NudgeOptions<T extends string | number>({
           >
             <Text
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
-              style={[styles.optionText, { color: picked ? palette.onAccent : palette.text }]}
+              style={[
+                styles.optionText,
+                { color: picked ? palette.onAccent : palette.text, fontFamily: fonts.bodyBold },
+              ]}
             >
               {optionLabel(option)}
             </Text>
@@ -84,7 +82,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
   },
   optionText: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
     textAlign: 'center',
   },

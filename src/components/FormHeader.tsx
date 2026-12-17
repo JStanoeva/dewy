@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 // The header row sits at the artboard's y 48 and is 44 high, so a form under it scrolls from y 92.
 const headerTop = 48;
@@ -19,6 +20,7 @@ type FormHeaderProps = {
 // The form screens' header: a round close or back button, a centred title and a spacer that balances it.
 export function FormHeader({ title, onClose, backLabel }: FormHeaderProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   return (
     <View style={styles.header}>
       <Pressable
@@ -36,7 +38,9 @@ export function FormHeader({ title, onClose, backLabel }: FormHeaderProps) {
       >
         {backLabel ? <BackIcon color={palette.text} /> : <CloseIcon color={palette.text} />}
       </Pressable>
-      <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
+      <Text style={[styles.title, { color: palette.text, fontFamily: fonts.bodyBold }]}>
+        {title}
+      </Text>
       <View style={styles.iconButton} />
     </View>
   );
@@ -92,7 +96,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   title: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
 });

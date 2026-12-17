@@ -7,8 +7,9 @@ import type { Profile } from '@/features/profile/types';
 import { themeKey, useUpdateTheme } from '@/features/settings/hooks/useUpdateTheme';
 import { useMessages } from '@/i18n/useMessages';
 import type { Appearance } from '@/theme/appearance';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
 
 const options: readonly { value: Appearance; label: string; note: string }[] = [
   { value: 'auto', label: 'Dewy', note: 'Morning colors from 5:00, evening colors from 17:00.' },
@@ -22,6 +23,7 @@ const noteLineHeight = fontSizes.meta * 1.4;
 // The Theme pill: a pick recolours at once and is saved on the phone, then on the account.
 export function AppearanceCard() {
   const { palette, appearance, setAppearance } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const { session } = useAuth();
   const queryClient = useQueryClient();
@@ -73,7 +75,10 @@ export function AppearanceCard() {
     <View
       style={[styles.card, { backgroundColor: palette.surface, boxShadow: palette.cardShadow }]}
     >
-      <Text aria-hidden style={[styles.title, { color: palette.text }]}>
+      <Text
+        aria-hidden
+        style={[styles.title, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+      >
         Theme
       </Text>
       <View
@@ -96,7 +101,13 @@ export function AppearanceCard() {
               <Text
                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
                 numberOfLines={1}
-                style={[styles.label, { color: selected ? palette.onPrimary : palette.textMuted }]}
+                style={[
+                  styles.label,
+                  {
+                    color: selected ? palette.onPrimary : palette.textMuted,
+                    fontFamily: fonts.bodySemiBold,
+                  },
+                ]}
               >
                 {option.label}
               </Text>
@@ -108,7 +119,11 @@ export function AppearanceCard() {
       <Text
         style={[
           styles.note,
-          { color: palette.textMuted, minHeight: 2 * noteLineHeight * fontScale },
+          {
+            color: palette.textMuted,
+            minHeight: 2 * noteLineHeight * fontScale,
+            fontFamily: fonts.body,
+          },
         ]}
       >
         {note}
@@ -125,7 +140,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   title: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   track: {
@@ -143,12 +157,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   note: {
     marginTop: spacing.sm,
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
     lineHeight: noteLineHeight,
   },

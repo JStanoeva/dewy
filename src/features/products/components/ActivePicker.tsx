@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { activeLabels, actives, type Active } from '@/features/products/constants';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type ActivePickerProps = {
   value: Active[];
@@ -13,6 +14,7 @@ type ActivePickerProps = {
 // The form's Key actives: any number of the four, kept in this order.
 export function ActivePicker({ value, onChange }: ActivePickerProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   function toggle(active: Active) {
     const picked = value.includes(active);
@@ -52,7 +54,9 @@ export function ActivePicker({ value, onChange }: ActivePickerProps) {
                 <Path d="M5 12.5l4.5 4.5L19 7.5" />
               </Svg>
             ) : null}
-            <Text style={[styles.label, { color: textColor }]}>{activeLabels[active]}</Text>
+            <Text style={[styles.label, { color: textColor, fontFamily: fonts.bodySemiBold }]}>
+              {activeLabels[active]}
+            </Text>
           </Pressable>
         );
       })}
@@ -76,7 +80,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

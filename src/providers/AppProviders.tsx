@@ -10,8 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '@/features/auth/providers/AuthProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { queryClient } from '@/lib/queryClient';
+import { fontAssets } from '@/theme/fonts';
 import { ThemeProvider } from '@/theme/ThemeProvider';
-import { fontAssets } from '@/theme/tokens';
 
 // The first screen hides the splash: RootNavigator, Today when it opens first, or ConfigErrorScreen.
 SplashScreen.preventAutoHideAsync();

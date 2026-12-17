@@ -12,10 +12,10 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { TextField } from '@/components/TextField';
 import { logInSchema, signUpSchema, type AuthFormValues } from '@/features/auth/schemas/authSchema';
 import { getAuthErrorFeedback, signIn, signUp } from '@/features/auth/services/authService';
+import { fontSets, useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -32,6 +32,7 @@ const modeOptions = [
 
 export function AuthScreen() {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
   // isSubmitting only changes on the next render, so two taps in one frame would both send.
@@ -106,8 +107,16 @@ export function AuthScreen() {
             ]}
           />
           <View style={styles.header}>
-            <Text style={[styles.wordmark, { color: palette.text }]}>Dewy</Text>
-            <Text style={[styles.tagline, { color: palette.authTagline }]}>
+            {/* The wordmark is the logo, so it keeps Fraunces in every language. */}
+            <Text
+              style={[
+                styles.wordmark,
+                { color: palette.text, fontFamily: fontSets.en.displayItalic },
+              ]}
+            >
+              Dewy
+            </Text>
+            <Text style={[styles.tagline, { color: palette.authTagline, fontFamily: fonts.body }]}>
               Your skincare ritual, beautifully kept.
             </Text>
           </View>
@@ -122,7 +131,10 @@ export function AuthScreen() {
             },
           ]}
         >
-          <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.heading, { color: palette.text, fontFamily: fonts.display }]}
+          >
             {isSignUp ? 'Begin your ritual' : 'Welcome back'}
           </Text>
 
@@ -221,7 +233,7 @@ export function AuthScreen() {
             <Text
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.formError, { color: palette.warning }]}
+              style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
             >
               {errors.root.server.message}
             </Text>
@@ -302,14 +314,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.displayItalic,
     fontSize: fontSizes.wordmark,
     lineHeight: fontSizes.wordmark,
     letterSpacing: letterSpacings.wordmark,
   },
   tagline: {
     maxWidth: 170,
-    fontFamily: fonts.body,
     fontSize: fontSizes.body,
     lineHeight: fontSizes.body * 1.35,
   },
@@ -325,7 +335,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.authTitle,
     lineHeight: fontSizes.authTitle * 1.15,
   },
@@ -342,7 +351,6 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
   cta: {

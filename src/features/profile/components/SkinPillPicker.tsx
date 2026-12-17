@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type SkinPillPickerProps<T extends string> = {
   options: readonly T[];
@@ -24,6 +25,7 @@ export function SkinPillPicker<T extends string>({
   pickedBorder,
 }: SkinPillPickerProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   function toggle(option: T) {
     const picked = value.includes(option);
@@ -64,7 +66,9 @@ export function SkinPillPicker<T extends string>({
                 <Path d="M5 12.5l4.5 4.5L19 7.5" />
               </Svg>
             ) : null}
-            <Text style={[styles.label, { color: textColor }]}>{labels[option]}</Text>
+            <Text style={[styles.label, { color: textColor, fontFamily: fonts.bodySemiBold }]}>
+              {labels[option]}
+            </Text>
           </Pressable>
         );
       })}
@@ -88,7 +92,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

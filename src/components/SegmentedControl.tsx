@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type SegmentedControlProps<T extends string> = {
   // The icon is drawn in the label's colour, before it.
@@ -22,6 +23,7 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View
@@ -41,7 +43,9 @@ export function SegmentedControl<T extends string>({
             style={[styles.item, selected && { backgroundColor: palette.primary }]}
           >
             {option.icon?.(labelColor)}
-            <Text style={[styles.label, { color: labelColor }]}>{option.label}</Text>
+            <Text style={[styles.label, { color: labelColor, fontFamily: fonts.bodySemiBold }]}>
+              {option.label}
+            </Text>
             {option.count === undefined ? null : (
               <View
                 style={[
@@ -49,7 +53,11 @@ export function SegmentedControl<T extends string>({
                   { backgroundColor: selected ? palette.badgeActive : palette.chipSoft },
                 ]}
               >
-                <Text style={[styles.badgeLabel, { color: palette.text }]}>{option.count}</Text>
+                <Text
+                  style={[styles.badgeLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}
+                >
+                  {option.count}
+                </Text>
               </View>
             )}
           </Pressable>
@@ -76,7 +84,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   badge: {
@@ -87,7 +94,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   badgeLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     lineHeight: 16,
   },

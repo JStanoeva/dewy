@@ -25,8 +25,9 @@ import type { Profile } from '@/features/profile/types';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMessages } from '@/i18n/useMessages';
 import type { MainTabParamList, MeStackParamList, RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 import { formatMonthYear, toLocalDate } from '@/utils/localDate';
 
 type ProfileScreenProps = CompositeScreenProps<
@@ -39,6 +40,7 @@ type ProfileScreenProps = CompositeScreenProps<
 
 export function ProfileScreen({ navigation }: ProfileScreenProps) {
   const { palette, paletteName } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const profile = useProfile();
@@ -189,7 +191,11 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
           style={({ pressed }) => [styles.logOut, { opacity: isSigningOut || pressed ? 0.6 : 1 }]}
         >
           <Feather name="log-out" size={18} color={palette.warning} style={styles.logOutIcon} />
-          <Text style={[styles.logOutLabel, { color: palette.warning }]}>Log out</Text>
+          <Text
+            style={[styles.logOutLabel, { color: palette.warning, fontFamily: fonts.bodySemiBold }]}
+          >
+            Log out
+          </Text>
         </Pressable>
       </ScrollView>
     </Screen>
@@ -203,6 +209,7 @@ type ProfileHeaderProps = {
 
 function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const initial = Array.from(profile.displayName.trim())[0]?.toUpperCase() ?? '';
   const messages = useMessages();
   const since = formatMonthYear(toLocalDate(new Date(profile.createdAt)), messages);
@@ -220,13 +227,23 @@ function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
           },
         ]}
       >
-        <Text style={[styles.avatarInitial, { color: palette.onAccent }]}>{initial}</Text>
+        <Text
+          style={[
+            styles.avatarInitial,
+            { color: palette.onAccent, fontFamily: fonts.displayItalic },
+          ]}
+        >
+          {initial}
+        </Text>
       </View>
       <View style={styles.headerText}>
-        <Text accessibilityRole="header" style={[styles.name, { color: palette.text }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.name, { color: palette.text, fontFamily: fonts.display }]}
+        >
           {profile.displayName}
         </Text>
-        <Text style={[styles.since, { color: palette.textMuted }]}>
+        <Text style={[styles.since, { color: palette.textMuted, fontFamily: fonts.body }]}>
           Glowing with Dewy since {since}
         </Text>
       </View>
@@ -292,7 +309,6 @@ const styles = StyleSheet.create({
   },
   avatarInitial: {
     overflow: 'visible',
-    fontFamily: fonts.displayItalic,
     fontSize: fontSizes.avatarInitial,
   },
   headerText: {
@@ -303,12 +319,10 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.profileName,
     lineHeight: fontSizes.profileName * 1.1,
   },
   since: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   settings: {
@@ -329,7 +343,6 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
   },
   logOutLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

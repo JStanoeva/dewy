@@ -4,9 +4,10 @@ import Svg, { Polygon } from 'react-native-svg';
 import { FieldError } from '@/components/FieldError';
 import { everyDay } from '@/features/routines/utils/stepOptions';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type WeekdaySelectorProps = {
   // ISO weekdays, Monday = 1 … Sunday = 7.
@@ -33,6 +34,7 @@ export function WeekdaySelector({
   disabled,
 }: WeekdaySelectorProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const tickedColor = tint === 'evening' ? palette.rose : palette.peach;
   const isEveryDay = everyDay.every((day) => value.includes(day));
@@ -40,7 +42,9 @@ export function WeekdaySelector({
   return (
     <View>
       <View style={styles.labelRow}>
-        <Text style={[styles.label, { color: palette.text }]}>Days</Text>
+        <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+          Days
+        </Text>
         {isEveryDay ? null : (
           <Pressable
             accessibilityRole="button"
@@ -50,7 +54,11 @@ export function WeekdaySelector({
             onPress={onEveryDay}
             style={styles.everyDay}
           >
-            <Text style={[styles.label, { color: palette.emphasis }]}>Every day</Text>
+            <Text
+              style={[styles.label, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
+            >
+              Every day
+            </Text>
           </Pressable>
         )}
       </View>
@@ -88,7 +96,12 @@ export function WeekdaySelector({
                   <Polygon points="100,0 100,100 0,100" fill={palette.rose} />
                 </Svg>
               ) : null}
-              <Text style={[styles.letter, { color: checked ? palette.onAccent : palette.text }]}>
+              <Text
+                style={[
+                  styles.letter,
+                  { color: checked ? palette.onAccent : palette.text, fontFamily: fonts.bodyBold },
+                ]}
+              >
                 {letter}
               </Text>
             </Pressable>
@@ -109,7 +122,6 @@ const styles = StyleSheet.create({
     minHeight: 18,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   everyDay: {
@@ -135,7 +147,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   letter: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
   error: {

@@ -29,15 +29,9 @@ import {
   sameOrder,
   stackHeight,
 } from '@/features/routines/utils/dragOrder';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type DraggableStepListProps = {
   steps: RoutineStep[];
@@ -288,6 +282,7 @@ function DraggableRow({
   onMeasure,
 }: DraggableRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { tops, activeId, liftedId, dragTop } = drag;
   const id = step.id;
   const y = useSharedValue(0);
@@ -425,7 +420,10 @@ function DraggableRow({
                 </Animated.View>
                 <Text
                   maxFontSizeMultiplier={fixedWidthMaxFontScale}
-                  style={[styles.removeLabel, { color: palette.onAccent }]}
+                  style={[
+                    styles.removeLabel,
+                    { color: palette.onAccent, fontFamily: fonts.bodyBold },
+                  ]}
                 >
                   Remove
                 </Text>
@@ -488,7 +486,6 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   removeLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
   },
 });

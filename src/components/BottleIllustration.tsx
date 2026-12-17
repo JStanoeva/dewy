@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { BottlePaint } from '@/theme/bottleColors';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts } from '@/theme/tokens';
 
 export type BottleShape = 'dropper' | 'pump' | 'jar' | 'tube' | 'spray';
 
@@ -61,6 +61,7 @@ type BottleIllustrationProps = {
 
 export function BottleIllustration({ shape, colors, size, monogram }: BottleIllustrationProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { scale, labelRadius } = sizes[size];
 
   return (
@@ -97,7 +98,10 @@ export function BottleIllustration({ shape, colors, size, monogram }: BottleIllu
                 <Text
                   allowFontScaling={false}
                   numberOfLines={1}
-                  style={[styles.monogram, { color: palette.plum }]}
+                  style={[
+                    styles.monogram,
+                    { color: palette.plum, fontFamily: fonts.displayItalicRegular },
+                  ]}
                 >
                   {monogram}
                 </Text>
@@ -124,7 +128,6 @@ const styles = StyleSheet.create({
   },
   monogram: {
     overflow: 'visible',
-    fontFamily: fonts.displayItalicRegular,
     fontSize: 15,
   },
 });

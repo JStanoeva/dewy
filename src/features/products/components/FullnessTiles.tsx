@@ -1,15 +1,9 @@
 import { Pressable, StyleSheet, Text, View, type Insets } from 'react-native';
 
 import { fullnessLabels, fullnessValues, type Fullness } from '@/features/products/constants';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type FullnessTilesProps = {
   // Null while no tile is picked (Edit with a saved size, and Adjust).
@@ -30,6 +24,7 @@ export function FullnessTiles({
   disabled = false,
 }: FullnessTilesProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View style={styles.grid}>
@@ -52,7 +47,10 @@ export function FullnessTiles({
           >
             <Text
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
-              style={[styles.label, { color: selected ? palette.onAccent : palette.text }]}
+              style={[
+                styles.label,
+                { color: selected ? palette.onAccent : palette.text, fontFamily: fonts.bodyBold },
+              ]}
             >
               {fullnessLabels[fullness].label}
             </Text>
@@ -79,7 +77,6 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
 });

@@ -11,10 +11,10 @@ import { useProfile } from '@/features/profile/hooks/useProfile';
 import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -26,6 +26,7 @@ type SettingsScreenProps = NativeStackScreenProps<RootStackParamList, 'Settings'
 
 export function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { palette, paletteName } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   // The root navigator only shows the tabs once the profile has loaded, so it is cached here.
@@ -76,7 +77,10 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
               <Path d="M15 18l-6-6 6-6" />
             </Svg>
           </Pressable>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.emphasis }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.emphasis, fontFamily: fonts.displayItalic }]}
+          >
             Settings
           </Text>
         </View>
@@ -84,7 +88,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
         <View>
           <Text
             accessibilityRole="header"
-            style={[styles.sectionLabel, { color: palette.textMuted }]}
+            style={[styles.sectionLabel, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
           >
             Account
           </Text>
@@ -113,7 +117,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
         <View>
           <Text
             accessibilityRole="header"
-            style={[styles.sectionLabel, { color: palette.textMuted }]}
+            style={[styles.sectionLabel, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
           >
             Appearance
           </Text>
@@ -124,7 +128,10 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
           <View>
             <Text
               accessibilityRole="header"
-              style={[styles.sectionLabel, { color: palette.textMuted }]}
+              style={[
+                styles.sectionLabel,
+                { color: palette.textMuted, fontFamily: fonts.bodyBold },
+              ]}
             >
               Notifications
             </Text>
@@ -133,7 +140,9 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
         ) : null}
 
         {version ? (
-          <Text style={[styles.version, { color: palette.textMuted }]}>Dewy {version}</Text>
+          <Text style={[styles.version, { color: palette.textMuted, fontFamily: fonts.body }]}>
+            Dewy {version}
+          </Text>
         ) : null}
       </ScrollView>
     </Screen>
@@ -157,14 +166,19 @@ function SettingsRow({
   onPress,
 }: SettingsRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const rowStyle = [
     styles.row,
     divider && [styles.divider, { borderBottomColor: palette.divider }],
   ];
   const content = (
     <>
-      <Text style={[styles.rowLabel, { color: palette.text }]}>{label}</Text>
-      <Text style={[styles.rowValue, { color: palette.textMuted }]}>{value}</Text>
+      <Text style={[styles.rowLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        {label}
+      </Text>
+      <Text style={[styles.rowValue, { color: palette.textMuted, fontFamily: fonts.body }]}>
+        {value}
+      </Text>
       {onPress ? (
         <Svg
           width={16}
@@ -232,7 +246,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.displayItalic,
     fontSize: fontSizes.titleLarge,
     lineHeight: fontSizes.titleLarge * 1.1,
     letterSpacing: letterSpacings.title,
@@ -240,7 +253,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     marginBottom: spacing.xs,
     marginLeft: spacing.xxs,
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.sectionLabel,
     textTransform: 'uppercase',
@@ -260,18 +272,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   rowLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   rowValue: {
     flex: 1,
     textAlign: 'right',
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
   },
   version: {
     textAlign: 'center',
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

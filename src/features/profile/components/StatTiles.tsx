@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ProductStatus } from '@/features/products/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, radii, spacing } from '@/theme/tokens';
 
 type StatTilesProps = {
   ownedCount: number;
@@ -52,6 +53,7 @@ type StatTileProps = {
 
 function StatTile({ count, label, hint, highlight = false, onPress }: StatTileProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <Pressable
@@ -67,13 +69,15 @@ function StatTile({ count, label, hint, highlight = false, onPress }: StatTilePr
         { opacity: pressed ? 0.85 : 1 },
       ]}
     >
-      <Text style={[styles.count, { color: palette.text }]}>{count}</Text>
+      <Text style={[styles.count, { color: palette.text, fontFamily: fonts.display }]}>
+        {count}
+      </Text>
       <Text
         style={[
           styles.label,
           highlight
             ? { color: palette.warning, fontFamily: fonts.bodySemiBold }
-            : { color: palette.textMuted },
+            : { color: palette.textMuted, fontFamily: fonts.body },
         ]}
       >
         {label}
@@ -97,12 +101,10 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.statCount,
     lineHeight: fontSizes.statCount * 1.1,
   },
   label: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

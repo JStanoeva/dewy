@@ -11,15 +11,9 @@ import {
 } from 'react-native';
 
 import type { TextFieldHandle } from '@/components/TextField';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type SizeFieldProps = {
   value: string;
@@ -44,6 +38,7 @@ export function SizeField({
   ref,
 }: SizeFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
@@ -51,7 +46,9 @@ export function SizeField({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={[styles.label, { color: palette.text }]}>Size</Text>
+      <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        Size
+      </Text>
       <Pressable
         accessible={false}
         focusable={false}
@@ -86,11 +83,11 @@ export function SizeField({
           }}
           onSubmitEditing={onSubmitEditing}
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
-          style={[styles.input, { color: palette.text }]}
+          style={[styles.input, { color: palette.text, fontFamily: fonts.bodyMedium }]}
         />
         <Text
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
-          style={[styles.suffix, { color: palette.textMuted }]}
+          style={[styles.suffix, { color: palette.textMuted, fontFamily: fonts.bodySemiBold }]}
         >
           ml
         </Text>
@@ -104,7 +101,6 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   box: {
@@ -120,11 +116,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     padding: 0,
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.secondary,
   },
   suffix: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

@@ -11,8 +11,9 @@ import {
 } from '@/features/products/services/productPhotoService';
 import type { ProductPhotoValue } from '@/features/products/types';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 // 'idle' keeps the line's height once a read is over, so the fields below don't jump.
 export type LabelStatus = 'reading' | 'filled' | 'unread' | 'idle';
@@ -41,6 +42,7 @@ export function ProductPhotoField({
   labelStatus,
 }: ProductPhotoFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const [picking, setPicking] = useState(false);
   // picking only changes on the next render, so two taps in one frame would open two pickers.
@@ -83,7 +85,9 @@ export function ProductPhotoField({
 
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: palette.text }]}>Photo</Text>
+      <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        Photo
+      </Text>
       <View style={styles.row}>
         {/* With no photo, the frame holds only the camera icon's font character or a spinner, so TalkBack skips it. */}
         <View
@@ -136,7 +140,11 @@ export function ProductPhotoField({
               onPress={() => onChange(null)}
               style={styles.remove}
             >
-              <Text style={[styles.label, { color: palette.emphasis }]}>Remove photo</Text>
+              <Text
+                style={[styles.label, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
+              >
+                Remove photo
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -147,7 +155,7 @@ export function ProductPhotoField({
           {/* An invisible copy of the longest message sets the height, so a read ending at a large font size doesn't move the fields below. */}
           <Text
             importantForAccessibility="no-hide-descendants"
-            style={[styles.label, styles.sizer]}
+            style={[styles.label, styles.sizer, { fontFamily: fonts.bodySemiBold }]}
           >
             {labelMessages.unread}
           </Text>
@@ -161,7 +169,11 @@ export function ProductPhotoField({
             ) : null}
             <Text
               accessibilityLiveRegion="polite"
-              style={[styles.label, styles.labelStatusText, { color: palette.textMuted }]}
+              style={[
+                styles.label,
+                styles.labelStatusText,
+                { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
+              ]}
             >
               {labelMessages[labelStatus]}
             </Text>
@@ -181,6 +193,7 @@ type PhotoButtonProps = {
 
 function PhotoButton({ icon, title, disabled, onPress }: PhotoButtonProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   return (
     <Pressable
       accessibilityRole="button"
@@ -195,7 +208,9 @@ function PhotoButton({ icon, title, disabled, onPress }: PhotoButtonProps) {
       ]}
     >
       <Feather name={icon} size={16} color={palette.text} />
-      <Text style={[styles.buttonLabel, { color: palette.text }]}>{title}</Text>
+      <Text style={[styles.buttonLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}>
+        {title}
+      </Text>
     </Pressable>
   );
 }
@@ -205,7 +220,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   row: {
@@ -239,7 +253,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
   },
   buttonLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
   remove: {

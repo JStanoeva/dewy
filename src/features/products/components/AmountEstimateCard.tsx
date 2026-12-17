@@ -3,8 +3,9 @@ import Svg, { Path } from 'react-native-svg';
 
 import { categoryDetails, type Category, type Fullness } from '@/features/products/constants';
 import { getStartingUses } from '@/features/products/utils/usesLeft';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type AmountEstimateCardProps = {
   // Null while the Size box is empty or invalid.
@@ -45,6 +46,7 @@ function estimateCopy({ sizeMl, fullness, category, counted = 0 }: AmountEstimat
 // The form's live estimate of how many uses the bottle holds.
 export function AmountEstimateCard(props: AmountEstimateCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { title, body, accessibilityTitle } = estimateCopy(props);
 
   return (
@@ -69,8 +71,12 @@ export function AmountEstimateCard(props: AmountEstimateCardProps) {
         </Svg>
       </View>
       <View style={styles.text}>
-        <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
-        <Text style={[styles.body, { color: palette.textMuted }]}>{body}</Text>
+        <Text style={[styles.title, { color: palette.text, fontFamily: fonts.bodyBold }]}>
+          {title}
+        </Text>
+        <Text style={[styles.body, { color: palette.textMuted, fontFamily: fonts.body }]}>
+          {body}
+        </Text>
       </View>
     </View>
   );
@@ -97,11 +103,9 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   title: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   body: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
     lineHeight: fontSizes.meta * 1.35,
   },

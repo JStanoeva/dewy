@@ -2,8 +2,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { SunIcon } from '@/navigation/TabIcons';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type AppButtonProps = {
   title: string;
@@ -31,6 +32,7 @@ export function AppButton({
   ink = false,
 }: AppButtonProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const textColor = quiet ? palette.textMuted : ink ? palette.background : palette.onPrimary;
   const background = quiet ? 'transparent' : ink ? palette.ink : palette.primary;
   const shadow = ink
@@ -59,7 +61,9 @@ export function AppButton({
         <ActivityIndicator color={textColor} />
       ) : (
         <>
-          <Text style={[styles.title, { color: textColor }]}>{title}</Text>
+          <Text style={[styles.title, { color: textColor, fontFamily: fonts.bodyBold }]}>
+            {title}
+          </Text>
           {arrow ? <ArrowIcon color={textColor} /> : null}
           {ink ? <SunIcon color={textColor} size={18} /> : null}
         </>
@@ -96,7 +100,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   title: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.button,
   },
 });

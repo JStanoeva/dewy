@@ -27,8 +27,9 @@ import {
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useMessages } from '@/i18n/useMessages';
 import { getRitualDate } from '@/theme/period';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, spacing } from '@/theme/tokens';
 
 type AmountLeftProps = {
   product: Product;
@@ -43,6 +44,7 @@ const linkSlop = { top: 13, bottom: 13, left: spacing.xs, right: spacing.xs };
 // The Shelf life card's lower half: uses left, the bar, and "Feels off? Adjust".
 export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const navigation = useNavigation();
   const productUses = useProductUses();
@@ -66,7 +68,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
       <>
         {divider}
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: palette.textMuted }]}>
+          <Text style={[styles.footerText, { color: palette.textMuted, fontFamily: fonts.body }]}>
             {"Couldn't count the uses."}
           </Text>
           <Pressable
@@ -77,7 +79,9 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
             onPress={() => productUses.refetch()}
             style={({ pressed }) => [styles.link, { opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={[styles.linkText, { color: palette.text }]}>Try again</Text>
+            <Text style={[styles.linkText, { color: palette.text, fontFamily: fonts.bodyBold }]}>
+              Try again
+            </Text>
           </Pressable>
         </View>
       </>
@@ -139,11 +143,16 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
         style={styles.details}
       >
         <View style={styles.header}>
-          <Text style={[styles.label, { color: palette.textMuted }]}>Amount left</Text>
+          <Text style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+            Amount left
+          </Text>
           <Text
             style={[
               styles.value,
-              { color: isRunningLow(usesLeft, lowThreshold) ? palette.warning : palette.text },
+              {
+                color: isRunningLow(usesLeft, lowThreshold) ? palette.warning : palette.text,
+                fontFamily: fonts.display,
+              },
             ]}
           >
             ≈ {uses}
@@ -160,7 +169,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
           importantForAccessibility="no"
           accessibilityElementsHidden
           textBreakStrategy="balanced"
-          style={[styles.footerText, { color: palette.textMuted }]}
+          style={[styles.footerText, { color: palette.textMuted, fontFamily: fonts.body }]}
         >
           {footer}
         </Text>
@@ -173,7 +182,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
             onPress={openOrCancel}
             style={({ pressed }) => [styles.link, { opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={[styles.linkText, { color: palette.text }]}>
+            <Text style={[styles.linkText, { color: palette.text, fontFamily: fonts.bodyBold }]}>
               {adjusting ? 'Cancel' : 'Feels off? Adjust'}
             </Text>
           </Pressable>
@@ -181,7 +190,11 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
       </View>
       {adjusting && canAdjust ? (
         <View style={styles.adjust}>
-          <Text style={[styles.adjustLabel, { color: palette.text }]}>How full is it now?</Text>
+          <Text
+            style={[styles.adjustLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+          >
+            How full is it now?
+          </Text>
           <FullnessTiles
             value={null}
             onChange={pick}
@@ -193,7 +206,7 @@ export function AmountLeft({ product, perWeek, canAdjust }: AmountLeftProps) {
               {"Couldn't save the amount. Check your connection and try again."}
             </FieldError>
           ) : null}
-          <Text style={[styles.caption, { color: palette.textMuted }]}>
+          <Text style={[styles.caption, { color: palette.textMuted, fontFamily: fonts.body }]}>
             Dewy restarts the count from here.
           </Text>
         </View>
@@ -217,14 +230,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
     letterSpacing: letterSpacings.section,
     textTransform: 'uppercase',
   },
   value: {
     flexShrink: 1,
-    fontFamily: fonts.display,
     fontSize: fontSizes.subSection,
     textAlign: 'right',
   },
@@ -236,7 +247,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     flex: 1,
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
   // 18 tall plus the slop makes a 44 target.
@@ -246,7 +256,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkText: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
     lineHeight: 18,
     textDecorationLine: 'underline',
@@ -255,11 +264,9 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   adjustLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   caption: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

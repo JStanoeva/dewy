@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { skinTypeDetails, skinTypes, type SkinType } from '@/features/profile/constants';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
 
 const swatchSize = 22;
 
@@ -52,6 +53,7 @@ type SkinTypeCardProps = {
 
 function SkinTypeCard({ type, checked, onPress }: SkinTypeCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { label, line } = skinTypeDetails[type];
   return (
     <Pressable
@@ -74,11 +76,13 @@ function SkinTypeCard({ type, checked, onPress }: SkinTypeCardProps) {
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
-          style={[styles.name, { color: palette.text }]}
+          style={[styles.name, { color: palette.text, fontFamily: fonts.bodyBold }]}
         >
           {label}
         </Text>
-        <Text style={[styles.line, { color: palette.textMuted }]}>{line}</Text>
+        <Text style={[styles.line, { color: palette.textMuted, fontFamily: fonts.body }]}>
+          {line}
+        </Text>
       </View>
     </Pressable>
   );
@@ -115,11 +119,9 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   name: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   line: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
     lineHeight: fontSizes.kicker * 1.3,
   },

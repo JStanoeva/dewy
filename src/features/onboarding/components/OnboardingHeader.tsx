@@ -1,8 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 // The header row sits at the artboard's y 48 and is 44 high, like the form modals' header.
 const headerTop = 48;
@@ -28,6 +29,7 @@ export function OnboardingHeader({
   disabled,
 }: OnboardingHeaderProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const steps = Array.from({ length: stepCount }, (_, index) => index + 1);
 
   return (
@@ -93,7 +95,9 @@ export function OnboardingHeader({
           {skipping ? (
             <ActivityIndicator color={palette.ink} />
           ) : (
-            <Text style={[styles.skip, { color: palette.ink }]}>Skip</Text>
+            <Text style={[styles.skip, { color: palette.ink, fontFamily: fonts.bodySemiBold }]}>
+              Skip
+            </Text>
           )}
         </Pressable>
       ) : (
@@ -133,7 +137,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   skip: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

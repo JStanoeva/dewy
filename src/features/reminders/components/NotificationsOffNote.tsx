@@ -8,8 +8,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget } from '@/theme/tokens';
+import { fontSizes, minTouchTarget } from '@/theme/tokens';
 
 type NotificationsOffNoteProps = {
   // Given while Dewy may still ask on this phone: the note offers Android's question instead of its settings.
@@ -19,6 +20,7 @@ type NotificationsOffNoteProps = {
 
 export function NotificationsOffNote({ onAllow, style }: NotificationsOffNoteProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const linkLabel = onAllow ? 'Allow notifications' : 'Open settings';
 
   return (
@@ -26,7 +28,7 @@ export function NotificationsOffNote({ onAllow, style }: NotificationsOffNotePro
       <Text
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={[styles.noteText, { color: palette.textMuted }]}
+        style={[styles.noteText, { color: palette.textMuted, fontFamily: fonts.body }]}
       >
         {onAllow
           ? "Dewy can't send your nudges on this phone yet."
@@ -38,7 +40,9 @@ export function NotificationsOffNote({ onAllow, style }: NotificationsOffNotePro
         onPress={onAllow ?? (() => Linking.openSettings().catch(() => undefined))}
         style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
       >
-        <Text style={[styles.linkText, { color: palette.text }]}>{linkLabel}</Text>
+        <Text style={[styles.linkText, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+          {linkLabel}
+        </Text>
       </Pressable>
     </View>
   );
@@ -49,7 +53,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   noteText: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
     lineHeight: fontSizes.meta * 1.45,
   },
@@ -58,7 +61,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkText: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
     textDecorationLine: 'underline',
   },

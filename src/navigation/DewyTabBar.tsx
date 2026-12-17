@@ -2,8 +2,9 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PlusIcon } from '@/navigation/TabIcons';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 // The design leaves 28 under the tabs for the system bar; taller insets replace it rather than add to it.
 const MIN_BOTTOM_SPACE = 28;
@@ -13,6 +14,7 @@ const FAB_SIZE = 60;
 
 export function DewyTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   const tabs = state.routes.map((route, index) => {
     const { options } = descriptors[route.key];
@@ -42,7 +44,14 @@ export function DewyTabBar({ state, descriptors, navigation, insets }: BottomTab
         style={styles.tab}
       >
         {options.tabBarIcon?.({ focused, color, size: 24 })}
-        <Text style={[styles.label, focused && styles.labelActive, { color }]}>{label}</Text>
+        <Text
+          style={[
+            styles.label,
+            { color, fontFamily: focused ? fonts.bodyBold : fonts.bodySemiBold },
+          ]}
+        >
+          {label}
+        </Text>
       </Pressable>
     );
   });
@@ -107,11 +116,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.label,
-  },
-  labelActive: {
-    fontFamily: fonts.bodyBold,
   },
   fab: {
     position: 'absolute',

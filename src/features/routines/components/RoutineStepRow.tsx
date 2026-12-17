@@ -9,8 +9,9 @@ import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
 import { describeWeekdays, formatWeekdays, isDaily } from '@/features/routines/utils/weekSchedule';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type RoutineStepRowProps = {
   step: RoutineStep;
@@ -39,6 +40,7 @@ export function RoutineStepRow({
   underCard,
 }: RoutineStepRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const daily = isDaily(step.weekdays);
   const waitMinutes = showWait ? step.waitMinutes : null;
@@ -77,7 +79,10 @@ export function RoutineStepRow({
               >
                 <Text
                   numberOfLines={1}
-                  style={[styles.daysLabel, { color: daily ? palette.text : palette.onAccent }]}
+                  style={[
+                    styles.daysLabel,
+                    { color: daily ? palette.text : palette.onAccent, fontFamily: fonts.bodyBold },
+                  ]}
                 >
                   {formatWeekdays(step.weekdays, messages)}
                 </Text>
@@ -118,7 +123,12 @@ export function RoutineStepRow({
               <Circle cx={12} cy={12} r={8} />
               <Path d="M12 8v4l2.5 2.5" />
             </Svg>
-            <Text style={[styles.waitText, { color: palette.textMuted }]}>
+            <Text
+              style={[
+                styles.waitText,
+                { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
+              ]}
+            >
               Wait {waitMinutes} min before the next step
             </Text>
           </View>
@@ -140,7 +150,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   daysLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
   },
   // The dashed line runs down from the middle of the tile above it.
@@ -157,7 +166,6 @@ const styles = StyleSheet.create({
   },
   waitText: {
     flexShrink: 1,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
   },
 });

@@ -40,10 +40,10 @@ import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { RootStackParamList, ShelfStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -75,6 +75,7 @@ function attentionLabel(count: number, caughtUp: boolean) {
 
 export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const products = useProducts();
@@ -206,8 +207,12 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
     <View style={visible.length > 0 && styles.headerAboveGrid}>
       <View style={[styles.inset, styles.overChips]}>
         <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-            Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf</Text>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+          >
+            Your{' '}
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf</Text>
           </Text>
           {showAttention ? (
             <Pressable
@@ -238,7 +243,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
         </View>
         {products.data ? (
           <>
-            <Text style={[styles.summary, { color: palette.textMuted }]}>
+            <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
               {status === 'wishlist'
                 ? `${countLabel(wishlistCount)} you have your eye on`
                 : ownedSummary}
@@ -421,7 +426,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.titleLarge,
     lineHeight: titleLineHeight,
     letterSpacing: letterSpacings.title,
@@ -436,12 +440,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radii.pill,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   summary: {
     marginTop: spacing.xxs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
   },
   segmented: {

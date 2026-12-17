@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { activeLabels, actives, type Active } from '@/features/products/constants';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type ActiveChipsProps = {
   values: Active[];
@@ -11,6 +12,7 @@ type ActiveChipsProps = {
 // Product details' Key actives, always in the form's order.
 export function ActiveChips({ values }: ActiveChipsProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View style={styles.row}>
@@ -18,7 +20,10 @@ export function ActiveChips({ values }: ActiveChipsProps) {
         .filter((active) => values.includes(active))
         .map((active) => (
           <View key={active} style={[styles.chip, { backgroundColor: palette.peach }]}>
-            <Text numberOfLines={1} style={[styles.label, { color: palette.onAccent }]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.label, { color: palette.onAccent, fontFamily: fonts.bodySemiBold }]}
+            >
               {activeLabels[active]}
             </Text>
           </View>
@@ -42,7 +47,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
 });

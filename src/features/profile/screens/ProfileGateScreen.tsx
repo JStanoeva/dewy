@@ -7,12 +7,14 @@ import { Screen } from '@/components/Screen';
 import { signOut } from '@/features/auth/services/authService';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 // Shown while a signed-in account's profile loads; the root swaps it for onboarding or the tabs.
 export function ProfileGateScreen() {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const profile = useProfile();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -56,7 +58,14 @@ export function ProfileGateScreen() {
               {isSigningOut ? (
                 <ActivityIndicator color={palette.textMuted} />
               ) : (
-                <Text style={[styles.logOutLabel, { color: palette.textMuted }]}>Log out</Text>
+                <Text
+                  style={[
+                    styles.logOutLabel,
+                    { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
+                  ]}
+                >
+                  Log out
+                </Text>
               )}
             </Pressable>
           </>
@@ -84,7 +93,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   logOutLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

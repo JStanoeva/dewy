@@ -16,8 +16,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Product } from '@/features/products/types';
 import { useModalSettled } from '@/hooks/useModalSettled';
 import { BottleIcon } from '@/navigation/TabIcons';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type ProductActionsSheetProps = {
   product: Product;
@@ -57,6 +58,7 @@ export function ProductActionsSheet({
   onDelete,
 }: ProductActionsSheetProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { settled, onRootLayout } = useModalSettled();
   const [confirming, setConfirming] = useState(false);
@@ -81,7 +83,7 @@ export function ProductActionsSheet({
       <Text
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={[styles.error, style, { color: palette.warning }]}
+        style={[styles.error, style, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
       >
         {message}
       </Text>
@@ -97,7 +99,9 @@ export function ProductActionsSheet({
         { backgroundColor: palette.background, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <Text style={[styles.cancelLabel, { color: palette.text }]}>Cancel</Text>
+      <Text style={[styles.cancelLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        Cancel
+      </Text>
     </Pressable>
   );
 
@@ -131,15 +135,22 @@ export function ProductActionsSheet({
               <Text
                 ref={confirmTitleRef}
                 accessibilityRole="header"
-                style={[styles.confirmTitle, { color: palette.text }]}
+                style={[styles.confirmTitle, { color: palette.text, fontFamily: fonts.display }]}
               >
                 Delete this{' '}
-                <Text style={[styles.confirmTitleItalic, { color: palette.emphasis }]}>
+                <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
                   product?
                 </Text>
               </Text>
-              <Text style={[styles.confirmMessage, { color: palette.textMuted }]}>
-                <Text style={[styles.confirmName, { color: palette.text }]}>{product.name}</Text>{' '}
+              <Text
+                style={[
+                  styles.confirmMessage,
+                  { color: palette.textMuted, fontFamily: fonts.body },
+                ]}
+              >
+                <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>
+                  {product.name}
+                </Text>{' '}
                 will be removed from your {product.status === 'owned' ? 'shelf' : 'wishlist'}
                 {routinesNote}. This can&apos;t be undone.
               </Text>
@@ -159,7 +170,12 @@ export function ProductActionsSheet({
                   {deleting ? (
                     <ActivityIndicator color={palette.onPrimary} />
                   ) : (
-                    <Text style={[styles.deleteLabel, { color: palette.onPrimary }]}>
+                    <Text
+                      style={[
+                        styles.deleteLabel,
+                        { color: palette.onPrimary, fontFamily: fonts.bodyBold },
+                      ]}
+                    >
                       Delete product
                     </Text>
                   )}
@@ -247,6 +263,7 @@ function SheetRow({
   last = false,
 }: SheetRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <Pressable
@@ -269,9 +286,18 @@ function SheetRow({
         {busy ? <ActivityIndicator size="small" color={palette.onAccent} /> : icon}
       </View>
       <View style={styles.rowText}>
-        <Text style={[styles.rowLabel, { color: labelColor ?? palette.text }]}>{label}</Text>
+        <Text
+          style={[
+            styles.rowLabel,
+            { color: labelColor ?? palette.text, fontFamily: fonts.bodySemiBold },
+          ]}
+        >
+          {label}
+        </Text>
         {subline ? (
-          <Text style={[styles.rowSubline, { color: palette.textMuted }]}>{subline}</Text>
+          <Text style={[styles.rowSubline, { color: palette.textMuted, fontFamily: fonts.body }]}>
+            {subline}
+          </Text>
         ) : null}
       </View>
     </Pressable>
@@ -315,15 +341,12 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   rowLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   rowSubline: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   error: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
   menuError: {
@@ -343,33 +366,23 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   cancelLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   deleteLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   confirmTitle: {
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.section,
     lineHeight: fontSizes.section * 1.15,
     letterSpacing: letterSpacings.title,
   },
-  confirmTitleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   confirmMessage: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: 18.9,
-  },
-  confirmName: {
-    fontFamily: fonts.bodyBold,
   },
   confirmButtons: {
     gap: spacing.sm,

@@ -37,11 +37,11 @@ import { foldChanges, isFolded, ritualTipIds } from '@/features/today/utils/tipF
 import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { MainTabParamList, RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -81,6 +81,7 @@ function progressLine(routine: TodayRoutine, period: Period) {
 export function TodayScreen({ navigation, route }: TodayScreenProps) {
   // The greeting follows the clock; the colours follow the Appearance pick.
   const { palette, paletteName, clockPeriod } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const { ritualPeriod: period, ritualDate: date, setRitualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
@@ -220,15 +221,18 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
         </>
       )}
 
-      <Text style={[styles.kicker, { color: palette.textMuted }]}>
+      <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
         {formatWeekdayDayMonth(date, messages)}
       </Text>
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+      >
         {clockPeriod === 'morning' ? 'Good morning' : 'Good evening'}
         {name ? (
           <>
             {', '}
-            <Text style={[styles.titleName, { color: palette.emphasis }]}>{name}</Text>
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>{name}</Text>
           </>
         ) : null}
       </Text>
@@ -255,11 +259,21 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
             steps={routine.steps}
           />
           <View style={styles.progressText}>
-            <Text style={[styles.count, { color: palette.text }]}>
-              {routine.done} <Text style={[styles.countOf, { color: palette.emphasis }]}>of</Text>{' '}
+            <Text style={[styles.count, { color: palette.text, fontFamily: fonts.display }]}>
+              {routine.done}{' '}
+              <Text
+                style={[
+                  styles.countOf,
+                  { color: palette.emphasis, fontFamily: fonts.displayItalic },
+                ]}
+              >
+                of
+              </Text>{' '}
               {routine.total}
             </Text>
-            <Text style={[styles.progressLine, { color: palette.textMuted }]}>
+            <Text
+              style={[styles.progressLine, { color: palette.textMuted, fontFamily: fonts.body }]}
+            >
               {progressLine(routine, period)}
             </Text>
           </View>
@@ -268,7 +282,10 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
 
       {showRitualHeader ? (
         <View style={styles.ritualHeader}>
-          <Text accessibilityRole="header" style={[styles.ritualTitle, { color: palette.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.ritualTitle, { color: palette.text, fontFamily: fonts.display }]}
+          >
             {period === 'morning' ? 'Your morning ritual' : 'Your evening ritual'}
           </Text>
           <Pressable
@@ -279,7 +296,14 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
             }
             style={({ pressed }) => [styles.edit, { opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={[styles.editLabel, { color: palette.emphasis }]}>Edit</Text>
+            <Text
+              style={[
+                styles.editLabel,
+                { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
+              ]}
+            >
+              Edit
+            </Text>
           </Pressable>
         </View>
       ) : null}
@@ -303,7 +327,14 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
                   onPress={() => changeFold(ritualTipIds(stepList, period))}
                   style={({ pressed }) => [styles.hideTips, { opacity: pressed ? 0.7 : 1 }]}
                 >
-                  <Text style={[styles.hideTipsLabel, { color: palette.emphasis }]}>Hide tips</Text>
+                  <Text
+                    style={[
+                      styles.hideTipsLabel,
+                      { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
+                    ]}
+                  >
+                    Hide tips
+                  </Text>
                 </Pressable>
               ) : null}
             </>
@@ -453,7 +484,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -463,13 +493,9 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.title,
     lineHeight: fontSizes.title * 1.15,
     letterSpacing: letterSpacings.title,
-  },
-  titleName: {
-    fontFamily: fonts.displayItalic,
   },
   segmented: {
     marginTop: 18,
@@ -493,16 +519,13 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.progressCount,
     lineHeight: fontSizes.progressCount,
   },
   countOf: {
-    fontFamily: fonts.displayItalic,
     fontSize: fontSizes.section,
   },
   progressLine: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   // Wraps Edit under the title, still at the right, only if both don't fit, e.g. at a larger font size.
@@ -517,7 +540,6 @@ const styles = StyleSheet.create({
   // Grows into the row's slack, so a hair-short Android measurement can't wrap the title.
   ritualTitle: {
     flexGrow: 1,
-    fontFamily: fonts.display,
     fontSize: fontSizes.section,
   },
   // The drawn link is about 33 wide; the minimum width keeps it a 44 target with the word at the right edge.
@@ -530,7 +552,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
   },
   editLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   // The 10 above the rows is padding here, so Hide tips' touch area stays inside its parent on Android.
@@ -545,7 +566,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hideTipsLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   stepGap: {

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type EmptyStateProps = {
   title: string;
@@ -11,11 +12,16 @@ type EmptyStateProps = {
 
 export function EmptyState({ title, message, action }: EmptyStateProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.title, { color: palette.text }]}>{title}</Text>
-      <Text style={[styles.message, { color: palette.textMuted }]}>{message}</Text>
+      <Text style={[styles.title, { color: palette.text, fontFamily: fonts.displayItalicRegular }]}>
+        {title}
+      </Text>
+      <Text style={[styles.message, { color: palette.textMuted, fontFamily: fonts.body }]}>
+        {message}
+      </Text>
       {action ? (
         <Pressable
           accessibilityRole="button"
@@ -25,7 +31,14 @@ export function EmptyState({ title, message, action }: EmptyStateProps) {
             { backgroundColor: palette.primary, opacity: pressed ? 0.7 : 1 },
           ]}
         >
-          <Text style={[styles.buttonLabel, { color: palette.onPrimary }]}>{action.label}</Text>
+          <Text
+            style={[
+              styles.buttonLabel,
+              { color: palette.onPrimary, fontFamily: fonts.bodySemiBold },
+            ]}
+          >
+            {action.label}
+          </Text>
         </Pressable>
       ) : null}
     </View>
@@ -40,12 +53,10 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
-    fontFamily: fonts.displayItalicRegular,
     fontSize: fontSizes.section,
     textAlign: 'center',
   },
   message: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     textAlign: 'center',
   },
@@ -57,7 +68,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   buttonLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

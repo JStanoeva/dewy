@@ -11,9 +11,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useModalSettled } from '@/hooks/useModalSettled';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type RemoveStepSheetProps = {
   productName: string;
@@ -34,6 +35,7 @@ export function RemoveStepSheet({
   onRemove,
 }: RemoveStepSheetProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { settled, onRootLayout } = useModalSettled();
   const titleRef = useRef<ComponentRef<typeof Text>>(null);
@@ -72,19 +74,20 @@ export function RemoveStepSheet({
           <Text
             ref={titleRef}
             accessibilityRole="header"
-            style={[styles.title, { color: palette.text }]}
+            style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            Remove this <Text style={[styles.titleItalic, { color: palette.emphasis }]}>step?</Text>
+            Remove this{' '}
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>step?</Text>
           </Text>
-          <Text style={[styles.message, { color: palette.textMuted }]}>
-            <Text style={[styles.name, { color: palette.text }]}>{productName}</Text> comes out of
-            your {period} ritual. It stays on your shelf.
+          <Text style={[styles.message, { color: palette.textMuted, fontFamily: fonts.body }]}>
+            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>{productName}</Text>{' '}
+            comes out of your {period} ritual. It stays on your shelf.
           </Text>
           {failed ? (
             <Text
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.error, { color: palette.warning }]}
+              style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
             >
               We couldn&apos;t remove this step. Check your connection and try again.
             </Text>
@@ -104,7 +107,14 @@ export function RemoveStepSheet({
               {removing ? (
                 <ActivityIndicator color={palette.onPrimary} />
               ) : (
-                <Text style={[styles.removeLabel, { color: palette.onPrimary }]}>Remove step</Text>
+                <Text
+                  style={[
+                    styles.removeLabel,
+                    { color: palette.onPrimary, fontFamily: fonts.bodyBold },
+                  ]}
+                >
+                  Remove step
+                </Text>
               )}
             </Pressable>
             <Pressable
@@ -115,7 +125,14 @@ export function RemoveStepSheet({
                 { backgroundColor: palette.background, opacity: pressed ? 0.7 : 1 },
               ]}
             >
-              <Text style={[styles.cancelLabel, { color: palette.text }]}>Cancel</Text>
+              <Text
+                style={[
+                  styles.cancelLabel,
+                  { color: palette.text, fontFamily: fonts.bodySemiBold },
+                ]}
+              >
+                Cancel
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -142,26 +159,17 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.section,
     lineHeight: fontSizes.section * 1.15,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   message: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: 18.9,
   },
-  name: {
-    fontFamily: fonts.bodyBold,
-  },
   error: {
     marginTop: spacing.md,
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
   buttons: {
@@ -176,11 +184,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   removeLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   cancelLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
 });

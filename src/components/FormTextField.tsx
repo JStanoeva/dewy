@@ -12,8 +12,9 @@ import {
 } from 'react-native';
 
 import type { TextFieldHandle } from '@/components/TextField';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type FormTextFieldProps = Omit<TextInputProps, 'style'> & {
   label: string;
@@ -37,6 +38,7 @@ export function FormTextField({
   ...inputProps
 }: FormTextFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const [used, setUsed] = useState(false);
@@ -54,7 +56,9 @@ export function FormTextField({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        {label}
+      </Text>
       <Pressable
         accessible={false}
         focusable={false}
@@ -77,7 +81,11 @@ export function FormTextField({
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : 'center'}
           selection={used ? undefined : textStart}
-          style={[styles.input, multiline && styles.inputMultiline, { color: palette.text }]}
+          style={[
+            styles.input,
+            multiline && styles.inputMultiline,
+            { color: palette.text, fontFamily: fonts.bodyMedium },
+          ]}
           onFocus={(event) => {
             setFocused(true);
             setUsed(true);
@@ -91,7 +99,10 @@ export function FormTextField({
         />
       </Pressable>
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.error, { color: palette.warning }]}>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
+        >
           {error}
         </Text>
       ) : null}
@@ -104,7 +115,6 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   box: {
@@ -121,7 +131,6 @@ const styles = StyleSheet.create({
   },
   input: {
     padding: 0,
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.body,
   },
   // Three lines tall, so a tap anywhere in the empty box lands on the input.
@@ -129,7 +138,6 @@ const styles = StyleSheet.create({
     minHeight: 66,
   },
   error: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

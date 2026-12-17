@@ -40,9 +40,10 @@ import { routineMeta } from '@/features/routines/utils/weekSchedule';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList, RoutinesStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 import { isoWeekday } from '@/utils/localDate';
 
 type RoutinesScreenProps = CompositeScreenProps<
@@ -61,6 +62,7 @@ const undoBarRoom = 72;
 
 export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const { ritualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
@@ -230,11 +232,15 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
 
   const header = (
     <View style={loaded && periodSteps.length > 0 && styles.headerAboveList}>
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-        Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>rituals</Text>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+      >
+        Your{' '}
+        <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>rituals</Text>
       </Text>
       {loaded && hasSteps ? (
-        <Text style={[styles.subtitle, { color: palette.textMuted }]}>
+        <Text style={[styles.subtitle, { color: palette.textMuted, fontFamily: fonts.body }]}>
           Drag to reorder · tap a step to edit
         </Text>
       ) : null}
@@ -249,10 +255,13 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
             <WeekStrip period={period} steps={periodSteps} todayWeekday={isoWeekday(today)} />
           </View>
           <View style={styles.ritualHeader}>
-            <Text accessibilityRole="header" style={[styles.ritualTitle, { color: palette.text }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.ritualTitle, { color: palette.text, fontFamily: fonts.display }]}
+            >
               {period === 'morning' ? 'Morning ritual' : 'Evening ritual'}
             </Text>
-            <Text style={[styles.meta, { color: palette.textMuted }]}>
+            <Text style={[styles.meta, { color: palette.textMuted, fontFamily: fonts.body }]}>
               {routineMeta(periodSteps)}
             </Text>
           </View>
@@ -311,7 +320,12 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
                 >
                   <Path d="M12 5v14M5 12h14" />
                 </Svg>
-                <Text style={[styles.addStepLabel, { color: palette.textMuted }]}>
+                <Text
+                  style={[
+                    styles.addStepLabel,
+                    { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
+                  ]}
+                >
                   Add a step from your shelf
                 </Text>
               </Pressable>
@@ -366,17 +380,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.titleLarge,
     lineHeight: fontSizes.titleLarge * 1.1,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subtitle: {
     marginTop: spacing.xxs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
   },
   segmented: {
@@ -397,11 +406,9 @@ const styles = StyleSheet.create({
   // Grows into the row's slack, so a hair-short Android measurement can't wrap the title.
   ritualTitle: {
     flexGrow: 1,
-    fontFamily: fonts.display,
     fontSize: fontSizes.section,
   },
   meta: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   addStep: {
@@ -416,7 +423,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.detailCard,
   },
   addStepLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

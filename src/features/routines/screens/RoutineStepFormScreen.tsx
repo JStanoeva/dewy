@@ -53,12 +53,12 @@ import {
 } from '@/features/routines/utils/stepOptions';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
 import {
   descenderRoom,
   fixedWidthMaxFontScale,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -199,6 +199,7 @@ type RoutineStepFormProps = {
 
 function RoutineStepForm({ navigation, period, step, products }: RoutineStepFormProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
@@ -458,7 +459,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       >
         {step && title ? (
           <View style={styles.inset}>
-            <Text style={[styles.kicker, { color: palette.textMuted }]}>
+            <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
               {place >= 0
                 ? `${ritual} ritual · step ${place + 1} of ${ritualSteps.length}`
                 : `${ritual} ritual`}
@@ -466,19 +467,27 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
             <Text
               accessibilityRole="header"
               android_hyphenationFrequency={nameHyphenation(step.product.name)}
-              style={[styles.title, styles.editTitle, { color: palette.text }]}
+              style={[
+                styles.title,
+                styles.editTitle,
+                { color: palette.text, fontFamily: fonts.display },
+              ]}
             >
               {title.head}
-              <Text style={[styles.titleItalic, { color: palette.emphasis }]}>{title.last}</Text>
+              <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+                {title.last}
+              </Text>
             </Text>
           </View>
         ) : (
           <Text
             accessibilityRole="header"
-            style={[styles.inset, styles.title, { color: palette.text }]}
+            style={[styles.inset, styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
             Add to your{' '}
-            <Text style={[styles.titleItalic, { color: palette.emphasis }]}>routine</Text>
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              routine
+            </Text>
           </Text>
         )}
 
@@ -509,7 +518,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
 
         {step ? null : (
           <View style={styles.inset}>
-            <Text style={[styles.label, { color: palette.text }]}>Product</Text>
+            <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+              Product
+            </Text>
             {errors.productId ? (
               <FieldError style={styles.productError}>{errors.productId.message}</FieldError>
             ) : null}
@@ -572,8 +583,17 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
             render={({ field }) => (
               <View>
                 <View style={styles.labelRow}>
-                  <Text style={[styles.label, { color: palette.text }]}>Time</Text>
-                  <Text style={[styles.timeValue, { color: palette.text }]}>
+                  <Text
+                    style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+                  >
+                    Time
+                  </Text>
+                  <Text
+                    style={[
+                      styles.timeValue,
+                      { color: palette.text, fontFamily: fonts.bodySemiBold },
+                    ]}
+                  >
                     {formatDuration(field.value)}
                   </Text>
                 </View>
@@ -614,10 +634,14 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                   />
                 </View>
                 <View style={styles.sliderEnds}>
-                  <Text style={[styles.sliderEnd, { color: palette.textMuted }]}>
+                  <Text
+                    style={[styles.sliderEnd, { color: palette.textMuted, fontFamily: fonts.body }]}
+                  >
                     {formatDuration(durationStops[0])}
                   </Text>
-                  <Text style={[styles.sliderEnd, { color: palette.textMuted }]}>
+                  <Text
+                    style={[styles.sliderEnd, { color: palette.textMuted, fontFamily: fonts.body }]}
+                  >
                     {formatDuration(durationStops[durationStops.length - 1])}
                   </Text>
                 </View>
@@ -627,7 +651,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         </View>
 
         <View style={styles.inset}>
-          <Text style={[styles.label, { color: palette.text }]}>Wait before the next step</Text>
+          <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+            Wait before the next step
+          </Text>
           <Controller
             control={control}
             name="waitMinutes"
@@ -659,7 +685,10 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                         maxFontSizeMultiplier={fixedWidthMaxFontScale}
                         style={[
                           styles.waitLabel,
-                          { color: selected ? palette.onAccent : palette.text },
+                          {
+                            color: selected ? palette.onAccent : palette.text,
+                            fontFamily: fonts.bodyBold,
+                          },
                         ]}
                       >
                         {minutes === null ? 'None' : `${minutes} min`}
@@ -686,7 +715,14 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
               ]}
             >
               <Feather name="trash-2" size={18} color={palette.warning} />
-              <Text style={[styles.removeLabel, { color: palette.warning }]}>Remove step</Text>
+              <Text
+                style={[
+                  styles.removeLabel,
+                  { color: palette.warning, fontFamily: fonts.bodySemiBold },
+                ]}
+              >
+                Remove step
+              </Text>
             </Pressable>
           </View>
         ) : null}
@@ -702,7 +738,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.formError, { color: palette.warning }]}
+            style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             {footerError}
           </Text>
@@ -739,6 +775,7 @@ type MoveButtonProps = {
 // The Take photo / Choose photo tile, with an arrow.
 function MoveButton({ direction, disabled, onPress }: MoveButtonProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   return (
     <Pressable
       accessibilityRole="button"
@@ -756,7 +793,7 @@ function MoveButton({ direction, disabled, onPress }: MoveButtonProps) {
         size={16}
         color={palette.text}
       />
-      <Text style={[styles.moveLabel, { color: palette.text }]}>
+      <Text style={[styles.moveLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}>
         {direction === 'up' ? 'Move up' : 'Move down'}
       </Text>
     </Pressable>
@@ -773,7 +810,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -782,7 +818,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
@@ -790,11 +825,7 @@ const styles = StyleSheet.create({
   editTitle: {
     marginTop: spacing.snug,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   labelRow: {
@@ -824,14 +855,12 @@ const styles = StyleSheet.create({
   },
   moveLabel: {
     flexShrink: 1,
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
   moveError: {
     marginTop: spacing.xs,
   },
   timeValue: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   slider: {
@@ -843,7 +872,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sliderEnd: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
   waitTiles: {
@@ -859,7 +887,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
   },
   waitLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
   removeRow: {
@@ -870,7 +897,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   removeLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   footer: {
@@ -879,7 +905,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

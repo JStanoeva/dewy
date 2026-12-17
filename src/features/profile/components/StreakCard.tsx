@@ -3,11 +3,11 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import type { StreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import { calculateStreak, type StreakDay } from '@/features/profile/utils/calculateStreak';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
   fixedWidthMaxFontScale,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -45,9 +45,14 @@ function describeDay(day: StreakDay, isToday: boolean) {
 // Profile's Ritual streak: the run, the best run and the last seven ritual days ending on Today's day.
 export function StreakCard({ history, failed, retrying, onRetry }: StreakCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const { ritualDate } = useRitualPeriod();
-  const kicker = <Text style={[styles.kicker, { color: palette.peach }]}>Ritual streak</Text>;
+  const kicker = (
+    <Text style={[styles.kicker, { color: palette.peach, fontFamily: fonts.bodyBold }]}>
+      Ritual streak
+    </Text>
+  );
 
   if (!history) {
     return (
@@ -57,7 +62,7 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
           <>
             <Text
               accessibilityLiveRegion="polite"
-              style={[styles.errorText, { color: palette.lilac }]}
+              style={[styles.errorText, { color: palette.lilac, fontFamily: fonts.body }]}
             >
               {"Couldn't load your streak. Check your connection and try again."}
             </Text>
@@ -70,7 +75,12 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { opacity: retrying || pressed ? 0.6 : 1 }]}
             >
-              <Text style={[styles.retryLabel, { color: palette.peach }]}>
+              <Text
+                style={[
+                  styles.retryLabel,
+                  { color: palette.peach, fontFamily: fonts.bodySemiBold },
+                ]}
+              >
                 {retrying ? 'Trying again…' : 'Try again'}
               </Text>
             </Pressable>
@@ -110,13 +120,15 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
       <View style={styles.top}>
         <View style={styles.count}>
           {kicker}
-          <Text style={[styles.number, { color: palette.onPlum }]}>
+          <Text style={[styles.number, { color: palette.onPlum, fontFamily: fonts.display }]}>
             {`${current} `}
-            <Text style={[styles.unit, { color: palette.peach }]}>{dayWord(current)}</Text>
+            <Text style={[styles.unit, { color: palette.peach, fontFamily: fonts.displayItalic }]}>
+              {dayWord(current)}
+            </Text>
           </Text>
         </View>
         {best > 0 ? (
-          <Text style={[styles.best, { color: palette.lilac }]}>
+          <Text style={[styles.best, { color: palette.lilac, fontFamily: fonts.body }]}>
             Best: {best} {dayWord(best)}
           </Text>
         ) : null}
@@ -133,8 +145,11 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
                 style={[
                   styles.dayLabel,
-                  isToday && styles.todayLabel,
-                  { color: isToday ? palette.onPlum : palette.lilac },
+                  {
+                    color: isToday ? palette.onPlum : palette.lilac,
+                    // The artboard's 800 isn't loaded, so today uses the heaviest loaded weight.
+                    fontFamily: isToday ? fonts.bodyBold : fonts.bodySemiBold,
+                  },
                 ]}
               >
                 {isToday ? 'Today' : messages.dates.weekdayLetters[isoWeekday(day.date) - 1]}
@@ -165,11 +180,15 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: palette.peach }]} />
-          <Text style={[styles.legendText, { color: palette.lilac }]}>Morning done</Text>
+          <Text style={[styles.legendText, { color: palette.lilac, fontFamily: fonts.body }]}>
+            Morning done
+          </Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: palette.rose }]} />
-          <Text style={[styles.legendText, { color: palette.lilac }]}>Evening done</Text>
+          <Text style={[styles.legendText, { color: palette.lilac, fontFamily: fonts.body }]}>
+            Evening done
+          </Text>
         </View>
       </View>
     </View>
@@ -182,7 +201,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.sectionLabel,
     textTransform: 'uppercase',
@@ -193,7 +211,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     marginTop: spacing.snug,
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   // 44 high for the finger, pulled back so the card keeps its padding below the label.
@@ -204,7 +221,6 @@ const styles = StyleSheet.create({
     marginBottom: -spacing.md,
   },
   retryLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   top: {
@@ -220,16 +236,13 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.streakCount,
     lineHeight: fontSizes.streakCount,
   },
   unit: {
-    fontFamily: fonts.displayItalic,
     fontSize: fontSizes.subSection,
   },
   best: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   week: {
@@ -243,12 +256,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   dayLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.label,
-  },
-  // The artboard's 800 isn't loaded, so today uses the heaviest loaded weight.
-  todayLabel: {
-    fontFamily: fonts.bodyBold,
   },
   dot: {
     width: 18,
@@ -274,7 +282,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   legendText: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

@@ -5,8 +5,9 @@ import { categoryDetails } from '@/features/products/constants';
 import { StepTile } from '@/features/routines/components/StepTile';
 import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type StepCardProps = {
   step: RoutineStep;
@@ -39,6 +40,7 @@ export function StepCard({
   handle,
 }: StepCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const kind = categoryDetails[step.product.category].stepKind;
 
   return (
@@ -59,7 +61,10 @@ export function StepCard({
         />
       </View>
       <View style={styles.text}>
-        <Text numberOfLines={1} style={[styles.kind, { color: palette.stepLabel }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.kind, { color: palette.stepLabel, fontFamily: fonts.bodyBold }]}
+        >
           Step {number} · {kind}
         </Text>
         {/* Android draws the line-through only when the text mounts with it, so a tick remounts the name. */}
@@ -68,7 +73,7 @@ export function StepCard({
           numberOfLines={1}
           style={[
             styles.name,
-            { color: palette.text },
+            { color: palette.text, fontFamily: fonts.bodySemiBold },
             done && {
               textDecorationLine: 'line-through',
               textDecorationColor: palette.uncheckedRing,
@@ -78,7 +83,7 @@ export function StepCard({
           {step.product.name}
         </Text>
         <View style={styles.timeRow}>
-          <Text style={[styles.meta, { color: palette.textMuted }]}>
+          <Text style={[styles.meta, { color: palette.textMuted, fontFamily: fonts.body }]}>
             {formatDuration(step.durationSeconds)}
           </Text>
           {timeAccessory}
@@ -112,13 +117,11 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   kind: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     letterSpacing: 0.88,
     textTransform: 'uppercase',
   },
   name: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   timeRow: {
@@ -128,7 +131,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   meta: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
 });

@@ -3,9 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { RoutineStep } from '@/features/routines/types';
 import { buildWeekStrip } from '@/features/routines/utils/weekSchedule';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type WeekStripProps = {
   period: Period;
@@ -15,6 +16,7 @@ type WeekStripProps = {
 
 export function WeekStrip({ period, steps, todayWeekday }: WeekStripProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const strip = buildWeekStrip(steps, todayWeekday, period, messages);
   const fill = period === 'morning' ? palette.peach : palette.rose;
@@ -37,8 +39,11 @@ export function WeekStrip({ period, steps, todayWeekday }: WeekStripProps) {
             <Text
               style={[
                 styles.letter,
-                day.isToday && styles.letterToday,
-                { color: day.isToday ? palette.text : palette.textMuted },
+                {
+                  color: day.isToday ? palette.text : palette.textMuted,
+                  // The artboard's 800 isn't loaded, so today uses the heaviest loaded weight.
+                  fontFamily: day.isToday ? fonts.bodyBold : fonts.bodySemiBold,
+                },
               ]}
             >
               {day.letter}
@@ -59,14 +64,14 @@ export function WeekStrip({ period, steps, todayWeekday }: WeekStripProps) {
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: fill }]} />
-          <Text style={[styles.legendText, { color: palette.textMuted }]}>
+          <Text style={[styles.legendText, { color: palette.textMuted, fontFamily: fonts.body }]}>
             {strip.legend.filled}
           </Text>
         </View>
         {strip.legend.basic === null ? null : (
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, styles.legendRing, { borderColor: palette.mauve }]} />
-            <Text style={[styles.legendText, { color: palette.textMuted }]}>
+            <Text style={[styles.legendText, { color: palette.textMuted, fontFamily: fonts.body }]}>
               {strip.legend.basic}
             </Text>
           </View>
@@ -92,12 +97,7 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   letter: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
-  },
-  // The artboard's 800 isn't loaded, so today uses the heaviest loaded weight.
-  letterToday: {
-    fontFamily: fonts.bodyBold,
   },
   circle: {
     width: 28,
@@ -126,7 +126,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   legendText: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

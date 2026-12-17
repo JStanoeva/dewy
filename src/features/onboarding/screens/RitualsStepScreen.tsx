@@ -23,8 +23,9 @@ import { categoryDetails } from '@/features/products/constants';
 import { useProducts } from '@/features/products/hooks/useProducts';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type RitualsStepScreenProps = NativeStackScreenProps<RootStackParamList, 'RitualsStep'>;
 
@@ -32,6 +33,7 @@ const MIN_BOTTOM_SPACE = 28;
 
 export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -77,13 +79,17 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
       />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.kicker, { color: palette.textMuted }]}>
+        <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
           Step 2 of 3 · Your rituals
         </Text>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-          Your first <Text style={[styles.titleItalic, { color: palette.emphasis }]}>rituals</Text>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+        >
+          Your first{' '}
+          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>rituals</Text>
         </Text>
-        <Text style={[styles.subline, { color: palette.textMuted }]}>
+        <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
           Dewy placed each product for you. Flip anything that&apos;s off, and fine-tune days and
           order later.
         </Text>
@@ -149,7 +155,7 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.error, { color: palette.warning }]}
+            style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             Couldn&apos;t reach Dewy. Check your connection and try again.
           </Text>
@@ -181,7 +187,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.screen,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -191,17 +196,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.12,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subline: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -220,7 +220,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   error: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

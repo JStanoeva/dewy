@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
 import { formatLocalDate, parseLocalDate, toLocalDate, type LocalDate } from '@/utils/localDate';
 
 type DateFieldProps = {
@@ -37,6 +38,7 @@ export function DateField({
   style,
 }: DateFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
 
   function openPicker() {
@@ -54,7 +56,9 @@ export function DateField({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+        {label}
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value ? formatLocalDate(value, messages) : placeholder}`}
@@ -72,7 +76,10 @@ export function DateField({
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
-          style={[styles.value, { color: value ? palette.text : palette.placeholder }]}
+          style={[
+            styles.value,
+            { color: value ? palette.text : palette.placeholder, fontFamily: fonts.bodyMedium },
+          ]}
         >
           {value ? formatLocalDate(value, messages) : placeholder}
         </Text>
@@ -86,7 +93,6 @@ const styles = StyleSheet.create({
     gap: spacing.snug,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
   box: {
@@ -97,7 +103,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
   },
   value: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.secondary,
   },
 });

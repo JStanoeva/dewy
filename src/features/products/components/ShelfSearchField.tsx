@@ -2,15 +2,9 @@ import Feather from '@expo/vector-icons/Feather';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputInstance } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  fixedWidthMaxFontScale,
-  fonts,
-  fontSizes,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type ShelfSearchFieldProps = {
   value: string;
@@ -21,6 +15,7 @@ type ShelfSearchFieldProps = {
 // The Shelf's search: drawn where the chip row was, focused on open, closed only by ×.
 export function ShelfSearchField({ value, onChangeText, onClose }: ShelfSearchFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const inputRef = useRef<TextInputInstance>(null);
 
   return (
@@ -45,7 +40,7 @@ export function ShelfSearchField({ value, onChangeText, onClose }: ShelfSearchFi
         value={value}
         onChangeText={onChangeText}
         maxFontSizeMultiplier={fixedWidthMaxFontScale}
-        style={[styles.input, { color: palette.text }]}
+        style={[styles.input, { color: palette.text, fontFamily: fonts.body }]}
       />
       <Pressable
         accessibilityRole="button"
@@ -73,7 +68,6 @@ const styles = StyleSheet.create({
     height: minTouchTarget,
     marginLeft: spacing.sm,
     padding: 0,
-    fontFamily: fonts.body,
     fontSize: fontSizes.body,
   },
   close: {

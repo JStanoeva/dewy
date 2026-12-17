@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SkinSwatch } from '@/features/profile/components/SkinTypePicker';
 import { skinConcernLabels, skinGoalLabels, skinTypeDetails } from '@/features/profile/constants';
 import type { Profile } from '@/features/profile/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   fixedWidthMaxFontScale,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -22,6 +22,7 @@ type SkinProfileCardProps = {
 // Profile's Skin profile card: the saved details with Edit, or a short invitation with Add.
 export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { skinType, concerns, skinGoals } = profile;
   const empty = skinType === null && concerns.length === 0 && skinGoals.length === 0;
 
@@ -30,7 +31,10 @@ export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
       style={[styles.card, { backgroundColor: palette.surface, boxShadow: palette.cardShadow }]}
     >
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: palette.textMuted }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+        >
           Skin profile
         </Text>
         <Pressable
@@ -39,14 +43,16 @@ export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
           onPress={onOpen}
           style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
         >
-          <Text style={[styles.linkLabel, { color: palette.emphasis }]}>
+          <Text
+            style={[styles.linkLabel, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
+          >
             {empty ? 'Add' : 'Edit'}
           </Text>
         </Pressable>
       </View>
 
       {empty ? (
-        <Text style={[styles.invite, { color: palette.textMuted }]}>
+        <Text style={[styles.invite, { color: palette.textMuted, fontFamily: fonts.body }]}>
           Add your skin type, concerns and goals if you like. It&apos;s optional, and you can change
           it anytime.
         </Text>
@@ -55,7 +61,7 @@ export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
           {skinType ? (
             <View style={styles.typeLine}>
               <SkinSwatch type={skinType} />
-              <Text style={[styles.typeName, { color: palette.text }]}>
+              <Text style={[styles.typeName, { color: palette.text, fontFamily: fonts.display }]}>
                 {skinTypeDetails[skinType].label}
               </Text>
             </View>
@@ -88,6 +94,7 @@ type PillRowProps = {
 
 function PillRow({ label, items, background }: PillRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   if (items.length === 0) {
     return null;
   }
@@ -95,13 +102,17 @@ function PillRow({ label, items, background }: PillRowProps) {
     <View style={styles.row}>
       <Text
         maxFontSizeMultiplier={fixedWidthMaxFontScale}
-        style={[styles.rowLabel, { color: palette.textMuted }]}
+        style={[styles.rowLabel, { color: palette.textMuted, fontFamily: fonts.bodySemiBold }]}
       >
         {label}
       </Text>
       {items.map((item) => (
         <View key={item} style={[styles.pill, { backgroundColor: background }]}>
-          <Text style={[styles.pillLabel, { color: palette.onAccent }]}>{item}</Text>
+          <Text
+            style={[styles.pillLabel, { color: palette.onAccent, fontFamily: fonts.bodySemiBold }]}
+          >
+            {item}
+          </Text>
         </View>
       ))}
     </View>
@@ -120,7 +131,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   heading: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.sectionLabel,
     textTransform: 'uppercase',
@@ -134,12 +144,10 @@ const styles = StyleSheet.create({
     marginVertical: -spacing.md,
   },
   linkLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   invite: {
     marginTop: spacing.snug,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -154,7 +162,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   typeName: {
-    fontFamily: fonts.display,
     fontSize: fontSizes.subSection,
   },
   rows: {
@@ -168,7 +175,6 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     width: 64,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
   },
   pill: {
@@ -178,7 +184,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   pillLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
   },
 });

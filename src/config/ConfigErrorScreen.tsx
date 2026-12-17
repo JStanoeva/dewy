@@ -3,8 +3,12 @@ import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Screen } from '@/components/Screen';
+import { fontSets } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+
+// A setup message for whoever builds Dewy, so it stays in English's fonts.
+const fonts = fontSets.en;
 
 export function ConfigErrorScreen({ problems }: { problems: string[] }) {
   const { palette } = useDewyTheme();
@@ -16,17 +20,28 @@ export function ConfigErrorScreen({ problems }: { problems: string[] }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.kicker, { color: palette.textMuted }]}>Setup needed</Text>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-          {"Dewy isn't "}
-          <Text style={[styles.titleItalic, { color: palette.emphasis }]}>connected</Text> yet
+        <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+          Setup needed
         </Text>
-        <Text style={[styles.body, { color: palette.textSoft }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+        >
+          {"Dewy isn't "}
+          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+            connected
+          </Text>{' '}
+          yet
+        </Text>
+        <Text style={[styles.body, { color: palette.textSoft, fontFamily: fonts.body }]}>
           Copy .env.example to .env, add your Supabase project URL and publishable key, then restart
           Expo. For an APK build, set the same variables in the EAS environment.
         </Text>
         {problems.map((problem) => (
-          <Text key={problem} style={[styles.problem, { color: palette.warning }]}>
+          <Text
+            key={problem}
+            style={[styles.problem, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
+          >
             • {problem}
           </Text>
         ))}
@@ -43,25 +58,18 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
   },
   title: {
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   body: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.body,
     lineHeight: 21,
   },
   problem: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.secondary,
   },
 });

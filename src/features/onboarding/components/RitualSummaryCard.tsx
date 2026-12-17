@@ -6,8 +6,9 @@ import type { Product } from '@/features/products/types';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type RitualSummaryCardProps = {
   rituals: Record<Period, Pick<Product, 'id' | 'category' | 'packaging'>[]>;
@@ -21,6 +22,7 @@ const periods = [
 // The plum card under step 2's list; it follows the toggles as they flip.
 export function RitualSummaryCard({ rituals }: RitualSummaryCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View
@@ -35,8 +37,8 @@ export function RitualSummaryCard({ rituals }: RitualSummaryCardProps) {
             ) : (
               <MoonIcon color={palette.rose} size={18} />
             )}
-            <Text style={[styles.lineText, { color: palette.onPlum }]}>
-              <Text style={styles.label}>{label}</Text>
+            <Text style={[styles.lineText, { color: palette.onPlum, fontFamily: fonts.body }]}>
+              <Text style={{ fontFamily: fonts.bodyBold }}>{label}</Text>
               <Text style={{ color: palette.lilac }}> · {ritualSummary(rituals[period])}</Text>
             </Text>
           </View>
@@ -81,11 +83,7 @@ const styles = StyleSheet.create({
   },
   lineText: {
     flex: 1,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
-  },
-  label: {
-    fontFamily: fonts.bodyBold,
   },
   tiles: {
     flexDirection: 'row',

@@ -5,8 +5,9 @@ import { NudgeOptions } from '@/features/reminders/components/NudgeOptions';
 import { NudgeSwitch } from '@/features/reminders/components/NudgeSwitch';
 import { nudgeLabels, type NudgeKind } from '@/features/reminders/constants';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type NudgeCardProps<T extends string | number> = {
   kind: NudgeKind;
@@ -34,6 +35,7 @@ export function NudgeCard<T extends string | number>({
   onPick,
 }: NudgeCardProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { label, optionsLabel } = nudgeLabels[kind];
 
   return (
@@ -43,8 +45,12 @@ export function NudgeCard<T extends string | number>({
       <View style={styles.row}>
         <NudgeIcon kind={kind} />
         <View style={styles.text}>
-          <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
-          <Text style={[styles.summary, { color: palette.textMuted }]}>{on ? summary : 'Off'}</Text>
+          <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodyBold }]}>
+            {label}
+          </Text>
+          <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
+            {on ? summary : 'Off'}
+          </Text>
         </View>
         <NudgeSwitch label={label} on={on} disabled={disabled} onToggle={onToggle} />
       </View>
@@ -129,11 +135,9 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   summary: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   options: {

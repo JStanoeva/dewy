@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { FAB_OVERHANG } from '@/navigation/DewyTabBar';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type UndoBarProps = {
   productName: string;
@@ -13,6 +14,7 @@ type UndoBarProps = {
 // Floats above the tab bar while a swiped step can still come back, in the screen's opposite colour.
 export function UndoBar({ productName, onUndo }: UndoBarProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <Animated.View
@@ -21,10 +23,15 @@ export function UndoBar({ productName, onUndo }: UndoBarProps) {
       style={[styles.bar, { backgroundColor: palette.ink }]}
     >
       <View accessible accessibilityLabel={`${productName} removed`} style={styles.message}>
-        <Text numberOfLines={1} style={[styles.name, { color: palette.background }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.name, { color: palette.background, fontFamily: fonts.bodySemiBold }]}
+        >
           {productName}
         </Text>
-        <Text style={[styles.text, { color: palette.background }]}>removed</Text>
+        <Text style={[styles.text, { color: palette.background, fontFamily: fonts.body }]}>
+          removed
+        </Text>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -32,7 +39,9 @@ export function UndoBar({ productName, onUndo }: UndoBarProps) {
         onPress={onUndo}
         style={({ pressed }) => [styles.undo, { opacity: pressed ? 0.6 : 1 }]}
       >
-        <Text style={[styles.undoLabel, { color: palette.inkAccent }]}>Undo</Text>
+        <Text style={[styles.undoLabel, { color: palette.inkAccent, fontFamily: fonts.bodyBold }]}>
+          Undo
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -60,11 +69,9 @@ const styles = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   text: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
   },
   undo: {
@@ -75,7 +82,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   undoLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
 });

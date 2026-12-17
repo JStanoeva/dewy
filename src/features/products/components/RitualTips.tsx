@@ -2,19 +2,24 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { RitualTip } from '@/features/routines/utils/ritualTips';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 // Product details' Ritual tips: a (!) row for each clash, then a ✓ row for each good pairing.
 export function RitualTips({ tips }: { tips: RitualTip[] }) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View>
-      <Text accessibilityRole="header" style={[styles.label, { color: palette.textMuted }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+      >
         Ritual tips
       </Text>
-      <Text style={[styles.caption, { color: palette.textMuted }]}>
+      <Text style={[styles.caption, { color: palette.textMuted, fontFamily: fonts.body }]}>
         Made automatically from its key actives and your shelf
       </Text>
       <View
@@ -40,7 +45,9 @@ export function RitualTips({ tips }: { tips: RitualTip[] }) {
               >
                 {clash ? <ClashIcon color={palette.berry} /> : <PairIcon color={palette.plum} />}
               </View>
-              <Text style={[styles.text, { color: palette.text }]}>{tip.text}</Text>
+              <Text style={[styles.text, { color: palette.text, fontFamily: fonts.body }]}>
+                {tip.text}
+              </Text>
             </View>
           );
         })}
@@ -85,14 +92,12 @@ function PairIcon({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
     letterSpacing: letterSpacings.section,
     textTransform: 'uppercase',
   },
   caption: {
     marginTop: spacing.hairline,
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
   card: {
@@ -120,7 +125,6 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: 18.9,
   },

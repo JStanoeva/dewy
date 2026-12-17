@@ -22,8 +22,9 @@ import { requestNotificationPermission } from '@/features/reminders/services/not
 import { timeLabel } from '@/features/reminders/utils/planReminders';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type NudgesStepScreenProps = NativeStackScreenProps<RootStackParamList, 'NudgesStep'>;
 
@@ -31,6 +32,7 @@ const MIN_BOTTOM_SPACE = 28;
 
 export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { nudges, updateNudges, nudgesRefused, refuseNudges } = useOnboardingDraft();
@@ -77,10 +79,16 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
       <OnboardingHeader step={3} onBack={() => navigation.goBack()} disabled={starting} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.kicker, { color: palette.textMuted }]}>Step 3 of 3 · Your nudges</Text>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+        <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+          Step 3 of 3 · Your nudges
+        </Text>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+        >
           When should we{' '}
-          <Text style={[styles.titleItalic, { color: palette.emphasis }]}>nudge</Text> you?
+          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>nudge</Text>{' '}
+          you?
         </Text>
 
         <View style={styles.list}>
@@ -146,7 +154,7 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.error, { color: palette.warning }]}
+            style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             We couldn&apos;t save your rituals. Check your connection and try again.
           </Text>
@@ -172,7 +180,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.screen,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -182,13 +189,9 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.12,
     letterSpacing: letterSpacings.title,
-  },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
   },
   list: {
     marginTop: 18,
@@ -200,7 +203,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   error: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

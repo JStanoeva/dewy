@@ -4,9 +4,10 @@ import Svg, { Path } from 'react-native-svg';
 import { FieldError } from '@/components/FieldError';
 import { ritualOrder } from '@/features/routines/utils/routineMembership';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type RitualTilesProps = {
   ticked: readonly Period[];
@@ -23,13 +24,17 @@ const tileMinWidth = 150;
 // The AddStep artboard's Ritual row: Morning and Evening checkbox tiles; a ritual that has the product is locked.
 export function RitualTiles({ ticked, locked, onToggle, error, disabled }: RitualTilesProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { fontScale } = useWindowDimensions();
 
   return (
     <View>
-      <Text style={[styles.label, { color: palette.text }]}>
+      <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
         Ritual
-        <Text style={[styles.labelHint, { color: palette.textMuted }]}> · pick one or both</Text>
+        <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
+          {' '}
+          · pick one or both
+        </Text>
       </Text>
       <View style={styles.tiles}>
         {ritualOrder.map((period) => {
@@ -67,7 +72,7 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
-                  style={[styles.name, { color: foreground }]}
+                  style={[styles.name, { color: foreground, fontFamily: fonts.bodyBold }]}
                 >
                   {name}
                 </Text>
@@ -75,7 +80,10 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit
-                    style={[styles.lockedLabel, { color: foreground }]}
+                    style={[
+                      styles.lockedLabel,
+                      { color: foreground, fontFamily: fonts.bodySemiBold },
+                    ]}
                   >
                     Already in
                   </Text>
@@ -117,11 +125,7 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
-  },
-  labelHint: {
-    fontFamily: fonts.bodyMedium,
   },
   tiles: {
     flexDirection: 'row',
@@ -144,11 +148,9 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   name: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.body,
   },
   lockedLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
   },
   box: {

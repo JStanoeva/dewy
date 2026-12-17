@@ -20,15 +20,9 @@ import {
 } from '@/features/settings/schemas/changePasswordSchema';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  descenderRoom,
-  fonts,
-  fontSizes,
-  letterSpacings,
-  minTouchTarget,
-  spacing,
-} from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, minTouchTarget, spacing } from '@/theme/tokens';
 
 type ChangePasswordScreenProps = NativeStackScreenProps<RootStackParamList, 'ChangePassword'>;
 
@@ -39,6 +33,7 @@ const fieldOrder = ['current', 'next', 'confirm'] as const;
 
 export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -125,10 +120,16 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
         contentContainerStyle={styles.content}
       >
         <View>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-            A new <Text style={[styles.titleItalic, { color: palette.emphasis }]}>password</Text>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+          >
+            A new{' '}
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              password
+            </Text>
           </Text>
-          <Text style={[styles.subline, { color: palette.textMuted }]}>
+          <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
             The new one needs at least 8 characters.
           </Text>
         </View>
@@ -220,7 +221,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.formError, { color: palette.warning }]}
+            style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             {errors.root.server.message}
           </Text>
@@ -276,17 +277,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subline: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -308,7 +304,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

@@ -20,8 +20,9 @@ import {
 import { useNotificationPermission } from '@/features/reminders/hooks/useNotificationPermission';
 import { timeLabel } from '@/features/reminders/utils/planReminders';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 // The four nudges, each saved as it changes, and the note while the phone doesn't let Dewy notify.
 export function NotificationSettings({ profile }: { profile: Profile }) {
@@ -213,14 +214,19 @@ function NotificationRow<T extends string | number>({
   divider = false,
 }: NotificationRowProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const { label, optionsLabel } = nudgeLabels[kind];
 
   return (
     <View style={divider && [styles.divider, { borderBottomColor: palette.divider }]}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
-          <Text style={[styles.summary, { color: palette.textMuted }]}>{on ? summary : 'Off'}</Text>
+          <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
+            {label}
+          </Text>
+          <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
+            {on ? summary : 'Off'}
+          </Text>
         </View>
         <NudgeSwitch label={label} on={on} disabled={disabled} onToggle={onToggle} />
       </View>
@@ -260,11 +266,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   summary: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   options: {

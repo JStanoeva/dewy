@@ -18,8 +18,9 @@ import type { Profile } from '@/features/profile/types';
 import { useUpdateDisplayName } from '@/features/settings/hooks/useUpdateDisplayName';
 import { editNameSchema, type EditNameValues } from '@/features/settings/schemas/editNameSchema';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fonts, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, spacing } from '@/theme/tokens';
 
 type EditNameScreenProps = NativeStackScreenProps<RootStackParamList, 'EditName'>;
 type Navigation = EditNameScreenProps['navigation'];
@@ -64,6 +65,7 @@ type EditNameFormProps = {
 
 function EditNameForm({ profile, navigation }: EditNameFormProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const formRef = useRef<FormScrollViewHandle>(null);
@@ -144,11 +146,15 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
         contentContainerStyle={styles.content}
       >
         <View>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+          >
             What should we{' '}
-            <Text style={[styles.titleItalic, { color: palette.emphasis }]}>call</Text> you?
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>call</Text>{' '}
+            you?
           </Text>
-          <Text style={[styles.subline, { color: palette.textMuted }]}>
+          <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
             Dewy greets you with it on Today.
           </Text>
         </View>
@@ -192,7 +198,7 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.formError, { color: palette.warning }]}
+            style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             {errors.root.server.message}
           </Text>
@@ -217,17 +223,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subline: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -237,7 +238,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

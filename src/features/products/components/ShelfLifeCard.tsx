@@ -4,8 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Product } from '@/features/products/types';
 import { getShelfLife } from '@/features/products/utils/shelfLife';
 import { useMessages } from '@/i18n/useMessages';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 import { formatLocalDate, toLocalDate, type LocalDate } from '@/utils/localDate';
 
 type ShelfLifeBarProps = {
@@ -50,6 +51,7 @@ const addDateSlop = { top: spacing.sm, bottom: spacing.xl, left: spacing.xl, rig
 
 export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: ShelfLifeCardProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const shelfLife = getShelfLife(product.openedOn, product.paoMonths, today);
 
@@ -80,11 +82,16 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
         style={styles.details}
       >
         <View style={styles.header}>
-          <Text style={[styles.label, { color: palette.textMuted }]}>{label}</Text>
+          <Text style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+            {label}
+          </Text>
           <Text
             style={[
               styles.value,
-              { color: shelfLife?.isExpiringSoon ? palette.warning : palette.text },
+              {
+                color: shelfLife?.isExpiringSoon ? palette.warning : palette.text,
+                fontFamily: fonts.display,
+              },
             ]}
           >
             {value}
@@ -105,7 +112,7 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
                 style={[
                   styles.footerText,
                   index > 0 && styles.footerTextEnd,
-                  { color: palette.textMuted },
+                  { color: palette.textMuted, fontFamily: fonts.body },
                 ]}
               >
                 {line}
@@ -122,9 +129,13 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
           onPress={onAddOpenedDate}
           style={({ pressed }) => [styles.addDate, { opacity: pressed ? 0.7 : 1 }]}
         >
-          <Text style={[styles.addDateText, { color: palette.textMuted }]}>
+          <Text style={[styles.addDateText, { color: palette.textMuted, fontFamily: fonts.body }]}>
             Opened it?{' '}
-            <Text style={[styles.addDateLink, { color: palette.text }]}>Add the date</Text>
+            <Text
+              style={[styles.addDateLink, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+            >
+              Add the date
+            </Text>
           </Text>
         </Pressable>
       ) : null}
@@ -157,7 +168,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.meta,
     letterSpacing: letterSpacings.section,
     textTransform: 'uppercase',
@@ -165,7 +175,6 @@ const styles = StyleSheet.create({
   value: {
     flexShrink: 1,
     overflow: 'visible',
-    fontFamily: fonts.display,
     fontSize: fontSizes.subSection,
     textAlign: 'right',
   },
@@ -176,7 +185,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     flexShrink: 1,
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
   footerTextEnd: {
@@ -189,12 +197,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addDateText: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
     lineHeight: 18,
   },
   addDateLink: {
-    fontFamily: fonts.bodySemiBold,
     textDecorationLine: 'underline',
   },
 });

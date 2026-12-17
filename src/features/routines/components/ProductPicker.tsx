@@ -6,8 +6,9 @@ import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { StepTile } from '@/features/routines/components/StepTile';
 import { TickCircle } from '@/features/routines/components/TickCircle';
 import type { PickableProduct } from '@/features/routines/utils/stepOptions';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 type ProductPickerProps = {
   products: readonly PickableProduct[];
@@ -19,6 +20,7 @@ type ProductPickerProps = {
 // One row per product, like the Routines rows, with a tick circle and the ritual it is already in.
 export function ProductPicker({ products, value, onChange, disabled }: ProductPickerProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View accessibilityRole="radiogroup" style={styles.list}>
@@ -57,11 +59,14 @@ export function ProductPicker({ products, value, onChange, disabled }: ProductPi
               <Text
                 numberOfLines={2}
                 android_hyphenationFrequency={nameHyphenation(product.name)}
-                style={[styles.name, { color: palette.text }]}
+                style={[styles.name, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
               >
                 {product.name}
               </Text>
-              <Text numberOfLines={1} style={[styles.meta, { color: palette.textMuted }]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.meta, { color: palette.textMuted, fontFamily: fonts.body }]}
+              >
                 {meta}
               </Text>
             </View>
@@ -69,7 +74,11 @@ export function ProductPicker({ products, value, onChange, disabled }: ProductPi
               <Text
                 style={[
                   styles.tag,
-                  { backgroundColor: palette.chipSoft, color: palette.textMuted },
+                  {
+                    backgroundColor: palette.chipSoft,
+                    color: palette.textMuted,
+                    fontFamily: fonts.bodyBold,
+                  },
                 ]}
               >
                 {inOne === 'morning' ? 'In AM' : 'In PM'}
@@ -102,11 +111,9 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   name: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   meta: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   tag: {
@@ -114,7 +121,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
     paddingHorizontal: spacing.xs,
     borderRadius: radii.pill,
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     letterSpacing: letterSpacings.tag,
   },

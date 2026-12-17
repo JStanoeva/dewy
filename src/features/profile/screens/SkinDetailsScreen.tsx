@@ -25,15 +25,9 @@ import { useUpdateSkinDetails } from '@/features/profile/hooks/useUpdateSkinDeta
 import { skinDetailsSchema, type SkinDetails } from '@/features/profile/schemas/skinDetailsSchema';
 import type { Profile } from '@/features/profile/types';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import {
-  descenderRoom,
-  fonts,
-  fontSizes,
-  letterSpacings,
-  minTouchTarget,
-  spacing,
-} from '@/theme/tokens';
+import { descenderRoom, fontSizes, letterSpacings, minTouchTarget, spacing } from '@/theme/tokens';
 
 type SkinDetailsScreenProps = NativeStackScreenProps<RootStackParamList, 'SkinDetails'>;
 type Navigation = SkinDetailsScreenProps['navigation'];
@@ -74,6 +68,7 @@ type SkinDetailsFormProps = {
 
 function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const updateSkinDetails = useUpdateSkinDetails();
@@ -144,10 +139,14 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
 
       <FormScrollView topOffset={formHeaderBottom} contentContainerStyle={styles.content}>
         <View>
-          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-            Your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>skin</Text>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+          >
+            Your{' '}
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>skin</Text>
           </Text>
-          <Text style={[styles.subline, { color: palette.textMuted }]}>
+          <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
             All optional. Pick what feels true today, and change it anytime.
           </Text>
         </View>
@@ -207,7 +206,12 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
               onPress={clearAll}
               style={({ pressed }) => [styles.clear, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <Text style={[styles.clearLabel, { color: palette.warning }]}>
+              <Text
+                style={[
+                  styles.clearLabel,
+                  { color: palette.warning, fontFamily: fonts.bodySemiBold },
+                ]}
+              >
                 Clear my skin details
               </Text>
             </Pressable>
@@ -225,7 +229,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.formError, { color: palette.warning }]}
+            style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             {errors.root.server.message}
           </Text>
@@ -246,16 +250,22 @@ type SectionProps = {
 
 function Section({ label, note, hint, children }: SectionProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   return (
     <View>
       <View style={styles.labelRow}>
-        <Text style={[styles.label, { color: palette.text }]}>
+        <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
           {label}
           {note ? (
-            <Text style={[styles.labelNote, { color: palette.textMuted }]}> · {note}</Text>
+            <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
+              {' '}
+              · {note}
+            </Text>
           ) : null}
         </Text>
-        <Text style={[styles.hint, { color: palette.textMuted }]}>{hint}</Text>
+        <Text style={[styles.hint, { color: palette.textMuted, fontFamily: fonts.body }]}>
+          {hint}
+        </Text>
       </View>
       <View style={styles.picker}>{children}</View>
     </View>
@@ -276,17 +286,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subline: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -302,14 +307,9 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
   },
-  labelNote: {
-    fontFamily: fonts.bodyMedium,
-  },
   hint: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
   picker: {
@@ -322,7 +322,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   clearLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
   footer: {
@@ -331,7 +330,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

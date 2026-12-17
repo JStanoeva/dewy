@@ -48,11 +48,11 @@ import type { Product, ProductPhotoValue, ProductStatus } from '@/features/produ
 import { restartsCount } from '@/features/products/utils/usesLeft';
 import type { RootStackParamList } from '@/navigation/types';
 import { getRitualDate } from '@/theme/period';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
   fixedWidthMaxFontScale,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -156,6 +156,7 @@ function ProductForm({
   lockStatus = false,
 }: ProductFormProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
   const openedRef = useRef<ViewInstance>(null);
@@ -381,10 +382,10 @@ function ProductForm({
         >
           <Text
             accessibilityRole="header"
-            style={[styles.inset, styles.title, { color: palette.text }]}
+            style={[styles.inset, styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
             What&apos;s on your{' '}
-            <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf?</Text>
+            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf?</Text>
           </Text>
 
           {/* Editing never changes the status; only Move to shelf does. */}
@@ -458,7 +459,15 @@ function ProductForm({
           </View>
 
           <View>
-            <Text style={[styles.inset, styles.label, { color: palette.text }]}>Type</Text>
+            <Text
+              style={[
+                styles.inset,
+                styles.label,
+                { color: palette.text, fontFamily: fonts.bodySemiBold },
+              ]}
+            >
+              Type
+            </Text>
             <Controller
               control={control}
               name="category"
@@ -488,9 +497,9 @@ function ProductForm({
           </View>
 
           <View style={[styles.inset, styles.packaging]}>
-            <Text style={[styles.label, { color: palette.text }]}>
+            <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
               Packaging
-              <Text style={[styles.labelHint, { color: palette.textMuted }]}>
+              <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
                 {" · shown when there's no photo"}
               </Text>
             </Text>
@@ -532,7 +541,14 @@ function ProductForm({
                   name="paoMonths"
                   render={({ field }) => (
                     <View style={styles.paoColumn}>
-                      <Text style={[styles.label, { color: palette.text }]}>Use within</Text>
+                      <Text
+                        style={[
+                          styles.label,
+                          { color: palette.text, fontFamily: fonts.bodySemiBold },
+                        ]}
+                      >
+                        Use within
+                      </Text>
                       <View style={styles.paoGrid}>
                         {paoMonthsOptions.map((months) => {
                           const selected = field.value === months;
@@ -556,7 +572,10 @@ function ProductForm({
                                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
                                 style={[
                                   styles.paoLabel,
-                                  { color: selected ? palette.onAccent : palette.text },
+                                  {
+                                    color: selected ? palette.onAccent : palette.text,
+                                    fontFamily: fonts.bodyBold,
+                                  },
                                 ]}
                               >
                                 {months}M
@@ -582,7 +601,14 @@ function ProductForm({
                   onPress={markNotOpened}
                   style={styles.notOpened}
                 >
-                  <Text style={[styles.label, { color: palette.emphasis }]}>Not opened yet</Text>
+                  <Text
+                    style={[
+                      styles.label,
+                      { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
+                    ]}
+                  >
+                    Not opened yet
+                  </Text>
                 </Pressable>
               ) : null}
             </View>
@@ -608,7 +634,11 @@ function ProductForm({
                   )}
                 />
                 <View style={styles.fullnessColumn}>
-                  <Text style={[styles.label, { color: palette.text }]}>How full is it?</Text>
+                  <Text
+                    style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+                  >
+                    How full is it?
+                  </Text>
                   <Controller
                     control={control}
                     name="startFraction"
@@ -641,9 +671,9 @@ function ProductForm({
           ) : null}
 
           <View style={[styles.inset, styles.actives]}>
-            <Text style={[styles.label, { color: palette.text }]}>
+            <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
               Key actives
-              <Text style={[styles.labelHint, { color: palette.textMuted }]}>
+              <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
                 {' · pick any it contains'}
               </Text>
             </Text>
@@ -652,7 +682,9 @@ function ProductForm({
               name="actives"
               render={({ field }) => <ActivePicker value={field.value} onChange={field.onChange} />}
             />
-            <Text style={[styles.activesHelp, { color: palette.textMuted }]}>
+            <Text
+              style={[styles.activesHelp, { color: palette.textMuted, fontFamily: fonts.body }]}
+            >
               Dewy uses these to flag clashes in your rituals, like a retinoid and acids on the same
               night.
             </Text>
@@ -690,7 +722,7 @@ function ProductForm({
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.formError, { color: palette.warning }]}
+            style={[styles.formError, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             {errors.root.server.message}
           </Text>
@@ -721,13 +753,9 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.1,
     letterSpacing: letterSpacings.title,
-  },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
   },
   nameRow: {
     flexDirection: 'row',
@@ -738,11 +766,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
-  },
-  labelHint: {
-    fontFamily: fonts.bodyMedium,
   },
   packaging: {
     gap: spacing.xs,
@@ -777,7 +801,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   activesHelp: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
     lineHeight: 18.2,
   },
@@ -793,7 +816,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
   },
   paoLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.secondary,
   },
   rowError: {
@@ -812,7 +834,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   formError: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

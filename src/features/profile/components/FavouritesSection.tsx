@@ -7,8 +7,9 @@ import { ProductPhoto } from '@/features/products/components/ProductPhoto';
 import type { Product } from '@/features/products/types';
 import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { bottleColorsFor } from '@/theme/bottleColors';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 // Room inside the scroll view for the tile shadow, which Android would otherwise clip.
 const shadowTop = 14;
@@ -20,10 +21,14 @@ type FavouritesSectionProps = {
 
 export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View>
-      <Text accessibilityRole="header" style={[styles.heading, { color: palette.textMuted }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.heading, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+      >
         Favourites
       </Text>
       {/* Remounts when the count changes, as Android keeps an offset a shorter row no longer has. */}
@@ -44,6 +49,7 @@ export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) 
 
 function FavouriteTile({ product, onPress }: { product: Product; onPress: () => void }) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const colors = bottleColorsFor(product.id);
   const isWish = product.status === 'wishlist';
   const bottle = (
@@ -85,7 +91,10 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
             <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
               <Feather name="heart" size={11} color={palette.onAccent} />
               {/* Fixed size, so the pill never grows onto a pump; TalkBack reads "on your wishlist". */}
-              <Text allowFontScaling={false} style={[styles.tagLabel, { color: palette.onAccent }]}>
+              <Text
+                allowFontScaling={false}
+                style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
+              >
                 Wish
               </Text>
             </View>
@@ -95,12 +104,15 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
       <Text
         numberOfLines={2}
         android_hyphenationFrequency={nameHyphenation(product.name)}
-        style={[styles.name, { color: palette.text }]}
+        style={[styles.name, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
       >
         {product.name}
       </Text>
       {product.brand ? (
-        <Text numberOfLines={1} style={[styles.brand, { color: palette.textMuted }]}>
+        <Text
+          numberOfLines={1}
+          style={[styles.brand, { color: palette.textMuted, fontFamily: fonts.body }]}
+        >
           {product.brand}
         </Text>
       ) : null}
@@ -112,7 +124,6 @@ const styles = StyleSheet.create({
   heading: {
     marginBottom: spacing.xs,
     marginLeft: spacing.xxs,
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.sectionLabel,
     textTransform: 'uppercase',
@@ -153,7 +164,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   tagLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     lineHeight: 14,
   },
@@ -162,13 +172,11 @@ const styles = StyleSheet.create({
   },
   name: {
     marginTop: spacing.xs,
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.meta,
     lineHeight: 17,
   },
   brand: {
     marginTop: spacing.hairline,
-    fontFamily: fonts.body,
     fontSize: fontSizes.kicker,
   },
 });

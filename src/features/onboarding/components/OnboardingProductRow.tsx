@@ -4,8 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Product } from '@/features/products/types';
 import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { StepTile } from '@/features/routines/components/StepTile';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fontSizes, radii, spacing } from '@/theme/tokens';
 
 type OnboardingProductRowProps = {
   product: Product;
@@ -23,6 +24,7 @@ export function OnboardingProductRow({
   accessory,
 }: OnboardingProductRowProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View style={[styles.row, { backgroundColor: palette.surface, boxShadow: palette.cardShadow }]}>
@@ -36,13 +38,16 @@ export function OnboardingProductRow({
         <Text
           numberOfLines={2}
           android_hyphenationFrequency={nameHyphenation(product.name)}
-          style={[styles.name, { color: palette.text }]}
+          style={[styles.name, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
         >
           {product.name}
         </Text>
         <Text
           numberOfLines={2}
-          style={[styles.meta, italicMeta && styles.metaItalic, { color: palette.textMuted }]}
+          style={[
+            styles.meta,
+            { color: palette.textMuted, fontFamily: italicMeta ? fonts.bodyItalic : fonts.body },
+          ]}
         >
           {meta}
         </Text>
@@ -67,14 +72,9 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   name: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.body,
   },
   meta: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
-  },
-  metaItalic: {
-    fontFamily: fonts.bodyItalic,
   },
 });

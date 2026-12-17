@@ -1,34 +1,3 @@
-import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
-import { DMSans_400Regular_Italic } from '@expo-google-fonts/dm-sans/400Regular_Italic';
-import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
-import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
-import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
-import { Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces/400Regular_Italic';
-import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
-import { Fraunces_500Medium_Italic } from '@expo-google-fonts/fraunces/500Medium_Italic';
-
-export const fonts = {
-  display: 'Fraunces_500Medium',
-  displayItalic: 'Fraunces_500Medium_Italic',
-  displayItalicRegular: 'Fraunces_400Regular_Italic',
-  body: 'DMSans_400Regular',
-  bodyItalic: 'DMSans_400Regular_Italic',
-  bodyMedium: 'DMSans_500Medium',
-  bodySemiBold: 'DMSans_600SemiBold',
-  bodyBold: 'DMSans_700Bold',
-} as const;
-
-export const fontAssets = {
-  [fonts.display]: Fraunces_500Medium,
-  [fonts.displayItalic]: Fraunces_500Medium_Italic,
-  [fonts.displayItalicRegular]: Fraunces_400Regular_Italic,
-  [fonts.body]: DMSans_400Regular,
-  [fonts.bodyItalic]: DMSans_400Regular_Italic,
-  [fonts.bodyMedium]: DMSans_500Medium,
-  [fonts.bodySemiBold]: DMSans_600SemiBold,
-  [fonts.bodyBold]: DMSans_700Bold,
-};
-
 export const fontSizes = {
   wordmark: 52,
   progressCount: 40,
@@ -92,5 +61,5 @@ export const minTouchTarget = 44;
 // Text in fixed-width tiles and fields stops growing at this font scale, the largest at which all of it fits a 360dp screen.
 export const fixedWidthMaxFontScale = 1.1;
 
-// Bottom padding that stops Android cutting Fraunces tails (g, y, p); always pair it with marginBottom: -descenderRoom so nothing moves.
+// Bottom padding that stops Android cutting display tails (g, y, p, and Cyrillic р у ф д щ ц); always pair it with marginBottom: -descenderRoom so nothing moves.
 export const descenderRoom = 16;

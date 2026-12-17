@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 type ErrorStateProps = {
   message: string;
@@ -11,11 +12,17 @@ type ErrorStateProps = {
 
 export function ErrorState({ message, onRetry, retrying = false }: ErrorStateProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
 
   return (
     <View accessibilityRole="alert" style={styles.container}>
-      <Text style={[styles.title, { color: palette.text }]}>Something went wrong</Text>
-      <Text accessibilityLiveRegion="polite" style={[styles.message, { color: palette.textMuted }]}>
+      <Text style={[styles.title, { color: palette.text, fontFamily: fonts.displayItalicRegular }]}>
+        Something went wrong
+      </Text>
+      <Text
+        accessibilityLiveRegion="polite"
+        style={[styles.message, { color: palette.textMuted, fontFamily: fonts.body }]}
+      >
         {message}
       </Text>
       {/* Without a label, Android names the button "busy" while it retries and keeps that name after. */}
@@ -30,7 +37,9 @@ export function ErrorState({ message, onRetry, retrying = false }: ErrorStatePro
           { backgroundColor: palette.primary, opacity: retrying || pressed ? 0.7 : 1 },
         ]}
       >
-        <Text style={[styles.buttonLabel, { color: palette.onPrimary }]}>
+        <Text
+          style={[styles.buttonLabel, { color: palette.onPrimary, fontFamily: fonts.bodySemiBold }]}
+        >
           {retrying ? 'Trying again…' : 'Try again'}
         </Text>
       </Pressable>
@@ -46,12 +55,10 @@ const styles = StyleSheet.create({
   },
   title: {
     overflow: 'visible',
-    fontFamily: fonts.displayItalicRegular,
     fontSize: fontSizes.section,
     textAlign: 'center',
   },
   message: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     textAlign: 'center',
   },
@@ -63,7 +70,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   buttonLabel: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottleIllustration, type BottleShape } from '@/components/BottleIllustration';
 import { packagingLabels, packagings } from '@/features/products/constants';
 import { packagingTileBottles } from '@/theme/bottleColors';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fixedWidthMaxFontScale, fonts, fontSizes, radii, spacing } from '@/theme/tokens';
+import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
 
 type PackagingPickerProps = {
   // The lit tile: the one tapped, or the Type's bottle; null while neither is known.
@@ -14,6 +15,7 @@ type PackagingPickerProps = {
 
 export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
   const { palette, paletteName } = useDewyTheme();
+  const fonts = useDewyFonts();
   const unselectedBottle =
     paletteName === 'evening'
       ? packagingTileBottles.unselectedEvening
@@ -47,7 +49,13 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
               numberOfLines={1}
               adjustsFontSizeToFit
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
-              style={[styles.label, { color: selected ? palette.onAccent : palette.text }]}
+              style={[
+                styles.label,
+                {
+                  color: selected ? palette.onAccent : palette.text,
+                  fontFamily: fonts.bodySemiBold,
+                },
+              ]}
             >
               {packagingLabels[packaging]}
             </Text>
@@ -74,7 +82,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.option,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.kicker,
   },
 });

@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 
 import { categories, categoryDetails, type Category } from '@/features/products/constants';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
+import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 
 export type CategoryFilter = Category | 'all';
 
@@ -56,6 +57,7 @@ export function CategoryChips<T extends string>({
   leading,
 }: CategoryChipsProps<T>) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollX = useRef(0);
   const chipFrames = useRef(new Map<T, LayoutRectangle>());
@@ -118,7 +120,15 @@ export function CategoryChips<T extends string>({
               },
             ]}
           >
-            <Text style={[styles.label, { color: selected ? palette.background : palette.text }]}>
+            <Text
+              style={[
+                styles.label,
+                {
+                  color: selected ? palette.background : palette.text,
+                  fontFamily: fonts.bodySemiBold,
+                },
+              ]}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -179,7 +189,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   label: {
-    fontFamily: fonts.bodySemiBold,
     fontSize: fontSizes.secondary,
   },
 });

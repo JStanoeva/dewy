@@ -19,10 +19,10 @@ import type { Product } from '@/features/products/types';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
   descenderRoom,
-  fonts,
   fontSizes,
   letterSpacings,
   minTouchTarget,
@@ -38,6 +38,7 @@ const removalLockMs = 700;
 
 export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -109,11 +110,17 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
       <OnboardingHeader step={1} onSkip={skip} skipping={skipping} disabled={skipping} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.kicker, { color: palette.textMuted }]}>Step 1 of 3 · Your shelf</Text>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-          Start your <Text style={[styles.titleItalic, { color: palette.emphasis }]}>shelf</Text>
+        <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+          Step 1 of 3 · Your shelf
         </Text>
-        <Text style={[styles.subline, { color: palette.textMuted }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
+        >
+          Start your{' '}
+          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf</Text>
+        </Text>
+        <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
           Add the products you use most. Next, Dewy drafts your rituals from them.
         </Text>
 
@@ -147,10 +154,10 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
             </Svg>
           </View>
           <View style={styles.addText}>
-            <Text style={[styles.addLabel, { color: palette.text }]}>
+            <Text style={[styles.addLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}>
               {hasProducts ? 'Add another product' : 'Add a product'}
             </Text>
-            <Text style={[styles.addHint, { color: palette.textMuted }]}>
+            <Text style={[styles.addHint, { color: palette.textMuted, fontFamily: fonts.body }]}>
               Snap a photo or pick its packaging
             </Text>
           </View>
@@ -191,12 +198,12 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
             ))}
           </View>
         ) : products.data ? (
-          <Text style={[styles.empty, { color: palette.textMuted }]}>
+          <Text style={[styles.empty, { color: palette.textMuted, fontFamily: fonts.body }]}>
             Most rituals start with a{' '}
-            <Text style={[styles.emptyStrong, { color: palette.text }]}>cleanser</Text>, a{' '}
-            <Text style={[styles.emptyStrong, { color: palette.text }]}>moisturizer</Text> and{' '}
-            <Text style={[styles.emptyStrong, { color: palette.text }]}>SPF</Text>. Add those first
-            and we&apos;ll take it from there.
+            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>cleanser</Text>, a{' '}
+            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>moisturizer</Text> and{' '}
+            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>SPF</Text>. Add those
+            first and we&apos;ll take it from there.
           </Text>
         ) : products.isError ? (
           <ErrorState
@@ -219,7 +226,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
           <Text
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
-            style={[styles.error, { color: palette.warning }]}
+            style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
             Couldn&apos;t reach Dewy. Check your connection and try again.
           </Text>
@@ -254,7 +261,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.screen,
   },
   kicker: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.kicker,
     textTransform: 'uppercase',
@@ -264,17 +270,12 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingBottom: descenderRoom,
     marginBottom: -descenderRoom,
-    fontFamily: fonts.display,
     fontSize: fontSizes.formTitle,
     lineHeight: fontSizes.formTitle * 1.12,
     letterSpacing: letterSpacings.title,
   },
-  titleItalic: {
-    fontFamily: fonts.displayItalic,
-  },
   subline: {
     marginTop: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.45,
   },
@@ -302,11 +303,9 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   addLabel: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.bodyLarge,
   },
   addHint: {
-    fontFamily: fonts.body,
     fontSize: fontSizes.meta,
   },
   list: {
@@ -324,13 +323,9 @@ const styles = StyleSheet.create({
   empty: {
     marginTop: spacing.xxl,
     marginHorizontal: spacing.xs,
-    fontFamily: fonts.body,
     fontSize: fontSizes.secondary,
     lineHeight: fontSizes.secondary * 1.5,
     textAlign: 'center',
-  },
-  emptyStrong: {
-    fontFamily: fonts.bodyBold,
   },
   footer: {
     gap: spacing.xs,
@@ -338,7 +333,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
   },
   error: {
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });

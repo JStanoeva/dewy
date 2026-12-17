@@ -9,8 +9,9 @@ import {
   type TextInputProps,
 } from 'react-native';
 
+import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fonts, fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
+import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 
 export type TextFieldHandle = {
   focus: () => void;
@@ -33,6 +34,7 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   const { palette } = useDewyTheme();
+  const fonts = useDewyFonts();
   const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
@@ -55,13 +57,15 @@ export function TextField({
         ]}
       >
         <View style={styles.column}>
-          <Text style={[styles.label, { color: palette.textMuted }]}>{label}</Text>
+          <Text style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
+            {label}
+          </Text>
           <TextInput
             ref={inputRef}
             accessibilityLabel={label}
             placeholderTextColor={palette.placeholder}
             selectionColor={palette.rose}
-            style={[styles.input, { color: palette.text }]}
+            style={[styles.input, { color: palette.text, fontFamily: fonts.bodyMedium }]}
             onFocus={(event) => {
               setFocused(true);
               onFocus?.(event);
@@ -76,7 +80,10 @@ export function TextField({
         {trailing}
       </Pressable>
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.error, { color: palette.warning }]}>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
+        >
           {error}
         </Text>
       ) : null}
@@ -101,19 +108,16 @@ const styles = StyleSheet.create({
     gap: spacing.hairline,
   },
   label: {
-    fontFamily: fonts.bodyBold,
     fontSize: fontSizes.label,
     letterSpacing: letterSpacings.label,
     textTransform: 'uppercase',
   },
   input: {
     padding: 0,
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.body,
   },
   error: {
     paddingHorizontal: spacing.xl,
-    fontFamily: fonts.bodyMedium,
     fontSize: fontSizes.meta,
   },
 });
