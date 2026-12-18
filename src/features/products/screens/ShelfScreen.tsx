@@ -17,11 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import {
   CategoryChips,
-  categoryFilterOptions,
+  categoryOptions,
   type CategoryFilter,
 } from '@/features/products/components/CategoryChips';
 import { ProductCard } from '@/features/products/components/ProductCard';
@@ -39,6 +40,7 @@ import {
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useRoutineSteps } from '@/features/routines/hooks/useRoutineSteps';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList, ShelfStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -62,20 +64,11 @@ type ShelfScreenProps = CompositeScreenProps<
   NativeStackScreenProps<RootStackParamList>
 >;
 
-function countLabel(count: number) {
-  return `${count} ${count === 1 ? 'product' : 'products'}`;
-}
-
-function attentionLabel(count: number, caughtUp: boolean) {
-  if (caughtUp) {
-    return 'No products need attention';
-  }
-  return count === 1 ? '1 product needs attention' : `${count} products need attention`;
-}
-
 export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
+  const { shelf } = messages;
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const products = useProducts();
@@ -118,9 +111,9 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
     return usesLeft !== null && isRunningLow(usesLeft, lowThreshold);
   }).length;
   const ownedSummary = [
-    countLabel(ownedCount),
-    expiringCount > 0 ? `${expiringCount} expiring` : null,
-    lowCount > 0 ? `${lowCount} running low` : null,
+    shelf.products(ownedCount),
+    expiringCount > 0 ? shelf.expiring(expiringCount) : null,
+    lowCount > 0 ? shelf.runningLow(lowCount) : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -147,11 +140,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
     ? unsearched.filter((product) => matchesSearch(product, searchText))
     : unsearched;
   const circleOffFilter: ShelfFilter = searching ? searchChip : 'all';
-  const searchedList = attentionOn
-    ? 'Nothing that needs attention'
-    : status === 'owned'
-      ? 'Nothing you own'
-      : 'Nothing on your wishlist';
+  const noMatchesText = shelf.noMatchesText[attentionOn ? 'attention' : status];
   const cardWidth = (width - spacing.screen * 2 - gridGap) / 2;
 
   // Leaving the Shelf (a card, the + button, another tab) closes the search's keyboard; the field stays.
@@ -211,14 +200,17 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
             accessibilityRole="header"
             style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            Your{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf</Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {shelf.title}
+            </MarkedText>
           </Text>
           {showAttention ? (
             <Pressable
               accessibilityRole="togglebutton"
-              accessibilityLabel={attentionLabel(attentionProducts.length, caughtUp)}
-              accessibilityHint={attentionOn ? 'Shows all products' : 'Shows only these products'}
+              accessibilityLabel={
+                caughtUp ? shelf.noneNeedAttention : shelf.needAttention(attentionProducts.length)
+              }
+              accessibilityHint={attentionOn ? shelf.showsAll : shelf.showsOnlyThese}
               accessibilityState={{ checked: attentionOn }}
               onPress={() => handleFilterChange(attentionOn ? circleOffFilter : 'attention')}
               style={({ pressed }) => [
@@ -244,15 +236,13 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
         {products.data ? (
           <>
             <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
-              {status === 'wishlist'
-                ? `${countLabel(wishlistCount)} you have your eye on`
-                : ownedSummary}
+              {status === 'wishlist' ? shelf.wished(wishlistCount) : ownedSummary}
             </Text>
             <View style={styles.segmented}>
               <SegmentedControl
                 options={[
-                  { value: 'owned', label: 'Owned', count: ownedCount },
-                  { value: 'wishlist', label: 'Wishlist', count: wishlistCount },
+                  { value: 'owned', label: shelf.owned, count: ownedCount },
+                  { value: 'wishlist', label: shelf.wishlist, count: wishlistCount },
                 ]}
                 value={status}
                 onChange={handleStatusChange}
@@ -274,14 +264,14 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
           <View style={styles.chips}>
             <CategoryChips
               key={status}
-              options={categoryFilterOptions}
+              options={[{ value: 'all', label: shelf.allTypes }, ...categoryOptions(messages)]}
               value={attentionOn ? undefined : filter}
               onChange={handleFilterChange}
               revealSelected
               leading={
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Search your shelf"
+                  accessibilityLabel={shelf.search}
                   onPress={handleOpenSearch}
                   style={({ pressed }) => [
                     styles.searchButton,
@@ -333,7 +323,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
             {!products.data ? (
               products.isError ? (
                 <ErrorState
-                  message="We couldn't load your shelf. Check your connection and try again."
+                  message={shelf.loadFailed}
                   onRetry={() => products.refetch()}
                   retrying={products.isFetching}
                 />
@@ -343,32 +333,32 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
             ) : unsearched.length > 0 ? (
               // Only the search can empty a list that has products.
               <EmptyState
-                title="No matches"
-                message={`${searchedList} matches “${searchText.trim()}”.`}
-                action={{ label: 'Clear search', onPress: () => setSearchText('') }}
+                title={shelf.noMatches}
+                message={noMatchesText(searchText.trim())}
+                action={{ label: shelf.clearSearch, onPress: () => setSearchText('') }}
               />
             ) : !attentionOn ? (
               <EmptyState
-                title="Nothing here yet"
-                message="Add a product and it will show up on this shelf."
+                title={shelf.empty}
+                message={shelf.emptyText}
                 action={{
-                  label: 'Add a product',
+                  label: messages.common.addProduct,
                   onPress: () => navigation.navigate('ProductForm', { status }),
                 }}
               />
             ) : productUses.data ? (
               // Only claimed once running low could be checked; a failed refetch keeps its counts.
               <EmptyState
-                title="All caught up"
-                message="Nothing on your shelf is expiring soon or running low."
+                title={shelf.caughtUp}
+                message={shelf.caughtUpText}
                 action={{
-                  label: 'Show all products',
+                  label: shelf.showAll,
                   onPress: () => handleFilterChange(circleOffFilter),
                 }}
               />
             ) : productUses.isError ? (
               <ErrorState
-                message="We couldn't check what's running low. Check your connection and try again."
+                message={shelf.lowFailed}
                 onRetry={() => productUses.refetch()}
                 retrying={productUses.isFetching}
               />

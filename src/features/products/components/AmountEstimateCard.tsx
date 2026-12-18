@@ -3,6 +3,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import { categoryDetails, type Category, type Fullness } from '@/features/products/constants';
 import { getStartingUses } from '@/features/products/utils/usesLeft';
+import type { Messages } from '@/i18n/en';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -16,30 +18,30 @@ type AmountEstimateCardProps = {
   counted?: number | 'counting' | 'failed';
 };
 
-function estimateCopy({ sizeMl, fullness, category, counted = 0 }: AmountEstimateCardProps) {
+function estimateCopy(
+  { sizeMl, fullness, category, counted = 0 }: AmountEstimateCardProps,
+  { amount, categories }: Messages,
+) {
   if (sizeMl === null) {
-    return {
-      title: 'Not tracking the amount yet',
-      body: 'Add the size to get a nudge before it runs out.',
-    };
+    return { title: amount.notTracked, body: amount.addSize };
   }
   if (!category) {
-    return { title: 'Not tracking the amount yet', body: 'Pick a type to estimate the uses.' };
+    return { title: amount.notTracked, body: amount.pickType };
   }
-  const { label, doseMl } = categoryDetails[category];
+  const label = categories[category];
   const type = category === 'spf' ? label : label.toLowerCase();
-  const body = `A typical ${type} use is about ${doseMl} ml. Dewy counts down as you tick it off.`;
+  const body = amount.typicalUse(categoryDetails[category].doseMl, type);
   if (counted === 'counting') {
-    return { title: 'Counting uses…', body };
+    return { title: amount.counting, body };
   }
   if (counted === 'failed') {
-    return { title: "Couldn't count the uses right now", body };
+    return { title: amount.countFailedNow, body };
   }
   const uses = Math.max(0, getStartingUses(sizeMl, fullness, category) - counted);
   return {
-    title: `≈ ${uses} ${uses === 1 ? 'use' : 'uses'} left`,
+    title: amount.usesLeft(uses),
     body,
-    accessibilityTitle: `About ${uses} ${uses === 1 ? 'use' : 'uses'} left`,
+    accessibilityTitle: amount.aboutUsesLeft(uses),
   };
 }
 
@@ -47,7 +49,8 @@ function estimateCopy({ sizeMl, fullness, category, counted = 0 }: AmountEstimat
 export function AmountEstimateCard(props: AmountEstimateCardProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { title, body, accessibilityTitle } = estimateCopy(props);
+  const messages = useMessages();
+  const { title, body, accessibilityTitle } = estimateCopy(props, messages);
 
   return (
     <View

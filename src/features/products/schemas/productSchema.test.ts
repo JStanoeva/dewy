@@ -7,6 +7,8 @@ import {
   type ProductFormValues,
 } from '@/features/products/schemas/productSchema';
 import type { Product } from '@/features/products/types';
+import { bg } from '@/i18n/bg';
+import { setCurrentMessages } from '@/i18n/messages';
 import { toLocalDate, todayLocalDate } from '@/utils/localDate';
 
 const valid: ProductFormValues = {
@@ -251,6 +253,40 @@ describe('productFormSchema', () => {
   it('caps notes at 500 code points', () => {
     expect(errorsFor({ notes: 'n'.repeat(500) }).notes).toBeUndefined();
     expect(errorsFor({ notes: 'n'.repeat(501) }).notes).toBe('Up to 500 characters');
+  });
+});
+
+describe('after a switch to Bulgarian', () => {
+  beforeEach(() => setCurrentMessages('bg'));
+  afterEach(() => setCurrentMessages('en'));
+
+  it('gives every error in Bulgarian, though the schema was built in English', () => {
+    const { errors } = bg.productForm;
+    expect(
+      errorsFor({
+        name: '',
+        brand: 'b'.repeat(61),
+        category: undefined,
+        openedOn: '1999-12-31',
+        paoMonths: null,
+        sizeMl: '0',
+        notes: 'n'.repeat(501),
+      }),
+    ).toEqual({
+      name: errors.nameMissing,
+      brand: errors.brandTooLong,
+      category: errors.typeMissing,
+      openedOn: errors.dateTooEarly,
+      paoMonths: errors.useWithinMissing,
+      sizeMl: errors.sizeOutOfRange,
+      notes: errors.notesTooLong,
+    });
+    expect(errorsFor({ name: 'a', openedOn: '2999-01-01', sizeMl: '1.5' })).toEqual({
+      name: errors.nameTooShort,
+      openedOn: errors.dateInFuture,
+      sizeMl: errors.sizeNotWhole,
+    });
+    expect(errorsFor({ name: 'a'.repeat(81) })).toEqual({ name: errors.nameTooLong });
   });
 });
 

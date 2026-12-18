@@ -19,7 +19,6 @@ import { ProductPhoto } from '@/features/products/components/ProductPhoto';
 import { RitualTips } from '@/features/products/components/RitualTips';
 import { AmountLeft } from '@/features/products/components/AmountLeft';
 import { ShelfLifeCard } from '@/features/products/components/ShelfLifeCard';
-import { categoryDetails } from '@/features/products/constants';
 import {
   useAddToWishlist,
   useDeleteProduct,
@@ -73,6 +72,7 @@ type WishlistNotice = { added: boolean; copyId: string; copyName: string };
 
 export function ProductDetailsScreen({ navigation, route }: ProductDetailsScreenProps) {
   const { palette } = useDewyTheme();
+  const messages = useMessages();
   const product = useProduct(route.params.productId);
   const today = useLocalToday();
 
@@ -101,13 +101,13 @@ export function ProductDetailsScreen({ navigation, route }: ProductDetailsScreen
       <View style={styles.stateInset}>
         {product.data === null ? (
           <EmptyState
-            title="This product is no longer on your shelf"
-            message="It may have been deleted."
-            action={{ label: 'Back', onPress: () => navigation.goBack() }}
+            title={messages.product.gone}
+            message={messages.product.goneText}
+            action={{ label: messages.common.back, onPress: () => navigation.goBack() }}
           />
         ) : product.isError ? (
           <ErrorState
-            message="We couldn't load this product. Check your connection and try again."
+            message={messages.product.loadFailed}
             onRetry={() => product.refetch()}
             retrying={product.isFetching}
           />
@@ -147,7 +147,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
   const inRoutine = memberships && memberships.length > 0;
   const tips = routineSteps.data ? getProductTips(routineSteps.data, product.id) : [];
   const colors = bottleColorsFor(product.id);
-  const category = categoryDetails[product.category];
+  const category = messages.categories[product.category];
   const title = splitLastWord(product.name);
   const notes = noteLines(product.notes);
   const heroArt = (
@@ -178,13 +178,13 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
       setWishlistNotice(null);
       // View it pushes the copy's Details, so Back returns here.
       Alert.alert(
-        wishlistNotice.added ? 'Added to your wishlist' : 'Already on your wishlist',
+        wishlistNotice.added ? messages.product.added : messages.product.alreadyAdded,
         wishlistNotice.added
-          ? `${wishlistNotice.copyName} is on your wishlist.`
-          : `${wishlistNotice.copyName} is on your wishlist already.`,
+          ? messages.product.addedText(wishlistNotice.copyName)
+          : messages.product.alreadyAddedText(wishlistNotice.copyName),
         [
           {
-            text: 'View it',
+            text: messages.product.view,
             onPress: () => navigation.push('ProductDetails', { productId: wishlistNotice.copyId }),
           },
           { text: messages.common.ok },
@@ -254,8 +254,8 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
         // These callbacks stop once this content unmounts; the promise does not, so a user who left still hears of it.
         if (!shownInSheet) {
           Alert.alert(
-            `Couldn't move ${product.name} to your shelf`,
-            'Check your connection and try again.',
+            messages.product.moveFailedFor(product.name),
+            messages.common.checkConnection,
             [{ text: messages.common.ok }],
           );
         }
@@ -294,8 +294,8 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
       .catch(() => {
         if (!shownInSheet) {
           Alert.alert(
-            `Couldn't add ${product.name} to your wishlist`,
-            'Check your connection and try again.',
+            messages.product.addFailedFor(product.name),
+            messages.common.checkConnection,
             [{ text: messages.common.ok }],
           );
         }
@@ -332,9 +332,11 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
       })
       .catch(() => {
         if (!shownInSheet) {
-          Alert.alert(`Couldn't delete ${product.name}`, 'Check your connection and try again.', [
-            { text: messages.common.ok },
-          ]);
+          Alert.alert(
+            messages.product.deleteFailedFor(product.name),
+            messages.common.checkConnection,
+            [{ text: messages.common.ok }],
+          );
         }
       });
   }
@@ -379,7 +381,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
               <Text
                 style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
               >
-                {product.brand ? `${category.label} · ${product.brand}` : category.label}
+                {product.brand ? `${category} · ${product.brand}` : category}
               </Text>
               <Text
                 accessibilityRole="header"
@@ -407,7 +409,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
                       { color: palette.onPlum, fontFamily: fonts.bodySemiBold },
                     ]}
                   >
-                    {product.status === 'owned' ? 'Owned' : 'Wishlist'}
+                    {messages.product.status[product.status]}
                   </Text>
                 </View>
               </View>
@@ -440,7 +442,7 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
                     { color: palette.textMuted, fontFamily: fonts.bodyBold },
                   ]}
                 >
-                  Key actives
+                  {messages.product.actives}
                 </Text>
                 <ActiveChips values={product.actives} />
               </View>
@@ -493,10 +495,14 @@ function ProductDetailsContent({ product, today, navigation }: ProductDetailsCon
           color={palette.onAccent}
         />
         <View style={styles.topActions}>
-          <HeroButton label="Favourite" selected={product.isFavorite} onPress={toggleFavorite}>
+          <HeroButton
+            label={messages.product.favourite}
+            selected={product.isFavorite}
+            onPress={toggleFavorite}
+          >
             <HeartIcon color={palette.berry} filled={product.isFavorite} />
           </HeroButton>
-          <HeroButton label="More options" onPress={openSheet}>
+          <HeroButton label={messages.product.moreOptions} onPress={openSheet}>
             <MoreIcon color={palette.onAccent} />
           </HeroButton>
         </View>
@@ -557,12 +563,12 @@ type RoutineChipProps = {
 function RoutineChip({ period, stepNumber, onPress }: RoutineChipProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const name = period === 'morning' ? 'Morning' : 'Evening';
+  const { periods, product } = useMessages();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name} routine, step ${stepNumber}`}
-      accessibilityHint={`Opens your ${period} ritual`}
+      accessibilityLabel={product.stepLabel[period](stepNumber)}
+      accessibilityHint={product.opensRitual[period]}
       hitSlop={{ top: chipHitSlop, bottom: chipHitSlop }}
       onPress={onPress}
       style={({ pressed }) => [
@@ -580,7 +586,7 @@ function RoutineChip({ period, stepNumber, onPress }: RoutineChipProps) {
         <MoonIcon color={palette.rose} size={16} strokeWidth={2} />
       )}
       <Text style={[styles.chipLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-        {name} · step {stepNumber}
+        {product.step(periods[period], stepNumber)}
       </Text>
     </Pressable>
   );
@@ -644,10 +650,11 @@ type BackButtonProps = {
 };
 
 function BackButton({ onPress, backgroundColor, color, boxShadow }: BackButtonProps) {
+  const { common } = useMessages();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Back"
+      accessibilityLabel={common.back}
       onPress={onPress}
       style={({ pressed }) => [
         styles.roundButton,

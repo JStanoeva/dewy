@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { StepTile } from '@/features/routines/components/StepTile';
 import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -42,6 +42,8 @@ export function StepCard({
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const { language } = useLanguage();
+  const { fontScale } = useWindowDimensions();
 
   return (
     <View
@@ -61,10 +63,10 @@ export function StepCard({
         />
       </View>
       <View style={styles.text}>
-        {/* A long kind such as "Стъпка 2 · Ексфолиране" shrinks to fit at a larger font size. */}
+        {/* "Стъпка 2 · Ексфолиране" fits only at the normal font size; Android can shrink a text that fits. */}
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
+          adjustsFontSizeToFit={language === 'bg' && fontScale > 1}
           style={[styles.kind, { color: palette.stepLabel, fontFamily: fonts.bodyBold }]}
         >
           {messages.steps.number(number)} · {messages.steps.kinds[step.product.category]}

@@ -21,17 +21,10 @@ export function routineMemberships(
   });
 }
 
-export function routineTag(periods: readonly Period[]): string | null {
-  const labels = ritualOrder
-    .filter((period) => periods.includes(period))
-    .map((period) => (period === 'morning' ? 'AM' : 'PM'));
-  return labels.length > 0 ? labels.join(' · ') : null;
-}
-
-export function describeRoutines(periods: readonly Period[]): string | null {
-  const names = ritualOrder.filter((period) => periods.includes(period));
-  if (names.length === 0) {
-    return null;
+// Which of the product card's routine texts fits, or null for a product in no routine.
+export function routinesOf(periods: readonly Period[]): Period | 'both' | null {
+  if (periods.includes('morning') && periods.includes('evening')) {
+    return 'both';
   }
-  return `in your ${names.join(' and ')} ${names.length === 1 ? 'routine' : 'routines'}`;
+  return periods[0] ?? null;
 }

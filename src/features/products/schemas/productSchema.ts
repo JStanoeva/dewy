@@ -10,9 +10,13 @@ import {
   productStatuses,
 } from '@/features/products/constants';
 import type { Product } from '@/features/products/types';
+import { messages } from '@/i18n/messages';
 import { isValidLocalDate, todayLocalDate } from '@/utils/localDate';
 
 export const earliestOpenedOn = '2000-01-01';
+
+// The errors are functions, so the form speaks the language of the moment it is checked.
+const errors = () => messages().productForm.errors;
 
 // Postgres char_length counts code points, so an emoji counts once here too.
 function charLength(value: string) {
@@ -26,10 +30,10 @@ export function sizeMlError(text: string): string | undefined {
     return undefined;
   }
   if (!/^\d+$/.test(trimmed)) {
-    return 'Whole numbers only';
+    return errors().sizeNotWhole;
   }
   const sizeMl = Number(trimmed);
-  return sizeMl < 1 || sizeMl > 1000 ? 'From 1 to 1000 ml' : undefined;
+  return sizeMl < 1 || sizeMl > 1000 ? errors().sizeOutOfRange : undefined;
 }
 
 // The typed size in ml, or null when the box is empty or invalid.
@@ -44,15 +48,15 @@ export const productFormSchema = z
     name: z
       .string()
       .trim()
-      .min(1, 'Add a name')
-      .refine((value) => charLength(value) >= 2, 'At least 2 characters')
-      .refine((value) => charLength(value) <= 80, 'Up to 80 characters'),
+      .min(1, { error: () => errors().nameMissing })
+      .refine((value) => charLength(value) >= 2, { error: () => errors().nameTooShort })
+      .refine((value) => charLength(value) <= 80, { error: () => errors().nameTooLong }),
     brand: z
       .string()
       .trim()
-      .refine((value) => charLength(value) <= 60, 'Up to 60 characters')
+      .refine((value) => charLength(value) <= 60, { error: () => errors().brandTooLong })
       .transform((value) => value || null),
-    category: z.enum(categories, { error: 'Pick a type' }),
+    category: z.enum(categories, { error: () => errors().typeMissing }),
     // Null until a tile is tapped: the product then takes its Type's usual bottle.
     packaging: z.enum(packagings).nullable(),
     openedOn: z.string().nullable(),
@@ -64,7 +68,7 @@ export const productFormSchema = z
     notes: z
       .string()
       .trim()
-      .refine((value) => charLength(value) <= 500, 'Up to 500 characters')
+      .refine((value) => charLength(value) <= 500, { error: () => errors().notesTooLong })
       .transform((value) => value || null),
   })
   .superRefine(
@@ -80,19 +84,19 @@ export const productFormSchema = z
         return;
       }
       if (!isValidLocalDate(openedOn) || openedOn < earliestOpenedOn) {
-        ctx.addIssue({ code: 'custom', path: ['openedOn'], message: 'Pick a date from 2000 on' });
+        ctx.addIssue({ code: 'custom', path: ['openedOn'], message: errors().dateTooEarly });
       } else if (openedOn > todayLocalDate()) {
         ctx.addIssue({
           code: 'custom',
           path: ['openedOn'],
-          message: "That date hasn't happened yet",
+          message: errors().dateInFuture,
         });
       }
       if (paoMonths === null) {
         ctx.addIssue({
           code: 'custom',
           path: ['paoMonths'],
-          message: 'Pick how long it lasts once opened',
+          message: errors().useWithinMissing,
         });
       }
     },

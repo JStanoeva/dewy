@@ -13,8 +13,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MarkedText } from '@/components/MarkedText';
 import type { Product } from '@/features/products/types';
 import { useModalSettled } from '@/hooks/useModalSettled';
+import { useMessages } from '@/i18n/useMessages';
 import { BottleIcon } from '@/navigation/TabIcons';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -37,10 +39,6 @@ type ProductActionsSheetProps = {
   onDelete: () => void;
 };
 
-const moveError = "We couldn't move this product. Check your connection and try again.";
-const addError = "We couldn't add this to your wishlist. Check your connection and try again.";
-const deleteError = "We couldn't delete this product. Check your connection and try again.";
-
 // Mounted only while open, so the delete confirmation always starts from the menu.
 export function ProductActionsSheet({
   product,
@@ -59,17 +57,20 @@ export function ProductActionsSheet({
 }: ProductActionsSheetProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { common, product: texts } = useMessages();
   const insets = useSafeAreaInsets();
   const { settled, onRootLayout } = useModalSettled();
   const [confirming, setConfirming] = useState(false);
   const confirmTitleRef = useRef<ComponentRef<typeof Text>>(null);
   const busy = moving || adding || deleting;
   // Without the steps loaded, an owned product gets wording that is true either way.
-  let routinesNote = '';
-  if (inRoutine) {
-    routinesNote = ' and your routines';
-  } else if (inRoutine === undefined && product.status === 'owned') {
-    routinesNote = " and any routine it's in";
+  let deleteText = texts.deleteText.wishlist;
+  if (product.status === 'owned') {
+    if (inRoutine === undefined) {
+      deleteText = texts.deleteText.shelfAndAnyRoutine;
+    } else {
+      deleteText = inRoutine ? texts.deleteText.shelfAndRoutines : texts.deleteText.shelf;
+    }
   }
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export function ProductActionsSheet({
       ]}
     >
       <Text style={[styles.cancelLabel, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-        Cancel
+        {common.cancel}
       </Text>
     </Pressable>
   );
@@ -117,7 +118,7 @@ export function ProductActionsSheet({
       <View style={styles.root} onLayout={onRootLayout}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={common.close}
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />
@@ -137,10 +138,11 @@ export function ProductActionsSheet({
                 accessibilityRole="header"
                 style={[styles.confirmTitle, { color: palette.text, fontFamily: fonts.display }]}
               >
-                Delete this{' '}
-                <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
-                  product?
-                </Text>
+                <MarkedText
+                  markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}
+                >
+                  {texts.deleteTitle}
+                </MarkedText>
               </Text>
               <Text
                 style={[
@@ -151,14 +153,13 @@ export function ProductActionsSheet({
                 <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>
                   {product.name}
                 </Text>{' '}
-                will be removed from your {product.status === 'owned' ? 'shelf' : 'wishlist'}
-                {routinesNote}. This can&apos;t be undone.
+                {deleteText}
               </Text>
-              {deleteFailed ? errorLine(deleteError, styles.confirmError) : null}
+              {deleteFailed ? errorLine(texts.deleteFailed, styles.confirmError) : null}
               <View style={styles.confirmButtons}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Delete product"
+                  accessibilityLabel={texts.delete}
                   accessibilityState={{ disabled: deleting, busy: deleting }}
                   disabled={deleting}
                   onPress={onDelete}
@@ -176,7 +177,7 @@ export function ProductActionsSheet({
                         { color: palette.onPrimary, fontFamily: fonts.bodyBold },
                       ]}
                     >
-                      Delete product
+                      {texts.delete}
                     </Text>
                   )}
                 </Pressable>
@@ -186,7 +187,7 @@ export function ProductActionsSheet({
           ) : (
             <>
               <SheetRow
-                label="Edit product"
+                label={texts.edit}
                 circleColor={palette.peach}
                 icon={<Feather name="edit-2" size={18} color={palette.onAccent} />}
                 disabled={busy}
@@ -194,8 +195,8 @@ export function ProductActionsSheet({
               />
               {product.status === 'wishlist' || moving ? (
                 <SheetRow
-                  label="Move to shelf"
-                  subline="Moves it to Owned"
+                  label={texts.moveToShelf}
+                  subline={texts.moveToShelfText}
                   circleColor={palette.lilac}
                   icon={<BottleIcon color={palette.onAccent} size={18} />}
                   busy={moving}
@@ -204,8 +205,8 @@ export function ProductActionsSheet({
                 />
               ) : (
                 <SheetRow
-                  label="Add to wishlist"
-                  subline="For your next bottle"
+                  label={texts.addToWishlist}
+                  subline={texts.addToWishlistText}
                   circleColor={palette.lilac}
                   icon={<Feather name="shopping-bag" size={18} color={palette.onAccent} />}
                   busy={adding}
@@ -214,7 +215,7 @@ export function ProductActionsSheet({
                 />
               )}
               <SheetRow
-                label="Delete product"
+                label={texts.delete}
                 labelColor={palette.warning}
                 circleColor={palette.warningSoft}
                 icon={<Feather name="trash-2" size={18} color={palette.berry} />}
@@ -224,11 +225,11 @@ export function ProductActionsSheet({
                 last
               />
               {moveFailed
-                ? errorLine(moveError, styles.menuError)
+                ? errorLine(texts.moveFailed, styles.menuError)
                 : addFailed
-                  ? errorLine(addError, styles.menuError)
+                  ? errorLine(texts.addFailed, styles.menuError)
                   : deleteFailed
-                    ? errorLine(deleteError, styles.menuError)
+                    ? errorLine(texts.deleteFailed, styles.menuError)
                     : null}
               <View style={styles.menuCancel}>{cancelButton}</View>
             </>

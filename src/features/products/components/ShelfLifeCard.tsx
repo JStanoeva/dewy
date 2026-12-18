@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { MarkedText } from '@/components/MarkedText';
 import type { Product } from '@/features/products/types';
-import { getShelfLife } from '@/features/products/utils/shelfLife';
-import { useMessages } from '@/i18n/useMessages';
+import { getShelfLife, shelfLifeLabel } from '@/features/products/utils/shelfLife';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
@@ -53,22 +54,24 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  // Its values are longer, so they drop under the label when the two don't fit side by side.
+  const isBulgarian = useLanguage().language === 'bg';
   const shelfLife = getShelfLife(product.openedOn, product.paoMonths, today);
 
-  let label = 'Shelf life';
-  let value = 'Unopened';
+  let label = messages.shelfLife.title;
+  let value = messages.shelfLife.unopened;
   let footer: string[] = [];
   if (product.status === 'wishlist') {
-    label = 'Saved';
+    label = messages.shelfLife.saved;
     value = formatLocalDate(toLocalDate(new Date(product.createdAt)), messages);
-  } else if (shelfLife && product.openedOn) {
-    value = shelfLife.label;
+  } else if (shelfLife && product.openedOn && product.paoMonths) {
+    value = shelfLifeLabel(shelfLife.daysLeft, messages);
     footer = [
-      `Opened ${formatLocalDate(product.openedOn, messages)}`,
-      `Use within ${product.paoMonths} months`,
+      messages.shelfLife.openedOn(formatLocalDate(product.openedOn, messages)),
+      messages.shelfLife.useWithinMonths(product.paoMonths),
     ];
   } else if (product.paoMonths) {
-    footer = [`Use within ${product.paoMonths} months of opening`];
+    footer = [messages.shelfLife.useWithinMonthsOfOpening(product.paoMonths)];
   }
 
   return (
@@ -81,7 +84,7 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
         accessibilityLabel={[`${label}, ${value}`, ...footer].join('. ')}
         style={styles.details}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, { flexWrap: isBulgarian ? 'wrap' : 'nowrap' }]}>
           <Text style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
             {label}
           </Text>
@@ -91,6 +94,7 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
               {
                 color: shelfLife?.isExpiringSoon ? palette.warning : palette.text,
                 fontFamily: fonts.display,
+                textAlign: isBulgarian ? 'left' : 'right',
               },
             ]}
           >
@@ -124,18 +128,21 @@ export function ShelfLifeCard({ product, today, onAddOpenedDate, children }: She
       {onAddOpenedDate ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityHint="Opens Edit product"
+          accessibilityHint={messages.shelfLife.opensEdit}
           hitSlop={addDateSlop}
           onPress={onAddOpenedDate}
           style={({ pressed }) => [styles.addDate, { opacity: pressed ? 0.7 : 1 }]}
         >
           <Text style={[styles.addDateText, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            Opened it?{' '}
-            <Text
-              style={[styles.addDateLink, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
+            <MarkedText
+              markedStyle={{
+                ...styles.addDateLink,
+                color: palette.text,
+                fontFamily: fonts.bodySemiBold,
+              }}
             >
-              Add the date
-            </Text>
+              {messages.shelfLife.addDate}
+            </MarkedText>
           </Text>
         </Pressable>
       ) : null}
@@ -165,7 +172,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    columnGap: spacing.md,
   },
   label: {
     fontSize: fontSizes.meta,
@@ -176,7 +183,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     overflow: 'visible',
     fontSize: fontSizes.subSection,
-    textAlign: 'right',
   },
   footer: {
     flexDirection: 'row',

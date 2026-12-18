@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { activeLabels, actives, type Active } from '@/features/products/constants';
+import { actives, type Active } from '@/features/products/constants';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -15,6 +16,7 @@ type ActivePickerProps = {
 export function ActivePicker({ value, onChange }: ActivePickerProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   function toggle(active: Active) {
     const picked = value.includes(active);
@@ -55,7 +57,7 @@ export function ActivePicker({ value, onChange }: ActivePickerProps) {
               </Svg>
             ) : null}
             <Text style={[styles.label, { color: textColor, fontFamily: fonts.bodySemiBold }]}>
-              {activeLabels[active]}
+              {messages.actives[active]}
             </Text>
           </Pressable>
         );

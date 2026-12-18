@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import type { TextFieldHandle } from '@/components/TextField';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -39,6 +40,7 @@ export function SizeField({
 }: SizeFieldProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { productForm } = useMessages();
   const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
@@ -47,7 +49,7 @@ export function SizeField({
   return (
     <View style={[styles.container, style]}>
       <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-        Size
+        {productForm.size}
       </Text>
       <Pressable
         accessible={false}
@@ -64,7 +66,7 @@ export function SizeField({
       >
         <TextInput
           ref={inputRef}
-          accessibilityLabel="Size in ml"
+          accessibilityLabel={productForm.sizeLabel}
           keyboardType="number-pad"
           returnKeyType="next"
           submitBehavior="submit"
@@ -89,7 +91,7 @@ export function SizeField({
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
           style={[styles.suffix, { color: palette.textMuted, fontFamily: fonts.bodySemiBold }]}
         >
-          ml
+          {productForm.ml}
         </Text>
       </Pressable>
     </View>

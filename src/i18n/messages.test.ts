@@ -30,8 +30,12 @@ describe('the dictionaries', () => {
     expect(broken).toEqual([]);
   });
 
-  it('write every Bulgarian message in Cyrillic', () => {
-    expect(bulgarian.filter(({ text }) => !/[а-я]/i.test(text))).toEqual([]);
+  it('write every Bulgarian message in Cyrillic, except the two that labels print in Latin', () => {
+    const latin = bulgarian.filter(({ text }) => !/[а-я]/i.test(text));
+    expect(latin.map((entry) => entry.path)).toEqual([
+      'messages.categories.spf',
+      'messages.actives.acids',
+    ]);
   });
 
   it('mark the same number of styled parts, each one closed', () => {
@@ -103,21 +107,78 @@ describe('counts', () => {
     ]);
   });
 
+  it('are plural in English for the shelf, the uses and the shelf life too', () => {
+    expect([1, 21].map(en.shelf.products)).toEqual(['1 product', '21 products']);
+    expect([1, 21].map(en.shelf.needAttention)).toEqual([
+      '1 product needs attention',
+      '21 products need attention',
+    ]);
+    expect([1, 21].map(en.shelf.wished)).toEqual([
+      '1 product you have your eye on',
+      '21 products you have your eye on',
+    ]);
+    expect([0, 1, 21].map(en.amount.usesLeft)).toEqual([
+      '≈ 0 uses left',
+      '≈ 1 use left',
+      '≈ 21 uses left',
+    ]);
+    expect([1, 12].map(en.shelfLife.monthsLeft)).toEqual(['1 month left', '12 months left']);
+  });
+
+  it('are plural in Bulgarian for the shelf, the uses and the shelf life too', () => {
+    expect(counts.map(bg.shelf.products)).toEqual([
+      '0 продукта',
+      '1 продукт',
+      '2 продукта',
+      '5 продукта',
+      '21 продукта',
+    ]);
+    expect([1, 21].map(bg.shelf.needAttention)).toEqual([
+      '1 продукт за внимание',
+      '21 продукта за внимание',
+    ]);
+    expect([1, 21].map(bg.shelf.wished)).toEqual([
+      '1 продукт, който искаш',
+      '21 продукта, които искаш',
+    ]);
+    expect([1, 21].map(bg.shelf.expiring)).toEqual(['1 изтича', '21 изтичат']);
+    expect([0, 1, 21].map(bg.amount.usesLeft)).toEqual([
+      'Остават ≈\u00A00\u00A0употреби',
+      'Остава ≈\u00A01\u00A0употреба',
+      'Остават ≈\u00A021\u00A0употреби',
+    ]);
+    expect([1, 12].map(bg.shelfLife.monthsLeft)).toEqual([
+      'Остава 1\u00A0месец',
+      'Остават 12\u00A0месеца',
+    ]);
+  });
+
+  it('write the ml of a use with a decimal comma in Bulgarian', () => {
+    expect(bg.amount.typicalUse(0.3, '')).toContain(' 0,3\u00A0мл.');
+    expect(bg.amount.typicalUse(2, '')).toContain(' 2\u00A0мл.');
+  });
+
   it('are plural in Bulgarian for everything but 1, 21 included', () => {
-    expect(counts.map(bg.durations.days)).toEqual(['0 дни', '1 ден', '2 дни', '5 дни', '21 дни']);
+    expect(counts.map(bg.durations.days)).toEqual([
+      '0\u00A0дни',
+      '1\u00A0ден',
+      '2\u00A0дни',
+      '5\u00A0дни',
+      '21\u00A0дни',
+    ]);
     expect(counts.map(bg.durations.weeks)).toEqual([
-      '0 седмици',
-      '1 седмица',
-      '2 седмици',
-      '5 седмици',
-      '21 седмици',
+      '0\u00A0седмици',
+      '1\u00A0седмица',
+      '2\u00A0седмици',
+      '5\u00A0седмици',
+      '21\u00A0седмици',
     ]);
     expect(counts.map(bg.durations.months)).toEqual([
-      '0 месеца',
-      '1 месец',
-      '2 месеца',
-      '5 месеца',
-      '21 месеца',
+      '0\u00A0месеца',
+      '1\u00A0месец',
+      '2\u00A0месеца',
+      '5\u00A0месеца',
+      '21\u00A0месеца',
     ]);
   });
 });

@@ -19,10 +19,10 @@ export function RitualTips({ tips }: { tips: RitualTip[] }) {
         accessibilityRole="header"
         style={[styles.label, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
       >
-        Ritual tips
+        {messages.product.tips}
       </Text>
       <Text style={[styles.caption, { color: palette.textMuted, fontFamily: fonts.body }]}>
-        Made automatically from its key actives and your shelf
+        {messages.product.tipsCaption}
       </Text>
       <View
         style={[styles.card, { backgroundColor: palette.surface, boxShadow: palette.cardShadow }]}
@@ -34,7 +34,9 @@ export function RitualTips({ tips }: { tips: RitualTip[] }) {
             <View
               key={tip.id}
               accessible
-              accessibilityLabel={`${clash ? 'Heads-up' : 'Good pairing'}: ${text}`}
+              accessibilityLabel={
+                clash ? messages.product.clash(text) : messages.product.pairing(text)
+              }
               style={[
                 styles.row,
                 index < tips.length - 1 && [styles.divider, { borderBottomColor: palette.divider }],

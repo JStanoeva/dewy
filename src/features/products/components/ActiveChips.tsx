@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { activeLabels, actives, type Active } from '@/features/products/constants';
+import { actives, type Active } from '@/features/products/constants';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -13,6 +14,7 @@ type ActiveChipsProps = {
 export function ActiveChips({ values }: ActiveChipsProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View style={styles.row}>
@@ -24,7 +26,7 @@ export function ActiveChips({ values }: ActiveChipsProps) {
               numberOfLines={1}
               style={[styles.label, { color: palette.onAccent, fontFamily: fonts.bodySemiBold }]}
             >
-              {activeLabels[active]}
+              {messages.actives[active]}
             </Text>
           </View>
         ))}

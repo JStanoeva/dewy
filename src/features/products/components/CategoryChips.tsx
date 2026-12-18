@@ -9,7 +9,8 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { categories, categoryDetails, type Category } from '@/features/products/constants';
+import { categories, type Category } from '@/features/products/constants';
+import type { Messages } from '@/i18n/en';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -18,15 +19,12 @@ export type CategoryFilter = Category | 'all';
 
 type ChipOption<T extends string> = { value: T; label: string };
 
-export const categoryOptions: ChipOption<Category>[] = categories.map((category) => ({
-  value: category,
-  label: categoryDetails[category].label,
-}));
-
-export const categoryFilterOptions: ChipOption<CategoryFilter>[] = [
-  { value: 'all', label: 'All' },
-  ...categoryOptions,
-];
+export function categoryOptions(messages: Messages): ChipOption<Category>[] {
+  return categories.map((category) => ({
+    value: category,
+    label: messages.categories[category],
+  }));
+}
 
 // Room inside the scroll view for the chip shadow, which Android would otherwise clip.
 const shadowTop = 8;

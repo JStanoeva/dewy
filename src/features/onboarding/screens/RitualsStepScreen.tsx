@@ -20,7 +20,6 @@ import {
   sortForRituals,
   splitRituals,
 } from '@/features/onboarding/utils/firstRituals';
-import { categoryDetails } from '@/features/products/constants';
 import { useProducts } from '@/features/products/hooks/useProducts';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
 import { useMessages } from '@/i18n/useMessages';
@@ -36,7 +35,7 @@ const MIN_BOTTOM_SPACE = 28;
 export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { onboarding } = useMessages();
+  const { categories, onboarding } = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -104,9 +103,7 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
                 const shelfOnly = !placement.am && !placement.pm;
                 const meta = shelfOnly
                   ? onboarding.rituals.shelfOnly
-                  : [categoryDetails[product.category].label, product.brand]
-                      .filter(Boolean)
-                      .join(' · ');
+                  : [categories[product.category], product.brand].filter(Boolean).join(' · ');
                 return (
                   <OnboardingProductRow
                     key={product.id}

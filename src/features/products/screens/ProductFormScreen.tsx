@@ -15,6 +15,7 @@ import { FormHeader, formHeaderBottom } from '@/components/FormHeader';
 import { FormScrollView, type FormScrollViewHandle } from '@/components/FormScrollView';
 import { FormTextField } from '@/components/FormTextField';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { ActivePicker } from '@/features/products/components/ActivePicker';
@@ -46,6 +47,7 @@ import {
 } from '@/features/products/schemas/productSchema';
 import type { Product, ProductPhotoValue, ProductStatus } from '@/features/products/types';
 import { restartsCount } from '@/features/products/utils/usesLeft';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { getRitualDate } from '@/theme/period';
 import { useDewyFonts } from '@/theme/fonts';
@@ -62,11 +64,6 @@ import {
 import { parseLocalDate, todayLocalDate } from '@/utils/localDate';
 
 type ProductFormScreenProps = NativeStackScreenProps<RootStackParamList, 'ProductForm'>;
-
-const statusOptions = [
-  { value: 'owned', label: 'I own it' },
-  { value: 'wishlist', label: 'Wishlist' },
-] as const;
 
 const fieldOrder = [
   'name',
@@ -109,6 +106,7 @@ type EditProductProps = {
 
 // The form reads its starting values once, so it mounts only after the product has loaded.
 function EditProduct({ productId, navigation }: EditProductProps) {
+  const { common, product: texts } = useMessages();
   const product = useProduct(productId);
 
   if (product.data) {
@@ -117,17 +115,17 @@ function EditProduct({ productId, navigation }: EditProductProps) {
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title="Edit product" onClose={() => navigation.goBack()} />
+      <FormHeader title={texts.edit} onClose={() => navigation.goBack()} />
       <View style={styles.inset}>
         {product.data === null ? (
           <EmptyState
-            title="This product is no longer on your shelf"
-            message="It may have been deleted."
-            action={{ label: 'Close', onPress: () => navigation.goBack() }}
+            title={texts.gone}
+            message={texts.goneText}
+            action={{ label: common.close, onPress: () => navigation.goBack() }}
           />
         ) : product.isError ? (
           <ErrorState
-            message="We couldn't load this product. Check your connection and try again."
+            message={texts.loadFailed}
             onRetry={() => product.refetch()}
             retrying={product.isFetching}
           />
@@ -157,6 +155,8 @@ function ProductForm({
 }: ProductFormProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
+  const { productForm } = messages;
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
   const openedRef = useRef<ViewInstance>(null);
@@ -320,9 +320,7 @@ function ProductForm({
         });
       }
     } catch {
-      setError('root.server', {
-        message: "We couldn't save this product. Check your connection and try again.",
-      });
+      setError('root.server', { message: productForm.errors.saveFailed });
       return;
     }
     if (navigation.isFocused()) {
@@ -363,7 +361,7 @@ function ProductForm({
   return (
     <Screen edges={['left', 'right']}>
       <FormHeader
-        title={product ? 'Edit product' : 'New product'}
+        title={product ? messages.product.edit : productForm.newProduct}
         onClose={() => navigation.goBack()}
       />
 
@@ -384,8 +382,9 @@ function ProductForm({
             accessibilityRole="header"
             style={[styles.inset, styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            What&apos;s on your{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf?</Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {productForm.title}
+            </MarkedText>
           </Text>
 
           {/* Editing never changes the status; only Move to shelf does. */}
@@ -396,7 +395,10 @@ function ProductForm({
                 name="status"
                 render={({ field }) => (
                   <SegmentedControl
-                    options={statusOptions}
+                    options={[
+                      { value: 'owned', label: productForm.status.owned },
+                      { value: 'wishlist', label: productForm.status.wishlist },
+                    ]}
                     value={field.value}
                     onChange={field.onChange}
                   />
@@ -422,8 +424,8 @@ function ProductForm({
                 <FormTextField
                   ref={field.ref}
                   style={styles.half}
-                  label="Product name"
-                  placeholder="Hydrating Toner"
+                  label={productForm.name}
+                  placeholder={productForm.namePlaceholder}
                   returnKeyType="next"
                   submitBehavior="submit"
                   value={field.value}
@@ -442,8 +444,8 @@ function ProductForm({
                 <FormTextField
                   ref={field.ref}
                   style={styles.half}
-                  label="Brand"
-                  placeholder="Brand name"
+                  label={productForm.brand}
+                  placeholder={productForm.brandPlaceholder}
                   autoCapitalize="words"
                   returnKeyType="next"
                   submitBehavior="submit"
@@ -466,7 +468,7 @@ function ProductForm({
                 { color: palette.text, fontFamily: fonts.bodySemiBold },
               ]}
             >
-              Type
+              {productForm.type}
             </Text>
             <Controller
               control={control}
@@ -475,7 +477,7 @@ function ProductForm({
                 <>
                   <View style={styles.chips}>
                     <CategoryChips
-                      options={categoryOptions}
+                      options={categoryOptions(messages)}
                       value={field.value}
                       onChange={(value) => {
                         // A field left focused would pull the form back to itself as this pick clears an error line.
@@ -498,10 +500,9 @@ function ProductForm({
 
           <View style={[styles.inset, styles.packaging]}>
             <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-              Packaging
-              <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
-                {" · shown when there's no photo"}
-              </Text>
+              <MarkedText markedStyle={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
+                {productForm.packaging}
+              </MarkedText>
             </Text>
             <Controller
               control={control}
@@ -526,10 +527,10 @@ function ProductForm({
                   render={({ field, fieldState }) => (
                     <DateField
                       style={styles.dateColumn}
-                      label="Opened on"
+                      label={productForm.openedOn}
                       value={field.value}
                       onChange={field.onChange}
-                      placeholder="Not opened"
+                      placeholder={productForm.notOpened}
                       minimumDate={earliestOpenedDate}
                       maximumDate={new Date()}
                       invalid={fieldState.error !== undefined}
@@ -547,7 +548,7 @@ function ProductForm({
                           { color: palette.text, fontFamily: fonts.bodySemiBold },
                         ]}
                       >
-                        Use within
+                        {productForm.useWithin}
                       </Text>
                       <View style={styles.paoGrid}>
                         {paoMonthsOptions.map((months) => {
@@ -557,7 +558,7 @@ function ProductForm({
                               key={months}
                               accessibilityRole="button"
                               hitSlop={paoTileSlop}
-                              accessibilityLabel={`Use within ${months} months`}
+                              accessibilityLabel={messages.shelfLife.useWithinMonths(months)}
                               accessibilityState={{ selected }}
                               onPress={() => {
                                 Keyboard.dismiss();
@@ -607,7 +608,7 @@ function ProductForm({
                       { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
                     ]}
                   >
-                    Not opened yet
+                    {productForm.notOpenedYet}
                   </Text>
                 </Pressable>
               ) : null}
@@ -637,7 +638,7 @@ function ProductForm({
                   <Text
                     style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
                   >
-                    How full is it?
+                    {productForm.howFull}
                   </Text>
                   <Controller
                     control={control}
@@ -672,10 +673,9 @@ function ProductForm({
 
           <View style={[styles.inset, styles.actives]}>
             <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-              Key actives
-              <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
-                {' · pick any it contains'}
-              </Text>
+              <MarkedText markedStyle={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
+                {productForm.actives}
+              </MarkedText>
             </Text>
             <Controller
               control={control}
@@ -685,8 +685,7 @@ function ProductForm({
             <Text
               style={[styles.activesHelp, { color: palette.textMuted, fontFamily: fonts.body }]}
             >
-              Dewy uses these to flag clashes in your rituals, like a retinoid and acids on the same
-              night.
+              {productForm.activesHelp}
             </Text>
           </View>
 
@@ -697,8 +696,8 @@ function ProductForm({
               render={({ field, fieldState }) => (
                 <FormTextField
                   ref={field.ref}
-                  label="Notes"
-                  placeholder="One note per line"
+                  label={productForm.notes}
+                  placeholder={productForm.notesPlaceholder}
                   multiline
                   value={field.value}
                   onChangeText={field.onChange}
@@ -729,7 +728,13 @@ function ProductForm({
         ) : null}
         <AppButton
           pinned
-          title={product ? 'Save changes' : isOwned ? 'Save to shelf' : 'Save to wishlist'}
+          title={
+            product
+              ? messages.common.saveChanges
+              : isOwned
+                ? productForm.saveToShelf
+                : productForm.saveToWishlist
+          }
           loading={saving}
           onPress={submit}
         />

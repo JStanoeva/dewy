@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View, type Insets } from 'react-native';
 
-import { fullnessLabels, fullnessValues, type Fullness } from '@/features/products/constants';
+import { fullnessValues, type Fullness } from '@/features/products/constants';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -25,6 +26,10 @@ export function FullnessTiles({
 }: FullnessTilesProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { full, spoken } = useMessages().fullness;
+  // "Пълна" is too wide for a tile on a 360dp screen.
+  const isBulgarian = useLanguage().language === 'bg';
+  const labels = { 1: full, 0.75: '¾', 0.5: '½', 0.25: '¼' };
 
   return (
     <View style={styles.grid}>
@@ -34,7 +39,7 @@ export function FullnessTiles({
           <Pressable
             key={fullness}
             accessibilityRole="button"
-            accessibilityLabel={fullnessLabels[fullness].accessibilityLabel}
+            accessibilityLabel={spoken[fullness]}
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
             hitSlop={hitSlop}
@@ -46,13 +51,19 @@ export function FullnessTiles({
             ]}
           >
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit={isBulgarian}
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
               style={[
                 styles.label,
-                { color: selected ? palette.onAccent : palette.text, fontFamily: fonts.bodyBold },
+                {
+                  color: selected ? palette.onAccent : palette.text,
+                  fontFamily: fonts.bodyBold,
+                  fontSize: isBulgarian ? fontSizes.meta : fontSizes.secondary,
+                },
               ]}
             >
-              {fullnessLabels[fullness].label}
+              {labels[fullness]}
             </Text>
           </Pressable>
         );
@@ -71,12 +82,13 @@ const styles = StyleSheet.create({
     height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.hairline,
     borderRadius: radii.tile,
   },
   disabled: {
     opacity: 0.6,
   },
   label: {
-    fontSize: fontSizes.secondary,
+    textAlign: 'center',
   },
 });

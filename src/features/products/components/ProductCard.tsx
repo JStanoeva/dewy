@@ -7,9 +7,9 @@ import { ProductPhoto } from '@/features/products/components/ProductPhoto';
 import { ShelfLifeBar } from '@/features/products/components/ShelfLifeCard';
 import type { Product } from '@/features/products/types';
 import { nameHyphenation } from '@/features/products/utils/productLabels';
-import { getShelfLife, savedLabel } from '@/features/products/utils/shelfLife';
+import { getShelfLife, savedLabel, shelfLifeLabel } from '@/features/products/utils/shelfLife';
 import { getAmountProgress, isRunningLow } from '@/features/products/utils/usesLeft';
-import { describeRoutines, routineTag } from '@/features/routines/utils/routineMembership';
+import { routinesOf } from '@/features/routines/utils/routineMembership';
 import { useMessages } from '@/i18n/useMessages';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
@@ -49,13 +49,14 @@ export function ProductCard({
   // Expired outranks running low, which outranks the other shelf-life statuses.
   const lowUsesLeft =
     !isExpired && usesLeft !== null && isRunningLow(usesLeft, lowThreshold) ? usesLeft : null;
-  const lowLabel =
-    lowUsesLeft === null ? null : `${lowUsesLeft} ${lowUsesLeft === 1 ? 'use' : 'uses'} left`;
-  const status = isWish
-    ? savedLabel(product.createdAt, today, messages)
-    : lowLabel
-      ? `≈ ${lowLabel}`
-      : (shelfLife?.label ?? 'Unopened');
+  let status = messages.shelfLife.unopened;
+  if (isWish) {
+    status = savedLabel(product.createdAt, today, messages);
+  } else if (lowUsesLeft !== null) {
+    status = messages.amount.usesLeft(lowUsesLeft);
+  } else if (shelfLife) {
+    status = shelfLifeLabel(shelfLife.daysLeft, messages);
+  }
   const bar =
     lowUsesLeft !== null && product.sizeMl !== null
       ? {
@@ -65,7 +66,7 @@ export function ProductCard({
       : shelfLife
         ? { progress: shelfLife.progress, highlight: shelfLife.isExpiringSoon }
         : null;
-  const routineTagText = isWish ? null : routineTag(routinePeriods);
+  const routines = isWish ? null : routinesOf(routinePeriods);
   const bottle = (
     <>
       <BottleIllustration shape={product.packaging} colors={colors} size="card" />
@@ -77,8 +78,8 @@ export function ProductCard({
   const accessibilityLabel = [
     product.name,
     product.brand,
-    isWish ? 'on your wishlist' : describeRoutines(routinePeriods),
-    lowLabel ? `About ${lowLabel}` : status,
+    isWish ? messages.productCard.onWishlist : routines && messages.productCard.inRoutine[routines],
+    lowUsesLeft === null ? status : messages.amount.aboutUsesLeft(lowUsesLeft),
   ]
     .filter(Boolean)
     .join(', ');
@@ -115,15 +116,15 @@ export function ProductCard({
             <Text
               style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
             >
-              Wish
+              {messages.productCard.wish}
             </Text>
           </View>
-        ) : routineTagText ? (
+        ) : routines ? (
           <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
             <Text
               style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
             >
-              {routineTagText}
+              {messages.productCard.routineTag[routines]}
             </Text>
           </View>
         ) : null}

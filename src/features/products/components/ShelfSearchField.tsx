@@ -2,6 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputInstance } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -16,6 +17,7 @@ type ShelfSearchFieldProps = {
 export function ShelfSearchField({ value, onChangeText, onClose }: ShelfSearchFieldProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { shelf } = useMessages();
   const inputRef = useRef<TextInputInstance>(null);
 
   return (
@@ -29,8 +31,8 @@ export function ShelfSearchField({ value, onChangeText, onClose }: ShelfSearchFi
       <TextInput
         ref={inputRef}
         autoFocus
-        accessibilityLabel="Search your shelf"
-        placeholder="Search name or brand"
+        accessibilityLabel={shelf.search}
+        placeholder={shelf.searchPlaceholder}
         placeholderTextColor={palette.placeholder}
         selectionColor={palette.rose}
         returnKeyType="search"
@@ -44,7 +46,7 @@ export function ShelfSearchField({ value, onChangeText, onClose }: ShelfSearchFi
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Close search"
+        accessibilityLabel={shelf.closeSearch}
         onPress={onClose}
         style={({ pressed }) => [styles.close, { opacity: pressed ? 0.7 : 1 }]}
       >

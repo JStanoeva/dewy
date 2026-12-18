@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
@@ -40,6 +40,8 @@ export function DateField({
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  // A Bulgarian date is too wide for half a 360dp screen.
+  const isBulgarian = useLanguage().language === 'bg';
 
   function openPicker() {
     Keyboard.dismiss();
@@ -75,10 +77,14 @@ export function DateField({
       >
         <Text
           numberOfLines={1}
+          adjustsFontSizeToFit={isBulgarian}
           maxFontSizeMultiplier={fixedWidthMaxFontScale}
           style={[
-            styles.value,
-            { color: value ? palette.text : palette.placeholder, fontFamily: fonts.bodyMedium },
+            {
+              color: value ? palette.text : palette.placeholder,
+              fontFamily: fonts.bodyMedium,
+              fontSize: isBulgarian ? fontSizes.meta : fontSizes.secondary,
+            },
           ]}
         >
           {value ? formatLocalDate(value, messages) : placeholder}
@@ -101,8 +107,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderWidth: 1,
     borderRadius: radii.tile,
-  },
-  value: {
-    fontSize: fontSizes.secondary,
   },
 });

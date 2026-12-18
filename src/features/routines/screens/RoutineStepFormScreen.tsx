@@ -136,7 +136,7 @@ function NewRoutineStep({ period, navigation }: NewRoutineStepProps) {
   } else if (products.isLoadingError || steps.isLoadingError) {
     body = (
       <ErrorState
-        message={messages.stepForm.shelfFailed}
+        message={messages.shelf.loadFailed}
         onRetry={retry}
         retrying={products.isFetching || steps.isFetching}
       />

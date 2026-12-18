@@ -197,9 +197,8 @@ export function useSetFavorite() {
       queryClient.setQueryData<Product | null>(['products', id], (old) =>
         old ? { ...old, isFavorite: !isFavorite } : old,
       );
-      Alert.alert("Couldn't save your favourite", 'Check your connection and try again.', [
-        { text: messages().common.ok },
-      ]);
+      const { common, product } = messages();
+      Alert.alert(product.favouriteFailed, common.checkConnection, [{ text: common.ok }]);
     },
     onSuccess: (product) => storeProduct(queryClient, product),
     onSettled: () => {

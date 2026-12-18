@@ -18,13 +18,6 @@ import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
 // 'idle' keeps the line's height once a read is over, so the fields below don't jump.
 export type LabelStatus = 'reading' | 'filled' | 'unread' | 'idle';
 
-const labelMessages: Record<LabelStatus, string> = {
-  reading: 'Reading the label…',
-  filled: 'Filled in from the label. Check it before saving.',
-  unread: "Couldn't read the label. Add the details yourself.",
-  idle: '',
-};
-
 type ProductPhotoFieldProps = {
   value: ProductPhotoValue | null;
   onChange: (value: ProductPhotoValue | null) => void;
@@ -43,7 +36,8 @@ export function ProductPhotoField({
 }: ProductPhotoFieldProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const messages = useMessages();
+  const { common, productForm } = useMessages();
+  const texts = productForm.photo;
   const [picking, setPicking] = useState(false);
   // picking only changes on the next render, so two taps in one frame would open two pickers.
   const launching = useRef(false);
@@ -62,14 +56,15 @@ export function ProductPhotoField({
       }
     } catch (error) {
       if (error instanceof CameraPermissionError) {
-        Alert.alert('Camera access is off', 'Turn it on in Settings to take product photos.', [
-          { text: 'Not now', style: 'cancel' },
-          { text: 'Open settings', onPress: () => Linking.openSettings().catch(() => undefined) },
+        Alert.alert(texts.cameraOff, texts.cameraOffText, [
+          { text: texts.notNow, style: 'cancel' },
+          {
+            text: texts.openSettings,
+            onPress: () => Linking.openSettings().catch(() => undefined),
+          },
         ]);
       } else {
-        Alert.alert("Couldn't use that photo", 'Try again or pick another one.', [
-          { text: messages.common.ok },
-        ]);
+        Alert.alert(texts.failed, texts.failedText, [{ text: common.ok }]);
       }
     } finally {
       launching.current = false;
@@ -86,14 +81,14 @@ export function ProductPhotoField({
   return (
     <View style={styles.field}>
       <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-        Photo
+        {texts.title}
       </Text>
       <View style={styles.row}>
         {/* With no photo, the frame holds only the camera icon's font character or a spinner, so TalkBack skips it. */}
         <View
           accessible={value !== null}
           accessibilityRole={value ? 'image' : undefined}
-          accessibilityLabel={value ? 'Product photo' : undefined}
+          accessibilityLabel={value ? texts.label : undefined}
           importantForAccessibility={value ? 'auto' : 'no-hide-descendants'}
         >
           {picking ? (
@@ -121,13 +116,13 @@ export function ProductPhotoField({
         <View style={styles.actions}>
           <PhotoButton
             icon="camera"
-            title="Take photo"
+            title={texts.take}
             disabled={busy}
             onPress={() => pick('camera')}
           />
           <PhotoButton
             icon="image"
-            title="Choose photo"
+            title={texts.choose}
             disabled={busy}
             onPress={() => pick('library')}
           />
@@ -143,7 +138,7 @@ export function ProductPhotoField({
               <Text
                 style={[styles.label, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
               >
-                Remove photo
+                {texts.remove}
               </Text>
             </Pressable>
           ) : null}
@@ -157,7 +152,7 @@ export function ProductPhotoField({
             importantForAccessibility="no-hide-descendants"
             style={[styles.label, styles.sizer, { fontFamily: fonts.bodySemiBold }]}
           >
-            {labelMessages.unread}
+            {texts.unread}
           </Text>
           <View style={[StyleSheet.absoluteFill, styles.labelStatusLine]}>
             {labelStatus === 'reading' ? (
@@ -175,7 +170,7 @@ export function ProductPhotoField({
                 { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
               ]}
             >
-              {labelMessages[labelStatus]}
+              {labelStatus === 'idle' ? '' : texts[labelStatus]}
             </Text>
           </View>
         </View>

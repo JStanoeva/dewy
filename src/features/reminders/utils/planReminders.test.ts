@@ -190,7 +190,7 @@ describe('planReminders', () => {
     );
     expect(plan.map((reminder) => reminder.content.title)).toEqual([
       'Вечерен ритуал',
-      '„C-Bright Serum“ изтича след 1 седмица',
+      '„C-Bright Serum“ изтича след 1\u00A0седмица',
     ]);
     expect(plan[1].content.body).toBe('Използвай до 8\u00A0декември.');
   });

@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BottleIllustration, type BottleShape } from '@/components/BottleIllustration';
-import { packagingLabels, packagings } from '@/features/products/constants';
+import { packagings } from '@/features/products/constants';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { packagingTileBottles } from '@/theme/bottleColors';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -16,6 +17,8 @@ type PackagingPickerProps = {
 export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
   const { palette, paletteName } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
+  const { language } = useLanguage();
   const unselectedBottle =
     paletteName === 'evening'
       ? packagingTileBottles.unselectedEvening
@@ -29,7 +32,7 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
           <Pressable
             key={packaging}
             accessibilityRole="button"
-            accessibilityLabel={`${packagingLabels[packaging]} packaging`}
+            accessibilityLabel={messages.productForm.packagingLabel(messages.packagings[packaging])}
             accessibilityState={{ selected }}
             onPress={() => onChange(packaging)}
             style={[
@@ -51,13 +54,14 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
               style={[
                 styles.label,
+                language === 'bg' && styles.longLabel,
                 {
                   color: selected ? palette.onAccent : palette.text,
                   fontFamily: fonts.bodySemiBold,
                 },
               ]}
             >
-              {packagingLabels[packaging]}
+              {messages.packagings[packaging]}
             </Text>
           </Pressable>
         );
@@ -83,5 +87,10 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: fontSizes.kicker,
+  },
+  // "Капкомер" fills its tile on a narrow phone, so it keeps clear of the border.
+  longLabel: {
+    marginHorizontal: spacing.hairline,
+    textAlign: 'center',
   },
 });

@@ -1,7 +1,14 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -32,6 +39,8 @@ export function OnboardingHeader({
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const { language } = useLanguage();
+  const { fontScale } = useWindowDimensions();
   const steps = Array.from({ length: stepCount }, (_, index) => index + 1);
 
   return (
@@ -99,7 +108,7 @@ export function OnboardingHeader({
             ) : (
               <Text
                 numberOfLines={1}
-                adjustsFontSizeToFit
+                adjustsFontSizeToFit={language === 'bg' && fontScale > 1}
                 style={[styles.skipLabel, { color: palette.ink, fontFamily: fonts.bodySemiBold }]}
               >
                 {messages.onboarding.skip}

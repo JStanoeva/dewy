@@ -13,7 +13,6 @@ import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { OnboardingHeader } from '@/features/onboarding/components/OnboardingHeader';
 import { OnboardingProductRow } from '@/features/onboarding/components/OnboardingProductRow';
 import { onboardingProducts } from '@/features/onboarding/utils/firstRituals';
-import { categoryDetails } from '@/features/products/constants';
 import { useDeleteProduct } from '@/features/products/hooks/useProductMutations';
 import { useProducts } from '@/features/products/hooks/useProducts';
 import type { Product } from '@/features/products/types';
@@ -40,7 +39,7 @@ const removalLockMs = 700;
 export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { common, onboarding } = useMessages();
+  const { categories, common, onboarding } = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -171,9 +170,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
               <OnboardingProductRow
                 key={product.id}
                 product={product}
-                meta={[product.brand, categoryDetails[product.category].label]
-                  .filter(Boolean)
-                  .join(' · ')}
+                meta={[product.brand, categories[product.category]].filter(Boolean).join(' · ')}
                 accessory={
                   <Pressable
                     accessibilityRole="button"

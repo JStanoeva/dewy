@@ -7,6 +7,8 @@ import {
   restartsCount,
   usesPerWeek,
 } from '@/features/products/utils/usesLeft';
+import { bg } from '@/i18n/bg';
+import { en } from '@/i18n/en';
 
 describe('getStartingUses', () => {
   it('divides the ml in the bottle by the type’s typical dose', () => {
@@ -88,27 +90,37 @@ describe('usesPerWeek', () => {
 
 describe('amountFooter', () => {
   it('reads one ritual every day as 1 use a day, both as 2', () => {
-    expect(amountFooter(30, 42, 7)).toBe('30 ml · about 6 weeks at 1 use a day');
-    expect(amountFooter(30, 42, 14)).toBe('30 ml · about 3 weeks at 2 uses a day');
+    expect(amountFooter(30, 42, 7, en)).toBe('30 ml · about 6 weeks at 1 use a day');
+    expect(amountFooter(30, 42, 14, en)).toBe('30 ml · about 3 weeks at 2 uses a day');
   });
 
   it('counts uses a week on the days it is really used', () => {
-    expect(amountFooter(100, 25, 2)).toBe('100 ml · about 13 weeks at 2 uses a week');
-    expect(amountFooter(50, 3, 1)).toBe('50 ml · about 3 weeks at 1 use a week');
+    expect(amountFooter(100, 25, 2, en)).toBe('100 ml · about 13 weeks at 2 uses a week');
+    expect(amountFooter(50, 3, 1, en)).toBe('50 ml · about 3 weeks at 1 use a week');
   });
 
   it('switches from days to weeks at 14 days and to months at 91', () => {
-    expect(amountFooter(30, 1, 14)).toBe('30 ml · about 1 day at 2 uses a day');
-    expect(amountFooter(30, 13, 7)).toBe('30 ml · about 13 days at 1 use a day');
-    expect(amountFooter(30, 14, 7)).toBe('30 ml · about 2 weeks at 1 use a day');
-    expect(amountFooter(30, 90, 7)).toBe('30 ml · about 13 weeks at 1 use a day');
-    expect(amountFooter(30, 91, 7)).toBe('30 ml · about 3 months at 1 use a day');
-    expect(amountFooter(200, 200, 2)).toBe('200 ml · about 23 months at 2 uses a week');
+    expect(amountFooter(30, 1, 14, en)).toBe('30 ml · about 1 day at 2 uses a day');
+    expect(amountFooter(30, 13, 7, en)).toBe('30 ml · about 13 days at 1 use a day');
+    expect(amountFooter(30, 14, 7, en)).toBe('30 ml · about 2 weeks at 1 use a day');
+    expect(amountFooter(30, 90, 7, en)).toBe('30 ml · about 13 weeks at 1 use a day');
+    expect(amountFooter(30, 91, 7, en)).toBe('30 ml · about 3 months at 1 use a day');
+    expect(amountFooter(200, 200, 2, en)).toBe('200 ml · about 23 months at 2 uses a week');
   });
 
   it('shows just the size in no ritual or when nothing is left', () => {
-    expect(amountFooter(30, 42, 0)).toBe('30 ml');
-    expect(amountFooter(30, 0, 7)).toBe('30 ml');
+    expect(amountFooter(30, 42, 0, en)).toBe('30 ml');
+    expect(amountFooter(30, 0, 7, en)).toBe('30 ml');
+  });
+
+  it('reads the same way in Bulgarian', () => {
+    expect(amountFooter(30, 42, 7, bg)).toBe(
+      '30\u00A0мл · около 6\u00A0седмици при 1\u00A0употреба на ден',
+    );
+    expect(amountFooter(50, 3, 2, bg)).toBe(
+      '50\u00A0мл · около 11\u00A0дни при 2\u00A0употреби на седмица',
+    );
+    expect(amountFooter(30, 42, 0, bg)).toBe('30\u00A0мл');
   });
 });
 

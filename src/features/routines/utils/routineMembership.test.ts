@@ -1,8 +1,4 @@
-import {
-  describeRoutines,
-  routineMemberships,
-  routineTag,
-} from '@/features/routines/utils/routineMembership';
+import { routineMemberships, routinesOf } from '@/features/routines/utils/routineMembership';
 
 // The list order the service returns: position within each period, both periods mixed.
 const steps = [
@@ -39,30 +35,18 @@ describe('routineMemberships', () => {
   });
 });
 
-describe('routineTag', () => {
-  it('reads AM, PM or AM · PM', () => {
-    expect(routineTag(['morning'])).toBe('AM');
-    expect(routineTag(['evening'])).toBe('PM');
-    expect(routineTag(['morning', 'evening'])).toBe('AM · PM');
+describe('routinesOf', () => {
+  it('names the one routine a product is in', () => {
+    expect(routinesOf(['morning'])).toBe('morning');
+    expect(routinesOf(['evening'])).toBe('evening');
   });
 
-  it('always puts AM first', () => {
-    expect(routineTag(['evening', 'morning'])).toBe('AM · PM');
-  });
-
-  it('is null for a product in no routine', () => {
-    expect(routineTag([])).toBeNull();
-  });
-});
-
-describe('describeRoutines', () => {
-  it('names one or both routines for TalkBack', () => {
-    expect(describeRoutines(['morning'])).toBe('in your morning routine');
-    expect(describeRoutines(['evening'])).toBe('in your evening routine');
-    expect(describeRoutines(['evening', 'morning'])).toBe('in your morning and evening routines');
+  it('is both in either order', () => {
+    expect(routinesOf(['morning', 'evening'])).toBe('both');
+    expect(routinesOf(['evening', 'morning'])).toBe('both');
   });
 
   it('is null for a product in no routine', () => {
-    expect(describeRoutines([])).toBeNull();
+    expect(routinesOf([])).toBeNull();
   });
 });
