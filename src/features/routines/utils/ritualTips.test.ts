@@ -84,7 +84,6 @@ describe('getRitualTips', () => {
       ruleId: 'retinoid-acids',
       productId: 'retinol',
       productName: 'retinol name',
-      text: 'Skip exfoliating acids tonight',
     });
   });
 
@@ -97,18 +96,15 @@ describe('getRitualTips', () => {
 
     it('gives Monday morning the SPF pairing first, then the retinoid clash', () => {
       const tips = getRitualTips(steps, { period: 'morning', weekday: 1 });
-      expect(tips.map((tip) => [tip.productName, tip.text])).toEqual([
-        ['vitc name', 'Follow with SPF, they protect better together'],
-        ['vitc name', 'Keep it for mornings and your retinoid for nights'],
+      expect(tips.map((tip) => [tip.productName, tip.ruleId])).toEqual([
+        ['vitc name', 'vitc-spf'],
+        ['vitc name', 'vitc-retinoid'],
       ]);
     });
 
     it('gives the evening the acids clash first, then the SPF pairing', () => {
       const tips = getRitualTips(steps, { period: 'evening', weekday: 4 });
-      expect(tips.map((tip) => tip.text)).toEqual([
-        'Skip exfoliating acids tonight',
-        'Wear SPF tomorrow morning',
-      ]);
+      expect(tips.map((tip) => tip.ruleId)).toEqual(['retinoid-acids', 'night-spf']);
     });
   });
 

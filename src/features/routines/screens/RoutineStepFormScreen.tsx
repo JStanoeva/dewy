@@ -14,6 +14,7 @@ import { FieldError } from '@/components/FieldError';
 import { FormHeader, formHeaderBottom } from '@/components/FormHeader';
 import { FormScrollView, type FormScrollViewHandle } from '@/components/FormScrollView';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { categoryDetails } from '@/features/products/constants';
 import { useProducts } from '@/features/products/hooks/useProducts';
@@ -90,6 +91,7 @@ type NewRoutineStepProps = {
 };
 
 function NewRoutineStep({ period, navigation }: NewRoutineStepProps) {
+  const messages = useMessages();
   const products = useProducts();
   const steps = useRoutineSteps();
   const pickable = products.data && steps.data ? pickableProducts(products.data, steps.data) : [];
@@ -120,21 +122,21 @@ function NewRoutineStep({ period, navigation }: NewRoutineStepProps) {
   if (products.data && steps.data) {
     body = products.data.some((product) => product.status === 'owned') ? (
       <EmptyState
-        title="Everything on your shelf is already in both rituals"
-        message="Add another product to your shelf first."
-        action={{ label: 'Add a product', onPress: addProduct }}
+        title={messages.stepForm.allUsed}
+        message={messages.stepForm.allUsedText}
+        action={{ label: messages.common.addProduct, onPress: addProduct }}
       />
     ) : (
       <EmptyState
-        title="Add a product first"
-        message="Routine steps use products you own, so start with your shelf."
-        action={{ label: 'Add a product', onPress: addProduct }}
+        title={messages.routines.noProducts}
+        message={messages.routines.noProductsText}
+        action={{ label: messages.common.addProduct, onPress: addProduct }}
       />
     );
   } else if (products.isLoadingError || steps.isLoadingError) {
     body = (
       <ErrorState
-        message="We couldn't load your shelf. Check your connection and try again."
+        message={messages.stepForm.shelfFailed}
         onRetry={retry}
         retrying={products.isFetching || steps.isFetching}
       />
@@ -145,7 +147,7 @@ function NewRoutineStep({ period, navigation }: NewRoutineStepProps) {
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title="New step" onClose={() => navigation.goBack()} />
+      <FormHeader title={messages.stepForm.newStep} onClose={() => navigation.goBack()} />
       <View style={styles.inset}>{body}</View>
     </Screen>
   );
@@ -158,6 +160,7 @@ type EditRoutineStepProps = {
 
 // The form reads its starting values once, so it mounts only after the step has loaded.
 function EditRoutineStep({ stepId, navigation }: EditRoutineStepProps) {
+  const messages = useMessages();
   const step = useRoutineStep(stepId);
 
   if (step.data) {
@@ -166,17 +169,17 @@ function EditRoutineStep({ stepId, navigation }: EditRoutineStepProps) {
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title="Edit step" onClose={() => navigation.goBack()} />
+      <FormHeader title={messages.stepForm.editStep} onClose={() => navigation.goBack()} />
       <View style={styles.inset}>
         {step.data === null ? (
           <EmptyState
-            title="This step is no longer in your routine"
-            message="It may have been removed."
-            action={{ label: 'Close', onPress: () => navigation.goBack() }}
+            title={messages.stepForm.stepGone}
+            message={messages.stepForm.stepGoneText}
+            action={{ label: messages.common.close, onPress: () => navigation.goBack() }}
           />
         ) : step.isError ? (
           <ErrorState
-            message="We couldn't load this step. Check your connection and try again."
+            message={messages.stepForm.loadFailed}
             onRetry={() => step.refetch()}
             retrying={step.isFetching}
           />
@@ -244,7 +247,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
   const saving = isSubmitting || addSteps.isSuccess || updateStep.isSuccess;
   const removing = removeStep.isPending || removeStep.isSuccess;
   const moveDisabled = moveStep.isPending || removing || saving;
-  const ritual = period === 'morning' ? 'Morning' : 'Evening';
+  const ritual = messages.ritualNames[period];
   // Numbered by place in the list, as Routines does; positions can have gaps.
   const ritualSteps = steps?.filter((item) => item.period === period) ?? [];
   const place = step ? ritualSteps.findIndex((item) => item.id === step.id) : -1;
@@ -256,10 +259,11 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
   // Kept from the tap while saving, so the rituals just saved don't lock as the editor closes.
   const locked = step ? [] : saving ? lockedAtSave : productPeriods(steps ?? [], productId);
   const counted = countedPeriods(ticked, locked);
+  const formErrors = messages.stepForm.errors;
   const ritualError = step
     ? undefined
     : (errors.periods?.message ??
-      (productId && counted.length === 0 ? 'Pick where this step goes.' : undefined));
+      (productId && counted.length === 0 ? formErrors.ritualMissing : undefined));
   // The product, ritual and day controls can't take focus, so a failed save repeats their error by the button.
   const footerError =
     errors.root?.server?.message ??
@@ -267,13 +271,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       ? (errors.productId?.message ?? ritualError ?? errors.weekdays?.message)
       : undefined);
   const addTitle =
-    counted.length === 2
-      ? 'Add to both rituals'
-      : counted[0] === 'morning'
-        ? 'Add to morning'
-        : counted[0] === 'evening'
-          ? 'Add to evening'
-          : 'Add to routine';
+    messages.stepForm.addTo[
+      counted.length === 2 ? 'both' : counted.length === 1 ? counted[0] : 'none'
+    ];
 
   // Reads the form's current days, so quick taps that land before a re-render all count.
   function setWeekdays(next: (current: number[]) => number[]) {
@@ -311,7 +311,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         saved = await updateStep.mutateAsync({ id: step.id, input: values });
       } catch {
         setError('root.server', {
-          message: "We couldn't save your changes. Check your connection and try again.",
+          message: formErrors.saveFailed,
         });
         return;
       }
@@ -334,7 +334,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       // A list that failed to reload can't name the ritual, so that case gets the connection message.
       if (nowIn.length === 1 && values.periods.includes(nowIn[0])) {
         setValue('lockedPeriods', nowIn);
-        setError('periods', { message: `It's already in your ${nowIn[0]} ritual now.` });
+        setError('periods', { message: formErrors.nowIn[nowIn[0]] });
         return;
       }
       if (nowIn.length === 2 || conflict === 'productGone') {
@@ -342,16 +342,13 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         setValue('productId', '');
         setValue('lockedPeriods', []);
         setError('productId', {
-          message:
-            conflict === 'productGone'
-              ? 'This product is no longer on your shelf.'
-              : 'This product is already in both rituals.',
+          message: conflict === 'productGone' ? formErrors.productGone : formErrors.nowInBoth,
         });
         formRef.current?.scrollToTop();
         return;
       }
       setError('root.server', {
-        message: "We couldn't add this step. Check your connection and try again.",
+        message: formErrors.addFailed,
       });
       return;
     }
@@ -400,7 +397,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       .catch(() => {
         // The inline error goes with this screen; the promise still settles, so a user who left still hears of it.
         if (!navigation.isFocused()) {
-          Alert.alert("Couldn't save the new order", 'Check your connection and try again.', [
+          Alert.alert(messages.routines.orderFailed, messages.common.checkConnection, [
             { text: messages.common.ok },
           ]);
         }
@@ -439,7 +436,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
       })
       .catch(() => {
         if (!shownInSheet) {
-          Alert.alert("Couldn't remove the step", 'Check your connection and try again.', [
+          Alert.alert(messages.routines.removeFailed, messages.common.checkConnection, [
             { text: messages.common.ok },
           ]);
         }
@@ -450,7 +447,10 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title={step ? 'Edit step' : 'New step'} onClose={() => navigation.goBack()} />
+      <FormHeader
+        title={step ? messages.stepForm.editStep : messages.stepForm.newStep}
+        onClose={() => navigation.goBack()}
+      />
 
       <FormScrollView
         ref={formRef}
@@ -460,9 +460,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         {step && title ? (
           <View style={styles.inset}>
             <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
-              {place >= 0
-                ? `${ritual} ritual · step ${place + 1} of ${ritualSteps.length}`
-                : `${ritual} ritual`}
+              {place >= 0 ? messages.stepForm.place(ritual, place + 1, ritualSteps.length) : ritual}
             </Text>
             <Text
               accessibilityRole="header"
@@ -484,10 +482,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
             accessibilityRole="header"
             style={[styles.inset, styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            Add to your{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
-              routine
-            </Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {messages.stepForm.title}
+            </MarkedText>
           </Text>
         )}
 
@@ -509,9 +506,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
               </View>
             ) : null}
             {moveStep.isError ? (
-              <FieldError style={styles.moveError}>
-                We couldn&apos;t move this step. Try again.
-              </FieldError>
+              <FieldError style={styles.moveError}>{formErrors.moveFailed}</FieldError>
             ) : null}
           </View>
         ) : null}
@@ -519,7 +514,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         {step ? null : (
           <View style={styles.inset}>
             <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-              Product
+              {messages.stepForm.product}
             </Text>
             {errors.productId ? (
               <FieldError style={styles.productError}>{errors.productId.message}</FieldError>
@@ -586,7 +581,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                   <Text
                     style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
                   >
-                    Time
+                    {messages.stepForm.time}
                   </Text>
                   <Text
                     style={[
@@ -594,15 +589,15 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                       { color: palette.text, fontFamily: fonts.bodySemiBold },
                     ]}
                   >
-                    {formatDuration(field.value)}
+                    {formatDuration(field.value, messages)}
                   </Text>
                 </View>
                 {/* TalkBack gets one stop per swipe and hears "45 sec", where the slider itself says a percent. */}
                 <View
                   accessible
                   accessibilityRole="adjustable"
-                  accessibilityLabel="Time"
-                  accessibilityValue={{ text: formatDuration(field.value) }}
+                  accessibilityLabel={messages.stepForm.time}
+                  accessibilityValue={{ text: formatDuration(field.value, messages) }}
                   accessibilityState={{ disabled: saving }}
                   accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
                   onAccessibilityAction={(event) => {
@@ -637,12 +632,12 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                   <Text
                     style={[styles.sliderEnd, { color: palette.textMuted, fontFamily: fonts.body }]}
                   >
-                    {formatDuration(durationStops[0])}
+                    {formatDuration(durationStops[0], messages)}
                   </Text>
                   <Text
                     style={[styles.sliderEnd, { color: palette.textMuted, fontFamily: fonts.body }]}
                   >
-                    {formatDuration(durationStops[durationStops.length - 1])}
+                    {formatDuration(durationStops[durationStops.length - 1], messages)}
                   </Text>
                 </View>
               </View>
@@ -652,7 +647,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
 
         <View style={styles.inset}>
           <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-            Wait before the next step
+            {messages.stepForm.wait}
           </Text>
           <Controller
             control={control}
@@ -667,8 +662,8 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                       accessibilityRole="button"
                       accessibilityLabel={
                         minutes === null
-                          ? 'No wait'
-                          : `Wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`
+                          ? messages.stepForm.noWaitLabel
+                          : messages.stepForm.waitLabel(minutes)
                       }
                       accessibilityState={{ selected, disabled: saving }}
                       disabled={saving}
@@ -691,7 +686,9 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                           },
                         ]}
                       >
-                        {minutes === null ? 'None' : `${minutes} min`}
+                        {minutes === null
+                          ? messages.stepForm.noWait
+                          : messages.durations.minutes(minutes)}
                       </Text>
                     </Pressable>
                   );
@@ -705,7 +702,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
           <View style={styles.inset}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Remove step"
+              accessibilityLabel={messages.stepForm.removeStep}
               accessibilityState={{ disabled: saving || moveStep.isPending }}
               disabled={saving || moveStep.isPending}
               onPress={openRemove}
@@ -721,7 +718,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                   { color: palette.warning, fontFamily: fonts.bodySemiBold },
                 ]}
               >
-                Remove step
+                {messages.stepForm.removeStep}
               </Text>
             </Pressable>
           </View>
@@ -745,7 +742,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
         ) : null}
         <AppButton
           pinned
-          title={step ? 'Save changes' : addTitle}
+          title={step ? messages.common.saveChanges : addTitle}
           loading={saving}
           disabled={removing}
           onPress={submit}
@@ -776,10 +773,12 @@ type MoveButtonProps = {
 function MoveButton({ direction, disabled, onPress }: MoveButtonProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { stepForm } = useMessages();
+  const label = direction === 'up' ? stepForm.moveUp : stepForm.moveDown;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={direction === 'up' ? 'Move up' : 'Move down'}
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -794,7 +793,7 @@ function MoveButton({ direction, disabled, onPress }: MoveButtonProps) {
         color={palette.text}
       />
       <Text style={[styles.moveLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}>
-        {direction === 'up' ? 'Move up' : 'Move down'}
+        {label}
       </Text>
     </Pressable>
   );

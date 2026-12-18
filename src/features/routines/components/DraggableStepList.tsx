@@ -29,6 +29,7 @@ import {
   sameOrder,
   stackHeight,
 } from '@/features/routines/utils/dragOrder';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -283,6 +284,7 @@ function DraggableRow({
 }: DraggableRowProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const { tops, activeId, liftedId, dragTop } = drag;
   const id = step.id;
   const y = useSharedValue(0);
@@ -425,7 +427,7 @@ function DraggableRow({
                     { color: palette.onAccent, fontFamily: fonts.bodyBold },
                   ]}
                 >
-                  Remove
+                  {messages.routines.remove}
                 </Text>
               </View>
             </Animated.View>

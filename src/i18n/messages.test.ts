@@ -71,6 +71,38 @@ describe('counts', () => {
     ]);
   });
 
+  it('are plural in English for the steps and the waits too', () => {
+    expect(counts.map((count) => en.routines.meta(count, 5).split(' · ')[0])).toEqual([
+      '0 steps',
+      '1 step',
+      '2 steps',
+      '5 steps',
+      '21 steps',
+    ]);
+    expect([1, 2, 5, 21].map(en.stepForm.waitLabel)).toEqual([
+      'Wait 1 minute',
+      'Wait 2 minutes',
+      'Wait 5 minutes',
+      'Wait 21 minutes',
+    ]);
+  });
+
+  it('are plural in Bulgarian for the steps and the waits too', () => {
+    expect(counts.map((count) => bg.routines.meta(count, 5).split(' · ')[0])).toEqual([
+      '0 стъпки',
+      '1 стъпка',
+      '2 стъпки',
+      '5 стъпки',
+      '21 стъпки',
+    ]);
+    expect([1, 2, 5, 21].map(bg.stepForm.waitLabel)).toEqual([
+      'Изчакване 1 минута',
+      'Изчакване 2 минути',
+      'Изчакване 5 минути',
+      'Изчакване 21 минути',
+    ]);
+  });
+
   it('are plural in Bulgarian for everything but 1, 21 included', () => {
     expect(counts.map(bg.durations.days)).toEqual(['0 дни', '1 ден', '2 дни', '5 дни', '21 дни']);
     expect(counts.map(bg.durations.weeks)).toEqual([

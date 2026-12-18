@@ -22,8 +22,8 @@ export function buildWeekStrip(
     // The filled dot's label, and the empty ring's when only some days have extra steps.
     legend:
       extraSteps.length === 0
-        ? { filled: `Same steps every ${period}`, basic: null }
-        : { filled: 'Extra steps', basic: period === 'morning' ? 'Basic morning' : 'Basic night' },
+        ? { filled: messages.schedule.sameSteps[period], basic: null }
+        : { filled: messages.schedule.extraSteps, basic: messages.schedule.basicSteps[period] },
     days: messages.dates.weekdayLetters.map((letter, index) => {
       const weekday = index + 1;
       return {
@@ -42,26 +42,27 @@ export function buildWeekStrip(
 export function formatWeekdays(weekdays: readonly number[], messages: Messages): string {
   const days = scheduledDays(weekdays);
   if (days.length === 7) {
-    return 'Daily';
+    return messages.schedule.everyDay;
   }
   if (days.join() === '1,2,3,4,5') {
-    return 'Weekdays';
+    return messages.schedule.weekdays;
   }
   if (days.join() === '6,7') {
-    return 'Weekends';
+    return messages.schedule.weekends;
   }
   return days.map((weekday) => messages.dates.weekdayChips[weekday - 1]).join(' · ');
 }
 
 // The same schedule in words for TalkBack: "every day", "Monday, Wednesday and Friday".
 export function describeWeekdays(weekdays: readonly number[], messages: Messages): string {
+  const { inWords } = messages.schedule;
   const days = scheduledDays(weekdays);
   if (days.length === 7) {
-    return 'every day';
+    return inWords.everyDay;
   }
   const names = days.map((weekday) => messages.dates.weekdays[weekday - 1]);
-  const last = names.pop();
-  return names.length === 0 ? `${last}` : `${names.join(', ')} and ${last}`;
+  const last = names.pop() ?? '';
+  return names.length === 0 ? last : inWords.and(names.join(', '), last);
 }
 
 // The routine's time in whole minutes, rounded up; a wait only counts when another step follows it.
@@ -78,8 +79,7 @@ export function routineMinutes(
 
 export function routineMeta(
   steps: readonly Pick<RoutineStep, 'durationSeconds' | 'waitMinutes'>[],
+  messages: Messages,
 ): string {
-  const count = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`;
-  // No-break spaces keep "about 1 min" together when a narrow line wraps.
-  return `${count} · about\u00A0${routineMinutes(steps)}\u00A0min`;
+  return messages.routines.meta(steps.length, routineMinutes(steps));
 }

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { categoryDetails } from '@/features/products/constants';
 import { StepTile } from '@/features/routines/components/StepTile';
 import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -30,7 +30,7 @@ export function stepTileCenter(withHandle: boolean) {
   return (withHandle ? spacing.hairline + dragHandleWidth : spacing.sm) + tileSize / 2;
 }
 
-// The step card Today and Routines share; one-line texts keep every card the same height.
+// The step card Today and Routines share; one-line texts keep the cards about the same height.
 export function StepCard({
   step,
   number,
@@ -41,7 +41,7 @@ export function StepCard({
 }: StepCardProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const kind = categoryDetails[step.product.category].stepKind;
+  const messages = useMessages();
 
   return (
     <View
@@ -61,11 +61,13 @@ export function StepCard({
         />
       </View>
       <View style={styles.text}>
+        {/* A long kind such as "Стъпка 2 · Ексфолиране" shrinks to fit at a larger font size. */}
         <Text
           numberOfLines={1}
+          adjustsFontSizeToFit
           style={[styles.kind, { color: palette.stepLabel, fontFamily: fonts.bodyBold }]}
         >
-          Step {number} · {kind}
+          {messages.steps.number(number)} · {messages.steps.kinds[step.product.category]}
         </Text>
         {/* Android draws the line-through only when the text mounts with it, so a tick remounts the name. */}
         <Text
@@ -84,7 +86,7 @@ export function StepCard({
         </Text>
         <View style={styles.timeRow}>
           <Text style={[styles.meta, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            {formatDuration(step.durationSeconds)}
+            {formatDuration(step.durationSeconds, messages)}
           </Text>
           {timeAccessory}
         </View>

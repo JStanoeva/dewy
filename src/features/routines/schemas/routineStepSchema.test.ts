@@ -4,6 +4,8 @@ import {
   type RoutineStepFormValues,
 } from '@/features/routines/schemas/routineStepSchema';
 import type { RoutineStep } from '@/features/routines/types';
+import { bg } from '@/i18n/bg';
+import { setCurrentMessages } from '@/i18n/messages';
 
 const valid: RoutineStepFormValues = {
   productId: 'product-1',
@@ -108,6 +110,20 @@ describe('routineStepFormSchema', () => {
       productId: 'Pick a product',
       periods: 'Pick where this step goes.',
       weekdays: 'Pick at least one day',
+    });
+  });
+});
+
+describe('after a switch to Bulgarian', () => {
+  beforeEach(() => setCurrentMessages('bg'));
+  afterEach(() => setCurrentMessages('en'));
+
+  it('gives every error in Bulgarian, though the schema was built in English', () => {
+    const { errors } = bg.stepForm;
+    expect(errorsFor({ productId: '', periods: [], weekdays: [] })).toEqual({
+      productId: errors.productMissing,
+      periods: errors.ritualMissing,
+      weekdays: errors.daysMissing,
     });
   });
 });

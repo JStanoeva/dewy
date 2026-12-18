@@ -1,23 +1,25 @@
 import type { Active } from '@/features/products/constants';
 import type { RoutineStep } from '@/features/routines/types';
+import type { Messages } from '@/i18n/en';
 import type { Period } from '@/theme/period';
 
 export type RitualTipKind = 'clash' | 'pair';
+
+// Each rule's words are in the dictionaries, under its id.
+export type RitualTipRuleId = keyof Messages['ritualTips'];
 
 export type RitualTip = {
   // `ruleId:productId`, the same on every day, so a fold can remember it.
   id: string;
   kind: RitualTipKind;
-  ruleId: string;
+  ruleId: RitualTipRuleId;
   productId: string;
   productName: string;
-  text: string;
 };
 
 type TipRule = {
-  id: string;
+  id: RitualTipRuleId;
   kind: RitualTipKind;
-  text: string;
   // Whether this ritual step's product gets the tip, given every step of both rituals.
   applies: (step: RoutineStep, steps: readonly RoutineStep[]) => boolean;
 };
@@ -36,7 +38,6 @@ const rules: TipRule[] = [
   {
     id: 'vitc-spf',
     kind: 'pair',
-    text: 'Follow with SPF, they protect better together',
     applies: (step, steps) =>
       step.period === 'morning' &&
       has(step, 'vitc') &&
@@ -50,37 +51,31 @@ const rules: TipRule[] = [
   {
     id: 'retinoid-acids',
     kind: 'clash',
-    text: 'Skip exfoliating acids tonight',
     applies: (step) => has(step, 'retinoid'),
   },
   {
     id: 'retinoid-bpo',
     kind: 'clash',
-    text: 'Use benzoyl peroxide in the morning and the retinoid at night',
     applies: (step, steps) => has(step, 'retinoid') && otherHas(step, steps, 'bpo'),
   },
   {
     id: 'vitc-retinoid',
     kind: 'clash',
-    text: 'Keep it for mornings and your retinoid for nights',
     applies: (step, steps) => has(step, 'vitc') && otherHas(step, steps, 'retinoid'),
   },
   {
     id: 'vitc-bpo',
     kind: 'clash',
-    text: 'Benzoyl peroxide can weaken vitamin C, so split them AM and PM',
     applies: (step, steps) => has(step, 'vitc') && otherHas(step, steps, 'bpo'),
   },
   {
     id: 'vitc-acids',
     kind: 'clash',
-    text: 'Both are acidic, so alternate days if your skin feels tingly',
     applies: (step, steps) => has(step, 'vitc') && otherHas(step, steps, 'acids'),
   },
   {
     id: 'night-spf',
     kind: 'pair',
-    text: 'Wear SPF tomorrow morning',
     applies: (step) => step.period === 'evening' && (has(step, 'retinoid') || has(step, 'acids')),
   },
 ];
@@ -94,7 +89,6 @@ function tipsFor(step: RoutineStep, steps: readonly RoutineStep[]): RitualTip[] 
       ruleId: rule.id,
       productId: step.productId,
       productName: step.product.name,
-      text: rule.text,
     }));
 }
 

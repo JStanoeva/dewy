@@ -134,22 +134,15 @@ export function useToggleCompletion(stepId: string, period: Period, productId: s
     },
     // Only this row flips back, and the dialog shows even if the row has left the screen.
     onError: (error, { stepId: id, localDate, wasDone }) => {
+      const { common, today } = messages();
       setDone(queryClient, id, localDate, wasDone);
       if (isStepGoneError(error)) {
         queryClient.invalidateQueries({ queryKey: ['routineSteps'], exact: true });
-        Alert.alert('This step is no longer in your routine.', undefined, [
-          { text: messages().common.ok },
-        ]);
+        Alert.alert(today.stepGone, undefined, [{ text: common.ok }]);
       } else if (isOutsideDayError(error)) {
-        Alert.alert(
-          "Couldn't save this step",
-          "Check your phone's date and time, then try again.",
-          [{ text: messages().common.ok }],
-        );
+        Alert.alert(today.saveFailed, today.checkClock, [{ text: common.ok }]);
       } else {
-        Alert.alert("Couldn't save this step", 'Check your connection and try again.', [
-          { text: messages().common.ok },
-        ]);
+        Alert.alert(today.saveFailed, common.checkConnection, [{ text: common.ok }]);
       }
     },
     // Refetches once the last tick has settled (this one still counts itself), so an early refetch can't undo a later tick.

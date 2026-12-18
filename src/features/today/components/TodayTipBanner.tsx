@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { RitualTip } from '@/features/routines/utils/ritualTips';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -9,12 +10,14 @@ import { fontSizes, radii, spacing } from '@/theme/tokens';
 export function TodayTipBanner({ tip }: { tip: RitualTip }) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View style={[bannerStyles.banner, { backgroundColor: palette.bannerBg }]}>
       <TipInfoIcon />
       <Text style={[bannerStyles.text, { color: palette.bannerText, fontFamily: fonts.body }]}>
-        <Text style={{ fontFamily: fonts.bodyBold }}>{tip.productName}</Text> — {tip.text}
+        <Text style={{ fontFamily: fonts.bodyBold }}>{tip.productName}</Text> —{' '}
+        {messages.ritualTips[tip.ruleId]}
       </Text>
     </View>
   );

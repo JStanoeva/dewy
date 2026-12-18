@@ -24,6 +24,7 @@ import Svg, { Path } from 'react-native-svg';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { useProducts } from '@/features/products/hooks/useProducts';
@@ -51,11 +52,6 @@ type RoutinesScreenProps = CompositeScreenProps<
   NativeStackScreenProps<RootStackParamList>
 >;
 
-const periodOptions = [
-  { value: 'morning', label: 'Morning' },
-  { value: 'evening', label: 'Evening' },
-] as const;
-
 const undoMillis = 5000;
 // Room under the list for the Undo bar, so it never covers the last step or the add button.
 const undoBarRoom = 72;
@@ -64,6 +60,10 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const periodOptions = [
+    { value: 'morning', label: messages.periods.morning },
+    { value: 'evening', label: messages.periods.evening },
+  ] as const;
   const { ritualPeriod } = useRitualPeriod();
   const insets = useSafeAreaInsets();
   const steps = useRoutineSteps();
@@ -124,7 +124,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
       () => showAgain(step.id),
       () => {
         showAgain(step.id);
-        Alert.alert("Couldn't remove the step", 'Check your connection and try again.', [
+        Alert.alert(messages.routines.removeFailed, messages.common.checkConnection, [
           { text: messages.common.ok },
         ]);
       },
@@ -135,7 +135,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
     commitRemoval();
     setHiddenIds((ids) => [...ids, step.id]);
     offerUndo(step);
-    AccessibilityInfo.announceForAccessibility(`${step.product.name} removed`);
+    AccessibilityInfo.announceForAccessibility(messages.routines.productRemoved(step.product.name));
   }
 
   function undo() {
@@ -214,7 +214,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
       { period, stepIds },
       {
         onError: () =>
-          Alert.alert("Couldn't save the new order", 'Check your connection and try again.', [
+          Alert.alert(messages.routines.orderFailed, messages.common.checkConnection, [
             { text: messages.common.ok },
           ]),
       },
@@ -236,12 +236,13 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
         accessibilityRole="header"
         style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
       >
-        Your{' '}
-        <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>rituals</Text>
+        <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+          {messages.routines.title}
+        </MarkedText>
       </Text>
       {loaded && hasSteps ? (
         <Text style={[styles.subtitle, { color: palette.textMuted, fontFamily: fonts.body }]}>
-          Drag to reorder · tap a step to edit
+          {messages.routines.hint}
         </Text>
       ) : null}
       {loaded ? (
@@ -259,10 +260,10 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
               accessibilityRole="header"
               style={[styles.ritualTitle, { color: palette.text, fontFamily: fonts.display }]}
             >
-              {period === 'morning' ? 'Morning ritual' : 'Evening ritual'}
+              {messages.ritualNames[period]}
             </Text>
             <Text style={[styles.meta, { color: palette.textMuted, fontFamily: fonts.body }]}>
-              {routineMeta(periodSteps)}
+              {routineMeta(periodSteps, messages)}
             </Text>
           </View>
         </>
@@ -326,7 +327,7 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
                     { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
                   ]}
                 >
-                  Add a step from your shelf
+                  {messages.routines.addFromShelf}
                 </Text>
               </Pressable>
             }
@@ -334,23 +335,23 @@ export function RoutinesScreen({ navigation, route }: RoutinesScreenProps) {
         ) : loaded ? (
           hasOwnedProducts ? (
             <EmptyState
-              title="Add your first step"
-              message={`Pick a product from your shelf to start your ${period} ritual.`}
-              action={{ label: 'Add a step', onPress: addStep }}
+              title={messages.routines.firstStep}
+              message={messages.routines.firstStepText[period]}
+              action={{ label: messages.routines.addStep, onPress: addStep }}
             />
           ) : (
             <EmptyState
-              title="Add a product first"
-              message="Routine steps use products you own, so start with your shelf."
+              title={messages.routines.noProducts}
+              message={messages.routines.noProductsText}
               action={{
-                label: 'Add a product',
+                label: messages.common.addProduct,
                 onPress: () => navigation.navigate('ProductForm', { status: 'owned' }),
               }}
             />
           )
         ) : steps.isLoadingError || products.isLoadingError ? (
           <ErrorState
-            message="We couldn't load your rituals. Check your connection and try again."
+            message={messages.routines.loadFailed}
             onRetry={retry}
             retrying={steps.isFetching || products.isFetching}
           />

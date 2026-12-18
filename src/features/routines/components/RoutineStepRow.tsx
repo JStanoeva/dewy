@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { categoryDetails } from '@/features/products/constants';
 import { StepCard, stepTileCenter } from '@/features/routines/components/StepCard';
 import type { RoutineStep } from '@/features/routines/types';
 import { formatDuration } from '@/features/routines/utils/stepOptions';
@@ -45,12 +44,12 @@ export function RoutineStepRow({
   const daily = isDaily(step.weekdays);
   const waitMinutes = showWait ? step.waitMinutes : null;
   const accessibilityLabel = [
-    `Step ${number}`,
-    categoryDetails[step.product.category].stepKind,
+    messages.steps.number(number),
+    messages.steps.kinds[step.product.category],
     step.product.name,
-    formatDuration(step.durationSeconds),
+    formatDuration(step.durationSeconds, messages),
     describeWeekdays(step.weekdays, messages),
-    waitMinutes ? `then wait ${waitMinutes} min` : null,
+    waitMinutes ? messages.routines.thenWait(waitMinutes) : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -59,7 +58,7 @@ export function RoutineStepRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint="Edit this step"
+      accessibilityHint={messages.routines.editStep}
       onPress={onPress}
       style={({ pressed }) => [styles.container, { opacity: pressed ? 0.7 : 1 }]}
     >
@@ -129,7 +128,7 @@ export function RoutineStepRow({
                 { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
               ]}
             >
-              Wait {waitMinutes} min before the next step
+              {messages.routines.waitBeforeNext(waitMinutes)}
             </Text>
           </View>
         </Animated.View>

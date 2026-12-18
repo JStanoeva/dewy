@@ -2,6 +2,7 @@ import { categories } from '@/features/products/constants';
 import type { Product } from '@/features/products/types';
 import type { RoutineStep } from '@/features/routines/types';
 import { ritualOrder, routineMemberships } from '@/features/routines/utils/routineMembership';
+import type { Messages } from '@/i18n/en';
 import type { Period } from '@/theme/period';
 
 // 5-second steps up to a minute, then whole minutes up to 10, so every stop reads exactly.
@@ -26,8 +27,8 @@ export function nearestDurationStop(seconds: number): number {
 }
 
 // "45 sec" under a minute, otherwise whole minutes: "2 min".
-export function formatDuration(seconds: number): string {
-  return seconds < 60 ? `${seconds} sec` : `${Math.round(seconds / 60)} min`;
+export function formatDuration(seconds: number, { durations }: Messages): string {
+  return seconds < 60 ? durations.seconds(seconds) : durations.minutes(Math.round(seconds / 60));
 }
 
 // The offered waits, plus a stored one that isn't among them, so it still shows as ticked.

@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { categoryDetails } from '@/features/products/constants';
 import type { Product } from '@/features/products/types';
 import { nameHyphenation } from '@/features/products/utils/productLabels';
 import { StepTile } from '@/features/routines/components/StepTile';
 import { TickCircle } from '@/features/routines/components/TickCircle';
 import type { PickableProduct } from '@/features/routines/utils/stepOptions';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
@@ -21,12 +21,13 @@ type ProductPickerProps = {
 export function ProductPicker({ products, value, onChange, disabled }: ProductPickerProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View accessibilityRole="radiogroup" style={styles.list}>
       {products.map(({ product, periods }) => {
         const checked = product.id === value;
-        const meta = [categoryDetails[product.category].stepKind, product.brand]
+        const meta = [messages.steps.kinds[product.category], product.brand]
           .filter(Boolean)
           .join(' · ');
         const inOne = periods.length === 1 ? periods[0] : null;
@@ -36,7 +37,7 @@ export function ProductPicker({ products, value, onChange, disabled }: ProductPi
             accessibilityRole="radio"
             accessibilityLabel={
               inOne
-                ? `${product.name}, ${meta}, already in your ${inOne} ritual`
+                ? `${product.name}, ${meta}, ${messages.stepForm.alreadyIn[inOne]}`
                 : `${product.name}, ${meta}`
             }
             accessibilityState={{ checked, disabled }}
@@ -81,7 +82,7 @@ export function ProductPicker({ products, value, onChange, disabled }: ProductPi
                   },
                 ]}
               >
-                {inOne === 'morning' ? 'In AM' : 'In PM'}
+                {messages.stepForm.inTag[inOne]}
               </Text>
             ) : null}
             <TickCircle checked={checked} />

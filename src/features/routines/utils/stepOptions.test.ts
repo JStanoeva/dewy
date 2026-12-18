@@ -11,6 +11,8 @@ import {
   productPeriods,
   waitChoices,
 } from '@/features/routines/utils/stepOptions';
+import { bg } from '@/i18n/bg';
+import { en } from '@/i18n/en';
 
 function product(overrides: Partial<Product>): Product {
   return {
@@ -50,7 +52,7 @@ describe('durationStops', () => {
   });
 
   it('formats every stop exactly', () => {
-    expect(durationStops.map(formatDuration)).toEqual([
+    expect(durationStops.map((seconds) => formatDuration(seconds, en))).toEqual([
       '10 sec',
       '15 sec',
       '20 sec',
@@ -93,9 +95,14 @@ describe('nearestDurationStop', () => {
 
 describe('formatDuration', () => {
   it('rounds to whole minutes from a minute on', () => {
-    expect(formatDuration(59)).toBe('59 sec');
-    expect(formatDuration(90)).toBe('2 min');
-    expect(formatDuration(900)).toBe('15 min');
+    expect(formatDuration(59, en)).toBe('59 sec');
+    expect(formatDuration(90, en)).toBe('2 min');
+    expect(formatDuration(900, en)).toBe('15 min');
+  });
+
+  it('abbreviates in Bulgarian too, the number and its unit kept together', () => {
+    expect(formatDuration(45, bg)).toBe('45\u00A0сек.');
+    expect(formatDuration(60, bg)).toBe('1\u00A0мин.');
   });
 });
 

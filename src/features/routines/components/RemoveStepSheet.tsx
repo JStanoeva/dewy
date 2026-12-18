@@ -10,7 +10,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MarkedText } from '@/components/MarkedText';
 import { useModalSettled } from '@/hooks/useModalSettled';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import type { Period } from '@/theme/period';
@@ -36,6 +38,7 @@ export function RemoveStepSheet({
 }: RemoveStepSheetProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { settled, onRootLayout } = useModalSettled();
   const titleRef = useRef<ComponentRef<typeof Text>>(null);
@@ -58,7 +61,7 @@ export function RemoveStepSheet({
       <View style={styles.root} onLayout={onRootLayout}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={messages.common.close}
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: palette.scrim }]}
         />
@@ -76,12 +79,13 @@ export function RemoveStepSheet({
             accessibilityRole="header"
             style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            Remove this{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>step?</Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {messages.stepForm.removeTitle}
+            </MarkedText>
           </Text>
           <Text style={[styles.message, { color: palette.textMuted, fontFamily: fonts.body }]}>
             <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>{productName}</Text>{' '}
-            comes out of your {period} ritual. It stays on your shelf.
+            {messages.stepForm.removeText[period]}
           </Text>
           {failed ? (
             <Text
@@ -89,13 +93,13 @@ export function RemoveStepSheet({
               accessibilityLiveRegion="polite"
               style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
             >
-              We couldn&apos;t remove this step. Check your connection and try again.
+              {messages.stepForm.errors.removeFailed}
             </Text>
           ) : null}
           <View style={styles.buttons}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Remove step"
+              accessibilityLabel={messages.stepForm.removeStep}
               accessibilityState={{ disabled: removing, busy: removing }}
               disabled={removing}
               onPress={onRemove}
@@ -113,7 +117,7 @@ export function RemoveStepSheet({
                     { color: palette.onPrimary, fontFamily: fonts.bodyBold },
                   ]}
                 >
-                  Remove step
+                  {messages.stepForm.removeStep}
                 </Text>
               )}
             </Pressable>
@@ -131,7 +135,7 @@ export function RemoveStepSheet({
                   { color: palette.text, fontFamily: fonts.bodySemiBold },
                 ]}
               >
-                Cancel
+                {messages.common.cancel}
               </Text>
             </Pressable>
           </View>

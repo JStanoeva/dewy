@@ -110,9 +110,9 @@ describe('buildTodayRoutine', () => {
       'night-spf:product-acid-toner',
     ]);
     // The morning vitamin C clashes with the evening ritual's products, whatever their days.
-    expect(buildTodayRoutine(steps, [], 'morning', tuesday).tips.map((tip) => tip.text)).toEqual([
-      'Keep it for mornings and your retinoid for nights',
-      'Both are acidic, so alternate days if your skin feels tingly',
+    expect(buildTodayRoutine(steps, [], 'morning', tuesday).tips.map((tip) => tip.ruleId)).toEqual([
+      'vitc-retinoid',
+      'vitc-acids',
     ]);
   });
 

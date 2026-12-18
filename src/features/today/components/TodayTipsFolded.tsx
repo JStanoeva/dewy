@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { Pressable, StyleSheet, Text, type ViewInstance } from 'react-native';
 
 import { bannerStyles, TipInfoIcon } from '@/features/today/components/TodayTipBanner';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget } from '@/theme/tokens';
@@ -16,12 +17,13 @@ type TodayTipsFoldedProps = {
 export function TodayTipsFolded({ count, onShow, ref }: TodayTipsFoldedProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <Pressable
       ref={ref}
       accessibilityRole="button"
-      accessibilityLabel={`${count} tips for today, show`}
+      accessibilityLabel={messages.today.showTipsLabel(count)}
       accessibilityState={{ expanded: false }}
       onPress={onShow}
       style={({ pressed }) => [
@@ -32,10 +34,10 @@ export function TodayTipsFolded({ count, onShow, ref }: TodayTipsFoldedProps) {
     >
       <TipInfoIcon />
       <Text style={[bannerStyles.text, { color: palette.bannerText, fontFamily: fonts.body }]}>
-        {count} tips for today
+        {messages.today.tipCount(count)}
       </Text>
       <Text style={[styles.show, { color: palette.bannerText, fontFamily: fonts.bodySemiBold }]}>
-        Show
+        {messages.today.showTips}
       </Text>
     </Pressable>
   );

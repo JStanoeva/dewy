@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { useMessages } from '@/i18n/useMessages';
 import { FAB_OVERHANG } from '@/navigation/DewyTabBar';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -15,6 +16,7 @@ type UndoBarProps = {
 export function UndoBar({ productName, onUndo }: UndoBarProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <Animated.View
@@ -22,7 +24,11 @@ export function UndoBar({ productName, onUndo }: UndoBarProps) {
       exiting={FadeOut.duration(150)}
       style={[styles.bar, { backgroundColor: palette.ink }]}
     >
-      <View accessible accessibilityLabel={`${productName} removed`} style={styles.message}>
+      <View
+        accessible
+        accessibilityLabel={messages.routines.productRemoved(productName)}
+        style={styles.message}
+      >
         <Text
           numberOfLines={1}
           style={[styles.name, { color: palette.background, fontFamily: fonts.bodySemiBold }]}
@@ -30,17 +36,17 @@ export function UndoBar({ productName, onUndo }: UndoBarProps) {
           {productName}
         </Text>
         <Text style={[styles.text, { color: palette.background, fontFamily: fonts.body }]}>
-          removed
+          {messages.routines.removed}
         </Text>
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Undo removing ${productName}`}
+        accessibilityLabel={messages.routines.undoRemoving(productName)}
         onPress={onUndo}
         style={({ pressed }) => [styles.undo, { opacity: pressed ? 0.6 : 1 }]}
       >
         <Text style={[styles.undoLabel, { color: palette.inkAccent, fontFamily: fonts.bodyBold }]}>
-          Undo
+          {messages.routines.undo}
         </Text>
       </Pressable>
     </Animated.View>

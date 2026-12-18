@@ -46,6 +46,7 @@ export function ritualSummary(
       durationSeconds: categoryDetails[product.category].defaultDurationSeconds,
       waitMinutes: null,
     })),
+    messages,
   );
 }
 

@@ -108,6 +108,12 @@ describe('the weekdays in Bulgarian', () => {
     expect(strip.days.map((day) => day.letter)).toEqual(['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд']);
     expect(formatWeekdays([5, 1, 3], bg)).toBe('пн · ср · пт');
   });
+
+  it('reads the schedule in words', () => {
+    expect(describeWeekdays(daily, bg)).toBe('всеки ден');
+    expect(describeWeekdays([2], bg)).toBe('вторник');
+    expect(describeWeekdays([5, 1, 3], bg)).toBe('понеделник, сряда и петък');
+  });
 });
 
 describe('routineMinutes', () => {
@@ -138,19 +144,22 @@ describe('routineMinutes', () => {
 
 describe('routineMeta', () => {
   it('uses the singular for one step', () => {
-    expect(routineMeta([{ durationSeconds: 600, waitMinutes: null }])).toBe(
+    expect(routineMeta([{ durationSeconds: 600, waitMinutes: null }], en)).toBe(
       '1 step · about\u00A010\u00A0min',
     );
   });
 
   it('adds the steps and the waits between them', () => {
     expect(
-      routineMeta([
-        { durationSeconds: 60, waitMinutes: null },
-        { durationSeconds: 60, waitMinutes: null },
-        { durationSeconds: 60, waitMinutes: 10 },
-        { durationSeconds: 45, waitMinutes: null },
-      ]),
+      routineMeta(
+        [
+          { durationSeconds: 60, waitMinutes: null },
+          { durationSeconds: 60, waitMinutes: null },
+          { durationSeconds: 60, waitMinutes: 10 },
+          { durationSeconds: 45, waitMinutes: null },
+        ],
+        en,
+      ),
     ).toBe('4 steps · about\u00A014\u00A0min');
   });
 });

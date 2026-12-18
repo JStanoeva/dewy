@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { RitualTip } from '@/features/routines/utils/ritualTips';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
@@ -10,6 +11,7 @@ import { fontSizes, letterSpacings, radii, spacing } from '@/theme/tokens';
 export function RitualTips({ tips }: { tips: RitualTip[] }) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View>
@@ -27,11 +29,12 @@ export function RitualTips({ tips }: { tips: RitualTip[] }) {
       >
         {tips.map((tip, index) => {
           const clash = tip.kind === 'clash';
+          const text = messages.ritualTips[tip.ruleId];
           return (
             <View
               key={tip.id}
               accessible
-              accessibilityLabel={`${clash ? 'Heads-up' : 'Good pairing'}: ${tip.text}`}
+              accessibilityLabel={`${clash ? 'Heads-up' : 'Good pairing'}: ${text}`}
               style={[
                 styles.row,
                 index < tips.length - 1 && [styles.divider, { borderBottomColor: palette.divider }],
@@ -46,7 +49,7 @@ export function RitualTips({ tips }: { tips: RitualTip[] }) {
                 {clash ? <ClashIcon color={palette.berry} /> : <PairIcon color={palette.plum} />}
               </View>
               <Text style={[styles.text, { color: palette.text, fontFamily: fonts.body }]}>
-                {tip.text}
+                {text}
               </Text>
             </View>
           );

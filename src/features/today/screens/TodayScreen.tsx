@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { useProducts } from '@/features/products/hooks/useProducts';
@@ -28,11 +29,7 @@ import { TodayTipBanner } from '@/features/today/components/TodayTipBanner';
 import { TodayTipsFolded } from '@/features/today/components/TodayTipsFolded';
 import { useRitualStamps, useTodayRoutine } from '@/features/today/hooks/useTodayRoutine';
 import { loadHiddenTips, saveHiddenTips } from '@/features/today/services/todayTipsService';
-import {
-  todayState,
-  type TodayRoutine,
-  type TodayStep,
-} from '@/features/today/utils/buildTodayRoutine';
+import { todayState, type TodayStep } from '@/features/today/utils/buildTodayRoutine';
 import { foldChanges, isFolded, ritualTipIds } from '@/features/today/utils/tipFold';
 import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
@@ -55,28 +52,8 @@ type TodayScreenProps = CompositeScreenProps<
   NativeStackScreenProps<RootStackParamList>
 >;
 
-const periodOptions = [
-  {
-    value: 'morning',
-    label: 'Morning',
-    icon: (color: string) => <SunIcon color={color} size={18} />,
-  },
-  {
-    value: 'evening',
-    label: 'Evening',
-    icon: (color: string) => <MoonIcon color={color} size={18} />,
-  },
-] as const;
-
 // A 44 target around the 18-high link that stays clear of the first row below.
 const hideTipsSlop = { top: 16, bottom: 10, left: 12, right: 12 };
-
-function progressLine(routine: TodayRoutine, period: Period) {
-  if (routine.isComplete) {
-    return period === 'morning' ? 'All done — go glow' : 'All done — sweet dreams';
-  }
-  return `steps done · ${routine.minutesLeft} min to go`;
-}
 
 export function TodayScreen({ navigation, route }: TodayScreenProps) {
   // The greeting follows the clock; the colours follow the Appearance pick.
@@ -100,6 +77,18 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
   const listRef = useRef<FlatList<TodayStep>>(null);
   const isMorning = paletteName === 'morning';
   const name = profile.data?.displayName;
+  const periodOptions = [
+    {
+      value: 'morning',
+      label: messages.periods.morning,
+      icon: (color: string) => <SunIcon color={color} size={18} />,
+    },
+    {
+      value: 'evening',
+      label: messages.periods.evening,
+      icon: (color: string) => <MoonIcon color={color} size={18} />,
+    },
+  ] as const;
   const state = todayState({
     routine,
     routineFailed: steps.isLoadingError || completions.isLoadingError,
@@ -228,7 +217,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
         accessibilityRole="header"
         style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
       >
-        {clockPeriod === 'morning' ? 'Good morning' : 'Good evening'}
+        {messages.today.greeting[clockPeriod]}
         {name ? (
           <>
             {', '}
@@ -248,8 +237,8 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
           accessible
           accessibilityLabel={
             routine.isComplete
-              ? `${routine.done} of ${routine.total} steps done. ${progressLine(routine, period)}`
-              : `${routine.done} of ${routine.total} steps done, ${routine.minutesLeft} min to go`
+              ? `${messages.today.progressDone(routine.done, routine.total)} ${messages.today.allDone[period]}`
+              : messages.today.progress(routine.done, routine.total, routine.minutesLeft)
           }
           style={styles.progress}
         >
@@ -260,21 +249,22 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
           />
           <View style={styles.progressText}>
             <Text style={[styles.count, { color: palette.text, fontFamily: fonts.display }]}>
-              {routine.done}{' '}
-              <Text
-                style={[
-                  styles.countOf,
-                  { color: palette.emphasis, fontFamily: fonts.displayItalic },
-                ]}
+              <MarkedText
+                markedStyle={{
+                  fontSize: fontSizes.section,
+                  color: palette.emphasis,
+                  fontFamily: fonts.displayItalic,
+                }}
               >
-                of
-              </Text>{' '}
-              {routine.total}
+                {messages.today.count(routine.done, routine.total)}
+              </MarkedText>
             </Text>
             <Text
               style={[styles.progressLine, { color: palette.textMuted, fontFamily: fonts.body }]}
             >
-              {progressLine(routine, period)}
+              {routine.isComplete
+                ? messages.today.allDone[period]
+                : messages.today.stepsDone(routine.minutesLeft)}
             </Text>
           </View>
         </View>
@@ -286,11 +276,11 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
             accessibilityRole="header"
             style={[styles.ritualTitle, { color: palette.text, fontFamily: fonts.display }]}
           >
-            {period === 'morning' ? 'Your morning ritual' : 'Your evening ritual'}
+            {messages.today.yourRitual[period]}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Edit your ${period} ritual`}
+            accessibilityLabel={messages.today.editRitual[period]}
             onPress={() =>
               navigation.navigate('RoutinesTab', { screen: 'Routines', params: { period } })
             }
@@ -302,7 +292,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
                 { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
               ]}
             >
-              Edit
+              {messages.common.edit}
             </Text>
           </Pressable>
         </View>
@@ -321,7 +311,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
                 <Pressable
                   ref={hideRef}
                   accessibilityRole="button"
-                  accessibilityLabel="Hide tips"
+                  accessibilityLabel={messages.today.hideTips}
                   accessibilityState={{ expanded: true }}
                   hitSlop={hideTipsSlop}
                   onPress={() => changeFold(ritualTipIds(stepList, period))}
@@ -333,7 +323,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
                       { color: palette.emphasis, fontFamily: fonts.bodySemiBold },
                     ]}
                   >
-                    Hide tips
+                    {messages.today.hideTips}
                   </Text>
                 </Pressable>
               ) : null}
@@ -349,17 +339,17 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       case 'dayOff':
         return (
           <EmptyState
-            title={period === 'morning' ? 'Nothing this morning' : 'Nothing this evening'}
-            message={`Your ${period} steps fall on other days.`}
+            title={messages.today.dayOff[period]}
+            message={messages.today.dayOffText[period]}
           />
         );
       case 'emptyRitual':
         return (
           <EmptyState
-            title={`Build your ${period} ritual`}
-            message={`Pick products from your shelf for your ${period} ritual.`}
+            title={messages.today.build[period]}
+            message={messages.today.buildText[period]}
             action={{
-              label: 'Add a step',
+              label: messages.routines.addStep,
               onPress: () => navigation.navigate('RoutineStepForm', { period }),
             }}
           />
@@ -367,10 +357,10 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       case 'noProducts':
         return (
           <EmptyState
-            title="Add your first product"
-            message="Your ritual is built from the products on your shelf."
+            title={messages.today.noProducts}
+            message={messages.today.noProductsText}
             action={{
-              label: 'Add a product',
+              label: messages.common.addProduct,
               onPress: () => navigation.navigate('ProductForm', { status: 'owned' }),
             }}
           />
@@ -378,7 +368,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
       case 'error':
         return (
           <ErrorState
-            message="We couldn't load today's ritual. Check your connection and try again."
+            message={messages.today.loadFailed}
             onRetry={retry}
             retrying={steps.isFetching || completions.isFetching || products.isFetching}
           />
@@ -521,9 +511,6 @@ const styles = StyleSheet.create({
     marginBottom: -descenderRoom,
     fontSize: fontSizes.progressCount,
     lineHeight: fontSizes.progressCount,
-  },
-  countOf: {
-    fontSize: fontSizes.section,
   },
   progressLine: {
     fontSize: fontSizes.meta,

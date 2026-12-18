@@ -43,7 +43,7 @@ export function WeekdaySelector({
     <View>
       <View style={styles.labelRow}>
         <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-          Days
+          {messages.stepForm.days}
         </Text>
         {isEveryDay ? null : (
           <Pressable
@@ -57,7 +57,7 @@ export function WeekdaySelector({
             <Text
               style={[styles.label, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
             >
-              Every day
+              {messages.stepForm.everyDay}
             </Text>
           </Pressable>
         )}

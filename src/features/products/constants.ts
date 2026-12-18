@@ -60,7 +60,6 @@ export const fullnessLabels: Record<Fullness, { label: string; accessibilityLabe
 
 type CategoryDetails = {
   label: string;
-  stepKind: string;
   bottle: BottleShape;
   defaultDurationSeconds: number;
   // A typical single use, in ml, for the uses-left estimate.
@@ -71,52 +70,45 @@ type CategoryDetails = {
 export const categoryDetails: Record<Category, CategoryDetails> = {
   cleanser: {
     label: 'Cleanser',
-    stepKind: 'Cleanse',
     bottle: 'pump',
     defaultDurationSeconds: 60,
     doseMl: 1,
   },
   exfoliant: {
     label: 'Exfoliant',
-    stepKind: 'Exfoliate',
     bottle: 'tube',
     defaultDurationSeconds: 30,
     doseMl: 1,
   },
   toner: {
     label: 'Toner',
-    stepKind: 'Tone',
     bottle: 'pump',
     defaultDurationSeconds: 20,
     doseMl: 1,
   },
   mist: {
     label: 'Mist',
-    stepKind: 'Refresh',
     bottle: 'spray',
     defaultDurationSeconds: 10,
     doseMl: 0.5,
   },
   serum: {
     label: 'Serum',
-    stepKind: 'Treat',
     bottle: 'dropper',
     defaultDurationSeconds: 60,
     doseMl: 0.3,
   },
   moisturizer: {
     label: 'Moisturizer',
-    stepKind: 'Moisturize',
     bottle: 'jar',
     defaultDurationSeconds: 45,
     doseMl: 0.5,
   },
   spf: {
     label: 'SPF',
-    stepKind: 'Protect',
     bottle: 'tube',
     defaultDurationSeconds: 60,
     doseMl: 1.2,
   },
-  mask: { label: 'Mask', stepKind: 'Mask', bottle: 'jar', defaultDurationSeconds: 600, doseMl: 3 },
+  mask: { label: 'Mask', bottle: 'jar', defaultDurationSeconds: 600, doseMl: 3 },
 };

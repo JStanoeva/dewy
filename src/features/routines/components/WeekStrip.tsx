@@ -20,17 +20,17 @@ export function WeekStrip({ period, steps, todayWeekday }: WeekStripProps) {
   const messages = useMessages();
   const strip = buildWeekStrip(steps, todayWeekday, period, messages);
   const fill = period === 'morning' ? palette.peach : palette.rose;
-  const today = strip.days.find((day) => day.isToday);
+  const today = messages.dates.weekdays[todayWeekday - 1];
   const extraDays = strip.days.filter((day) => day.filled).map((day) => day.name);
-  const accessibilityLabel =
+  const week =
     strip.legend.basic === null
-      ? `This week: same steps every ${period}. Today is ${today?.name}.`
-      : `This week: extra steps on ${extraDays.join(', ')}. Today is ${today?.name}.`;
+      ? messages.schedule.sameWeek[period]
+      : messages.schedule.extraDays(extraDays.join(', '));
 
   return (
     <View
       accessible
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={`${week} ${messages.schedule.todayIs(today)}`}
       style={[styles.card, { backgroundColor: palette.surface, boxShadow: palette.cardShadow }]}
     >
       <View style={styles.days}>

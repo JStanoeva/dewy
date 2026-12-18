@@ -2,7 +2,9 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import Svg, { Path } from 'react-native-svg';
 
 import { FieldError } from '@/components/FieldError';
+import { MarkedText } from '@/components/MarkedText';
 import { ritualOrder } from '@/features/routines/utils/routineMembership';
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -25,20 +27,19 @@ const tileMinWidth = 150;
 export function RitualTiles({ ticked, locked, onToggle, error, disabled }: RitualTilesProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const { fontScale } = useWindowDimensions();
 
   return (
     <View>
       <Text style={[styles.label, { color: palette.text, fontFamily: fonts.bodySemiBold }]}>
-        Ritual
-        <Text style={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
-          {' '}
-          · pick one or both
-        </Text>
+        <MarkedText markedStyle={{ color: palette.textMuted, fontFamily: fonts.bodyMedium }}>
+          {messages.stepForm.ritual}
+        </MarkedText>
       </Text>
       <View style={styles.tiles}>
         {ritualOrder.map((period) => {
-          const name = period === 'morning' ? 'Morning' : 'Evening';
+          const name = messages.periods[period];
           const isLocked = locked.includes(period);
           const checked = !isLocked && ticked.includes(period);
           const fill = period === 'morning' ? palette.peach : palette.rose;
@@ -53,7 +54,7 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
             <Pressable
               key={period}
               accessibilityRole="checkbox"
-              accessibilityLabel={isLocked ? `${name}, already in` : name}
+              accessibilityLabel={isLocked ? messages.stepForm.tileLockedLabel(name) : name}
               accessibilityState={{ checked, disabled: disabled || isLocked }}
               disabled={disabled || isLocked}
               onPress={() => onToggle(period)}
@@ -85,7 +86,7 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
                       { color: foreground, fontFamily: fonts.bodySemiBold },
                     ]}
                   >
-                    Already in
+                    {messages.stepForm.tileLocked}
                   </Text>
                 ) : null}
               </View>
