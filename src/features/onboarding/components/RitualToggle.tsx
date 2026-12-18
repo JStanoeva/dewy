@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import type { Period } from '@/theme/period';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -16,13 +17,14 @@ type RitualToggleProps = {
 
 export function RitualToggle({ period, productName, on, onToggle, disabled }: RitualToggleProps) {
   const { palette } = useDewyTheme();
+  const { inMorning, inEvening } = useMessages().onboarding.rituals;
   const onColor = period === 'morning' ? palette.peach : palette.rose;
   const iconColor = on ? palette.onAccent : palette.ritualToggleOffIcon;
 
   return (
     <Pressable
       accessibilityRole="togglebutton"
-      accessibilityLabel={`${productName}, ${period} ritual`}
+      accessibilityLabel={period === 'morning' ? inMorning(productName) : inEvening(productName)}
       accessibilityState={{ checked: on, disabled }}
       disabled={disabled}
       onPress={onToggle}

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Screen } from '@/components/Screen';
+import { useMessages } from '@/i18n/useMessages';
 import { spacing } from '@/theme/tokens';
 
 type RenderErrorBoundaryProps = {
@@ -34,6 +35,8 @@ export class RenderErrorBoundary extends Component<
 }
 
 function RenderErrorScreen({ onRetry }: { onRetry: () => void }) {
+  const messages = useMessages();
+
   // The error can come before the first screen has hidden the splash.
   useEffect(() => {
     SplashScreen.hideAsync();
@@ -42,7 +45,7 @@ function RenderErrorScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <Screen>
       <View style={styles.content}>
-        <ErrorState message="Dewy couldn't show this screen." onRetry={onRetry} />
+        <ErrorState message={messages.common.screenFailed} onRetry={onRetry} />
       </View>
     </Screen>
   );

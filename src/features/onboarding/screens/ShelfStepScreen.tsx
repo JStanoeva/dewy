@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { AppButton } from '@/components/AppButton';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { OnboardingHeader } from '@/features/onboarding/components/OnboardingHeader';
@@ -39,7 +40,7 @@ const removalLockMs = 700;
 export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const messages = useMessages();
+  const { common, onboarding } = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -91,8 +92,8 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
     try {
       await deleteProduct.mutateAsync(product.id);
     } catch {
-      Alert.alert(`Couldn't remove ${product.name}`, 'Check your connection and try again.', [
-        { text: messages.common.ok },
+      Alert.alert(onboarding.shelf.removeFailed(product.name), common.checkConnection, [
+        { text: common.ok },
       ]);
     }
   }
@@ -111,23 +112,24 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
-          Step 1 of 3 · Your shelf
+          {onboarding.shelf.kicker}
         </Text>
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
         >
-          Start your{' '}
-          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>shelf</Text>
+          <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+            {onboarding.shelf.title}
+          </MarkedText>
         </Text>
         <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
-          Add the products you use most. Next, Dewy drafts your rituals from them.
+          {onboarding.shelf.subline}
         </Text>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={hasProducts ? 'Add another product' : 'Add a product'}
-          accessibilityHint="Snap a photo or pick its packaging"
+          accessibilityLabel={hasProducts ? onboarding.shelf.addAnother : common.addProduct}
+          accessibilityHint={onboarding.shelf.addHint}
           accessibilityState={{ disabled: skipping }}
           disabled={skipping}
           onPress={addProduct}
@@ -155,16 +157,16 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
           </View>
           <View style={styles.addText}>
             <Text style={[styles.addLabel, { color: palette.text, fontFamily: fonts.bodyBold }]}>
-              {hasProducts ? 'Add another product' : 'Add a product'}
+              {hasProducts ? onboarding.shelf.addAnother : common.addProduct}
             </Text>
             <Text style={[styles.addHint, { color: palette.textMuted, fontFamily: fonts.body }]}>
-              Snap a photo or pick its packaging
+              {onboarding.shelf.addHint}
             </Text>
           </View>
         </Pressable>
 
         {hasProducts ? (
-          <View accessibilityLabel="Products added" style={styles.list}>
+          <View accessibilityLabel={onboarding.shelf.added} style={styles.list}>
             {owned.map((product) => (
               <OnboardingProductRow
                 key={product.id}
@@ -175,7 +177,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
                 accessory={
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove ${product.name}`}
+                    accessibilityLabel={onboarding.shelf.remove(product.name)}
                     accessibilityState={{ disabled: skipping }}
                     disabled={skipping}
                     onPress={() => remove(product)}
@@ -199,15 +201,13 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
           </View>
         ) : products.data ? (
           <Text style={[styles.empty, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            Most rituals start with a{' '}
-            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>cleanser</Text>, a{' '}
-            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>moisturizer</Text> and{' '}
-            <Text style={{ color: palette.text, fontFamily: fonts.bodyBold }}>SPF</Text>. Add those
-            first and we&apos;ll take it from there.
+            <MarkedText markedStyle={{ color: palette.text, fontFamily: fonts.bodyBold }}>
+              {onboarding.shelf.empty}
+            </MarkedText>
           </Text>
         ) : products.isError ? (
           <ErrorState
-            message="We couldn't load your products. Check your connection and try again."
+            message={onboarding.loadFailed}
             onRetry={() => products.refetch()}
             retrying={products.isFetching}
           />
@@ -228,7 +228,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
             accessibilityLiveRegion="polite"
             style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
-            Couldn&apos;t reach Dewy. Check your connection and try again.
+            {onboarding.skipFailed}
           </Text>
         ) : null}
         {/* It waits for the products before choosing between Continue and Skip for now. */}
@@ -236,7 +236,7 @@ export function ShelfStepScreen({ navigation }: ShelfStepScreenProps) {
           pinned
           arrow
           quiet={!hasProducts}
-          title={hasProducts ? 'Continue' : 'Skip for now'}
+          title={hasProducts ? onboarding.continue : onboarding.shelf.skipForNow}
           loading={products.isPending}
           disabled={skipping || !products.data}
           onPress={goOn}

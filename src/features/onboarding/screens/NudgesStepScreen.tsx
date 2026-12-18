@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { OnboardingHeader } from '@/features/onboarding/components/OnboardingHeader';
 import { useOnboardingDraft } from '@/features/onboarding/providers/OnboardingDraftProvider';
@@ -80,15 +81,15 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
-          Step 3 of 3 · Your nudges
+          {messages.onboarding.nudges.kicker}
         </Text>
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
         >
-          When should we{' '}
-          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>nudge</Text>{' '}
-          you?
+          <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+            {messages.onboarding.nudges.title}
+          </MarkedText>
         </Text>
 
         <View style={styles.list}>
@@ -156,10 +157,16 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
             accessibilityLiveRegion="polite"
             style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
-            We couldn&apos;t save your rituals. Check your connection and try again.
+            {messages.onboarding.nudges.saveFailed}
           </Text>
         ) : null}
-        <AppButton pinned ink title="Start my ritual" loading={starting} onPress={start} />
+        <AppButton
+          pinned
+          ink
+          title={messages.onboarding.nudges.start}
+          loading={starting}
+          onPress={start}
+        />
       </View>
     </Screen>
   );

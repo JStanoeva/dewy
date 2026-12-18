@@ -1,5 +1,6 @@
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
+import { messages } from '@/i18n/messages';
 import { secureSessionStorage } from '@/lib/secureSessionStorage';
 import { authStorageKey, supabase } from '@/lib/supabase';
 
@@ -72,28 +73,29 @@ type AuthErrorFeedback = {
 };
 
 export function getAuthErrorFeedback(error: unknown): AuthErrorFeedback {
+  const { auth, common } = messages();
   if (isAuthRetryableFetchError(error)) {
     return {
       field: 'root',
-      message: "We couldn't reach Dewy. Check your connection and try again.",
+      message: auth.errors.unreachable,
     };
   }
   if (isAuthError(error)) {
     switch (error.code) {
       case 'invalid_credentials':
-        return { field: 'root', message: "That email and password don't match. Try again." };
+        return { field: 'root', message: auth.errors.logInWrong };
       case 'user_already_exists':
       case 'email_exists':
-        return { field: 'email', message: 'This email already has an account. Log in instead.' };
+        return { field: 'email', message: auth.errors.emailTaken };
       case 'email_address_invalid':
-        return { field: 'email', message: 'Enter a valid email address' };
+        return { field: 'email', message: auth.errors.emailInvalid };
       case 'weak_password':
-        return { field: 'password', message: 'That password is too easy to guess. Try another.' };
+        return { field: 'password', message: auth.errors.passwordWeak };
       case 'over_request_rate_limit':
-        return { field: 'root', message: 'Too many tries. Wait a minute, then try again.' };
+        return { field: 'root', message: auth.errors.tooManyTries };
     }
   }
-  return { field: 'root', message: 'Something went wrong. Please try again.' };
+  return { field: 'root', message: common.unknownError };
 }
 
 type ChangePasswordFeedback = {
@@ -102,27 +104,26 @@ type ChangePasswordFeedback = {
 };
 
 export function getChangePasswordFeedback(error: unknown): ChangePasswordFeedback {
+  const { auth, common } = messages();
   const duringUpdate = error instanceof PasswordUpdateError;
   const cause = duringUpdate ? error.reason : error;
   if (isAuthRetryableFetchError(cause)) {
     return {
       field: 'root',
-      message: duringUpdate
-        ? "We couldn't reach Dewy, so your password may already be changed. If your current one stops working, log in with the new one."
-        : "We couldn't reach Dewy. Check your connection and try again.",
+      message: duringUpdate ? auth.errors.passwordMaybeChanged : auth.errors.unreachable,
     };
   }
   if (isAuthError(cause)) {
     switch (cause.code) {
       case 'invalid_credentials':
-        return { field: 'current', message: "That's not your current password" };
+        return { field: 'current', message: auth.errors.currentPasswordWrong };
       case 'same_password':
-        return { field: 'next', message: "That's already your password. Pick a new one." };
+        return { field: 'next', message: auth.errors.passwordUnchanged };
       case 'weak_password':
-        return { field: 'next', message: 'That password is too easy to guess. Try another.' };
+        return { field: 'next', message: auth.errors.passwordWeak };
       case 'over_request_rate_limit':
-        return { field: 'root', message: 'Too many tries. Wait a minute, then try again.' };
+        return { field: 'root', message: auth.errors.tooManyTries };
     }
   }
-  return { field: 'root', message: 'Something went wrong. Please try again.' };
+  return { field: 'root', message: common.unknownError };
 }

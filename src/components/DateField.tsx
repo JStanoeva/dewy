@@ -62,7 +62,7 @@ export function DateField({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value ? formatLocalDate(value, messages) : placeholder}`}
-        accessibilityHint="Opens a calendar"
+        accessibilityHint={messages.common.opensCalendar}
         onPress={openPicker}
         style={({ pressed }) => [
           styles.box,

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { OnboardingHeader } from '@/features/onboarding/components/OnboardingHeader';
@@ -22,6 +23,7 @@ import {
 import { categoryDetails } from '@/features/products/constants';
 import { useProducts } from '@/features/products/hooks/useProducts';
 import { useCompleteOnboarding } from '@/features/profile/hooks/useCompleteOnboarding';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -34,6 +36,7 @@ const MIN_BOTTOM_SPACE = 28;
 export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { onboarding } = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const products = useProducts();
@@ -80,27 +83,27 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}>
-          Step 2 of 3 · Your rituals
+          {onboarding.rituals.kicker}
         </Text>
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
         >
-          Your first{' '}
-          <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>rituals</Text>
+          <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+            {onboarding.rituals.title}
+          </MarkedText>
         </Text>
         <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
-          Dewy placed each product for you. Flip anything that&apos;s off, and fine-tune days and
-          order later.
+          {onboarding.rituals.subline}
         </Text>
 
         {products.data ? (
           <>
-            <View accessibilityLabel="Your products" style={styles.list}>
+            <View accessibilityLabel={onboarding.rituals.products} style={styles.list}>
               {rows.map(({ product, placement }) => {
                 const shelfOnly = !placement.am && !placement.pm;
                 const meta = shelfOnly
-                  ? 'Stays on your shelf only'
+                  ? onboarding.rituals.shelfOnly
                   : [categoryDetails[product.category].label, product.brand]
                       .filter(Boolean)
                       .join(' · ');
@@ -138,7 +141,7 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
           <LoadingState />
         ) : (
           <ErrorState
-            message="We couldn't load your products. Check your connection and try again."
+            message={onboarding.loadFailed}
             onRetry={() => products.refetch()}
             retrying={products.isFetching}
           />
@@ -157,13 +160,13 @@ export function RitualsStepScreen({ navigation }: RitualsStepScreenProps) {
             accessibilityLiveRegion="polite"
             style={[styles.error, { color: palette.warning, fontFamily: fonts.bodyMedium }]}
           >
-            Couldn&apos;t reach Dewy. Check your connection and try again.
+            {onboarding.skipFailed}
           </Text>
         ) : null}
         <AppButton
           pinned
           arrow
-          title="Continue"
+          title={onboarding.continue}
           disabled={skipping || !products.data}
           onPress={() => navigation.navigate('NudgesStep', { steps: firstRitualSteps(rituals) })}
         />

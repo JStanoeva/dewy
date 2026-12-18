@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { PlusIcon } from '@/navigation/TabIcons';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -15,6 +16,7 @@ const FAB_SIZE = 60;
 export function DewyTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   const tabs = state.routes.map((route, index) => {
     const { options } = descriptors[route.key];
@@ -76,7 +78,7 @@ export function DewyTabBar({ state, descriptors, navigation, insets }: BottomTab
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Add a product"
+        accessibilityLabel={messages.common.addProduct}
         onPress={() => navigation.navigate('ProductForm')}
         style={({ pressed }) => [
           styles.fab,

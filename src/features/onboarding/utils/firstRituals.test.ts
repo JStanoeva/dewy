@@ -5,6 +5,8 @@ import {
   splitRituals,
 } from '@/features/onboarding/utils/firstRituals';
 import type { Category } from '@/features/products/constants';
+import { bg } from '@/i18n/bg';
+import { en } from '@/i18n/en';
 
 function product(id: string, category: Category, name = id) {
   return { id, category, name };
@@ -40,16 +42,17 @@ describe('ritualSummary', () => {
       product('d', 'mist'),
       product('e', 'moisturizer'),
     ];
-    expect(ritualSummary(fiveSteps)).toBe('5 steps · about\u00A03\u00A0min');
+    expect(ritualSummary(fiveSteps, en)).toBe('5 steps · about\u00A03\u00A0min');
     // 60 + 60 + 10 = 130 s.
     expect(
-      ritualSummary([product('a', 'cleanser'), product('b', 'serum'), product('c', 'mist')]),
+      ritualSummary([product('a', 'cleanser'), product('b', 'serum'), product('c', 'mist')], en),
     ).toBe('3 steps · about\u00A03\u00A0min');
-    expect(ritualSummary([product('a', 'mist')])).toBe('1 step · about\u00A01\u00A0min');
+    expect(ritualSummary([product('a', 'mist')], en)).toBe('1 step · about\u00A01\u00A0min');
   });
 
   it('says so when a ritual is empty', () => {
-    expect(ritualSummary([])).toBe('nothing yet');
+    expect(ritualSummary([], en)).toBe('nothing yet');
+    expect(ritualSummary([], bg)).toBe('засега нищо');
   });
 });
 

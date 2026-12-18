@@ -33,6 +33,15 @@ describe('the dictionaries', () => {
   it('write every Bulgarian message in Cyrillic', () => {
     expect(bulgarian.filter(({ text }) => !/[а-я]/i.test(text))).toEqual([]);
   });
+
+  it('mark the same number of styled parts, each one closed', () => {
+    const stars = (entries: Entry[]) =>
+      entries
+        .map(({ path, text }) => ({ path, stars: text.split('*').length - 1 }))
+        .filter((entry) => entry.stars > 0);
+    expect(stars(bulgarian)).toEqual(stars(english));
+    expect(stars(english).filter((entry) => entry.stars % 2 === 1)).toEqual([]);
+  });
 });
 
 describe('counts', () => {

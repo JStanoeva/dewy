@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -13,11 +14,12 @@ type ErrorStateProps = {
 export function ErrorState({ message, onRetry, retrying = false }: ErrorStateProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View accessibilityRole="alert" style={styles.container}>
       <Text style={[styles.title, { color: palette.text, fontFamily: fonts.displayItalicRegular }]}>
-        Something went wrong
+        {messages.common.errorTitle}
       </Text>
       <Text
         accessibilityLiveRegion="polite"
@@ -28,7 +30,7 @@ export function ErrorState({ message, onRetry, retrying = false }: ErrorStatePro
       {/* Without a label, Android names the button "busy" while it retries and keeps that name after. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={retrying ? 'Trying again' : 'Try again'}
+        accessibilityLabel={retrying ? messages.common.tryingAgain : messages.common.tryAgain}
         accessibilityState={{ disabled: retrying, busy: retrying }}
         disabled={retrying}
         onPress={onRetry}
@@ -40,7 +42,7 @@ export function ErrorState({ message, onRetry, retrying = false }: ErrorStatePro
         <Text
           style={[styles.buttonLabel, { color: palette.onPrimary, fontFamily: fonts.bodySemiBold }]}
         >
-          {retrying ? 'Trying again…' : 'Try again'}
+          {retrying ? `${messages.common.tryingAgain}…` : messages.common.tryAgain}
         </Text>
       </Pressable>
     </View>

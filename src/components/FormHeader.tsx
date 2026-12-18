@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget, radii, spacing } from '@/theme/tokens';
@@ -21,11 +22,12 @@ type FormHeaderProps = {
 export function FormHeader({ title, onClose, backLabel }: FormHeaderProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   return (
     <View style={styles.header}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={backLabel ?? 'Close'}
+        accessibilityLabel={backLabel ?? messages.common.close}
         onPress={onClose}
         style={({ pressed }) => [
           styles.iconButton,

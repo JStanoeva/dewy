@@ -2,6 +2,7 @@ import type { Placement } from '@/features/onboarding/utils/draftPlacement';
 import { categories, categoryDetails } from '@/features/products/constants';
 import type { Product } from '@/features/products/types';
 import { routineMeta } from '@/features/routines/utils/weekSchedule';
+import type { Messages } from '@/i18n/en';
 import type { Period } from '@/theme/period';
 
 export type FirstRitualStep = { productId: string; period: Period; durationSeconds: number };
@@ -33,9 +34,12 @@ export function splitRituals<T extends RitualProduct>(
 }
 
 // "3 steps · about 3 min", counted like Routines' total, or "nothing yet".
-export function ritualSummary(products: readonly Pick<Product, 'category'>[]): string {
+export function ritualSummary(
+  products: readonly Pick<Product, 'category'>[],
+  messages: Messages,
+): string {
   if (products.length === 0) {
-    return 'nothing yet';
+    return messages.onboarding.rituals.nothingYet;
   }
   return routineMeta(
     products.map((product) => ({

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BottleIllustration } from '@/components/BottleIllustration';
 import { ritualSummary } from '@/features/onboarding/utils/firstRituals';
 import type { Product } from '@/features/products/types';
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
@@ -14,22 +15,20 @@ type RitualSummaryCardProps = {
   rituals: Record<Period, Pick<Product, 'id' | 'category' | 'packaging'>[]>;
 };
 
-const periods = [
-  { period: 'morning', label: 'Morning' },
-  { period: 'evening', label: 'Evening' },
-] as const;
+const periods = ['morning', 'evening'] as const;
 
 // The plum card under step 2's list; it follows the toggles as they flip.
 export function RitualSummaryCard({ rituals }: RitualSummaryCardProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View
-      accessibilityLabel="Your rituals"
+      accessibilityLabel={messages.onboarding.rituals.summary}
       style={[styles.card, { backgroundColor: palette.plum }]}
     >
-      {periods.map(({ period, label }) => (
+      {periods.map((period) => (
         <View key={period} style={styles.ritual}>
           <View accessible style={styles.line}>
             {period === 'morning' ? (
@@ -38,8 +37,11 @@ export function RitualSummaryCard({ rituals }: RitualSummaryCardProps) {
               <MoonIcon color={palette.rose} size={18} />
             )}
             <Text style={[styles.lineText, { color: palette.onPlum, fontFamily: fonts.body }]}>
-              <Text style={{ fontFamily: fonts.bodyBold }}>{label}</Text>
-              <Text style={{ color: palette.lilac }}> · {ritualSummary(rituals[period])}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold }}>{messages.periods[period]}</Text>
+              <Text style={{ color: palette.lilac }}>
+                {' '}
+                · {ritualSummary(rituals[period], messages)}
+              </Text>
             </Text>
           </View>
           <View

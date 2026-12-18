@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { TextField } from '@/components/TextField';
 import { logInSchema, signUpSchema, type AuthFormValues } from '@/features/auth/schemas/authSchema';
 import { getAuthErrorFeedback, signIn, signUp } from '@/features/auth/services/authService';
+import { useMessages } from '@/i18n/useMessages';
 import { fontSets, useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
@@ -25,14 +26,10 @@ import {
 
 type AuthMode = 'signup' | 'login';
 
-const modeOptions = [
-  { value: 'signup', label: 'Sign up' },
-  { value: 'login', label: 'Log in' },
-] as const;
-
 export function AuthScreen() {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { auth } = useMessages();
   const insets = useSafeAreaInsets();
   const formRef = useRef<FormScrollViewHandle>(null);
   // isSubmitting only changes on the next render, so two taps in one frame would both send.
@@ -117,7 +114,7 @@ export function AuthScreen() {
               Dewy
             </Text>
             <Text style={[styles.tagline, { color: palette.authTagline, fontFamily: fonts.body }]}>
-              Your skincare ritual, beautifully kept.
+              {auth.tagline}
             </Text>
           </View>
         </View>
@@ -135,10 +132,17 @@ export function AuthScreen() {
             accessibilityRole="header"
             style={[styles.heading, { color: palette.text, fontFamily: fonts.display }]}
           >
-            {isSignUp ? 'Begin your ritual' : 'Welcome back'}
+            {isSignUp ? auth.signUpTitle : auth.logInTitle}
           </Text>
 
-          <SegmentedControl options={modeOptions} value={mode} onChange={changeMode} />
+          <SegmentedControl
+            options={[
+              { value: 'signup', label: auth.signUp },
+              { value: 'login', label: auth.logIn },
+            ]}
+            value={mode}
+            onChange={changeMode}
+          />
 
           <View style={styles.fields}>
             {isSignUp ? (
@@ -148,8 +152,8 @@ export function AuthScreen() {
                 render={({ field, fieldState }) => (
                   <TextField
                     ref={field.ref}
-                    label="Your name"
-                    placeholder="What should we call you?"
+                    label={auth.name}
+                    placeholder={auth.namePlaceholder}
                     autoCapitalize="words"
                     autoComplete="given-name"
                     returnKeyType="next"
@@ -171,7 +175,7 @@ export function AuthScreen() {
               render={({ field, fieldState }) => (
                 <TextField
                   ref={field.ref}
-                  label="Email"
+                  label={auth.email}
                   placeholder="you@example.com"
                   autoCapitalize="none"
                   autoComplete="email"
@@ -195,8 +199,8 @@ export function AuthScreen() {
               render={({ field, fieldState }) => (
                 <TextField
                   ref={field.ref}
-                  label="Password"
-                  placeholder={isSignUp ? 'At least 8 characters' : 'Your password'}
+                  label={auth.password}
+                  placeholder={isSignUp ? auth.newPasswordPlaceholder : auth.passwordPlaceholder}
                   autoCapitalize="none"
                   autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   autoCorrect={false}
@@ -212,7 +216,7 @@ export function AuthScreen() {
                   trailing={
                     <Pressable
                       accessibilityRole="togglebutton"
-                      accessibilityLabel="Show password"
+                      accessibilityLabel={auth.showPassword}
                       accessibilityState={{ checked: showPassword }}
                       onPress={() => setShowPassword((shown) => !shown)}
                       style={({ pressed }) => [styles.eyeButton, pressed && styles.pressed]}
@@ -241,7 +245,7 @@ export function AuthScreen() {
 
           <View style={styles.cta}>
             <AppButton
-              title={isSignUp ? 'Create account' : 'Log in'}
+              title={isSignUp ? auth.createAccount : auth.logIn}
               loading={isSubmitting}
               onPress={submit}
             />

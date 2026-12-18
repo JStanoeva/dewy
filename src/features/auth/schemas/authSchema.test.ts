@@ -1,4 +1,6 @@
 import { logInSchema, signUpSchema, type AuthFormValues } from '@/features/auth/schemas/authSchema';
+import { bg } from '@/i18n/bg';
+import { setCurrentMessages } from '@/i18n/messages';
 
 const valid: AuthFormValues = { name: 'Ana', email: 'ana@example.com', password: 'fresh-pass' };
 const capMessage = 'Use 72 characters or fewer (accents, emoji and non-Latin letters count extra)';
@@ -112,5 +114,28 @@ describe('logInSchema', () => {
     expect(logInSchema.parse({ ...valid, email: ' ana@example.com ' }).email).toBe(
       'ana@example.com',
     );
+  });
+});
+
+describe('after a switch to Bulgarian', () => {
+  beforeEach(() => setCurrentMessages('bg'));
+  afterEach(() => setCurrentMessages('en'));
+
+  it('gives every error in Bulgarian, though the schemas were built in English', () => {
+    const { errors } = bg.auth;
+    expect(signUpErrors({ name: '', email: '', password: '' })).toEqual({
+      name: errors.nameMissing,
+      email: errors.emailMissing,
+      password: errors.newPasswordMissing,
+    });
+    expect(signUpErrors({ name: 'a'.repeat(41), email: 'ana@', password: 'seven77' })).toEqual({
+      name: errors.nameTooLong,
+      email: errors.emailInvalid,
+      password: errors.passwordTooShort,
+    });
+    expect(signUpErrors({ password: 'a'.repeat(73) })).toEqual({
+      password: errors.passwordTooLong,
+    });
+    expect(logInErrors({ password: '' })).toEqual({ password: errors.passwordMissing });
   });
 });
