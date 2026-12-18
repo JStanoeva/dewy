@@ -174,8 +174,8 @@ export const bg: Messages = {
     progress: (done, total, minutes) => `Готови стъпки: ${done} от ${total}, още ${minutes} мин.`,
     progressDone: (done, total) => `Готови стъпки: ${done} от ${total}.`,
     yourRitual: {
-      morning: 'Сутрешният ти ритуал',
-      evening: 'Вечерният ти ритуал',
+      morning: 'Сутрешен ритуал',
+      evening: 'Вечерен ритуал',
     },
     editRitual: {
       morning: 'Промени сутрешния си ритуал',
