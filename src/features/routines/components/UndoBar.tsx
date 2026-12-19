@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 
 import { useMessages } from '@/i18n/useMessages';
 import { FAB_OVERHANG } from '@/navigation/DewyTabBar';
@@ -17,10 +17,12 @@ export function UndoBar({ productName, onUndo }: UndoBarProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const reducedMotion = useReducedMotion();
 
   return (
     <Animated.View
-      entering={FadeIn.duration(150)}
+      // With animations off, the fade's only frame can come before Android has the bar, which then stays invisible.
+      entering={reducedMotion ? undefined : FadeIn.duration(150)}
       exiting={FadeOut.duration(150)}
       style={[styles.bar, { backgroundColor: palette.ink }]}
     >
