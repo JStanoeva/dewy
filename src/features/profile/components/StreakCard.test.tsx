@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 
 import { StreakCard } from '@/features/profile/components/StreakCard';
 import type { StreakHistory } from '@/features/profile/hooks/useStreakHistory';
@@ -82,6 +83,25 @@ describe('StreakCard', () => {
       screen.getByLabelText(/^Ritual streak: 0 days\. Last 7 days: .*today, nothing done yet\.$/),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/^Best/)).toBeNull();
+  });
+
+  it.each<[Language, number, number, string[]]>([
+    ['en', 360, 1, []],
+    ['en', 360, 1.3, ['Today']],
+    ['en', 320, 1, ['Today']],
+    ['bg', 360, 1.3, []],
+  ])('shrinks only a "Today" too wide for its day (%s, %idp, %f)', async (...row) => {
+    const [language, width, fontScale, shrunk] = row;
+    const window = { width, height: 760, scale: 3, fontScale };
+    Dimensions.set({ window, screen: window });
+    await renderCard(language);
+
+    expect(
+      screen
+        .getAllByText(/^(Today|Днес|[MTWFS]|пн|вт|ср|чт|пт|сб|нд)$/)
+        .filter((label) => label.props.adjustsFontSizeToFit)
+        .map((label) => label.props.children),
+    ).toEqual(shrunk);
   });
 
   it.each<[Language, string, string]>([

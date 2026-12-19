@@ -1,4 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { MarkedText } from '@/components/MarkedText';
 import type { StreakHistory } from '@/features/profile/hooks/useStreakHistory';
@@ -14,6 +21,7 @@ import {
   letterSpacings,
   minTouchTarget,
   radii,
+  smallestDesignWidth,
   spacing,
 } from '@/theme/tokens';
 import { isoWeekday } from '@/utils/localDate';
@@ -47,6 +55,7 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
   const fonts = useDewyFonts();
   const messages = useMessages();
   const { language } = useLanguage();
+  const { width, fontScale } = useWindowDimensions();
   const { ritualDate } = useRitualPeriod();
   const kicker = (
     <Text style={[styles.kicker, { color: palette.peach, fontFamily: fonts.bodyBold }]}>
@@ -96,6 +105,8 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
     );
   }
 
+  // Only English's "Today" can be too wide for its day; Android can shrink a text that fits.
+  const todayMayShrink = language === 'en' && (fontScale > 1 || width < smallestDesignWidth);
   const { current, best, last7 } = calculateStreak(
     history.stamps,
     ritualDate,
@@ -152,8 +163,7 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
             <View key={day.date} style={styles.day}>
               <Text
                 numberOfLines={1}
-                // Only English's "Today" can be too wide, and this may also shrink a text that fits.
-                adjustsFontSizeToFit={language === 'en'}
+                adjustsFontSizeToFit={isToday && todayMayShrink}
                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
                 style={[
                   styles.dayLabel,

@@ -13,7 +13,7 @@ export const durationStops = [
 // ISO weekdays, Monday = 1 … Sunday = 7.
 export const everyDay = [1, 2, 3, 4, 5, 6, 7];
 
-const waitOptions = [1, 5, 10, 20] as const;
+export const waitOptions = [1, 5, 10, 20] as const;
 
 // The stop closest to a stored time; a time between stops keeps its value until the slider is dragged.
 export function nearestDurationStop(seconds: number): number {

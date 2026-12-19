@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { BottleIllustration, type BottleShape } from '@/components/BottleIllustration';
 import { packagings } from '@/features/products/constants';
@@ -6,7 +6,13 @@ import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { packagingTileBottles } from '@/theme/bottleColors';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
+import {
+  fixedWidthMaxFontScale,
+  fontSizes,
+  radii,
+  smallestDesignWidth,
+  spacing,
+} from '@/theme/tokens';
 
 type PackagingPickerProps = {
   // The lit tile: the one tapped, or the Type's bottle; null while neither is known.
@@ -18,7 +24,8 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
   const { palette, paletteName } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
-  const { language } = useLanguage();
+  const { width } = useWindowDimensions();
+  const isBulgarian = useLanguage().language === 'bg';
   const unselectedBottle =
     paletteName === 'evening'
       ? packagingTileBottles.unselectedEvening
@@ -28,11 +35,14 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
     <View style={styles.row}>
       {packagings.map((packaging) => {
         const selected = packaging === value;
+        const name = messages.packagings[packaging];
+        // The long Bulgarian names are too wide for a tile; Android can shrink a text that fits.
+        const mayShrink = width < smallestDesignWidth || (isBulgarian && name.length > 6);
         return (
           <Pressable
             key={packaging}
             accessibilityRole="button"
-            accessibilityLabel={messages.productForm.packagingLabel(messages.packagings[packaging])}
+            accessibilityLabel={messages.productForm.packagingLabel(name)}
             accessibilityState={{ selected }}
             onPress={() => onChange(packaging)}
             style={[
@@ -50,18 +60,18 @@ export function PackagingPicker({ value, onChange }: PackagingPickerProps) {
             />
             <Text
               numberOfLines={1}
-              adjustsFontSizeToFit
+              adjustsFontSizeToFit={mayShrink}
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
               style={[
                 styles.label,
-                language === 'bg' && styles.longLabel,
+                isBulgarian && styles.longLabel,
                 {
                   color: selected ? palette.onAccent : palette.text,
                   fontFamily: fonts.bodySemiBold,
                 },
               ]}
             >
-              {messages.packagings[packaging]}
+              {name}
             </Text>
           </Pressable>
         );

@@ -52,7 +52,7 @@ export function FullnessTiles({
           >
             <Text
               numberOfLines={1}
-              adjustsFontSizeToFit={isBulgarian}
+              adjustsFontSizeToFit={isBulgarian && fullness === 1}
               maxFontSizeMultiplier={fixedWidthMaxFontScale}
               style={[
                 styles.label,

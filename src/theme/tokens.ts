@@ -61,5 +61,8 @@ export const minTouchTarget = 44;
 // Text in fixed-width tiles and fields stops growing at this font scale, the largest at which all of it fits a 360dp screen.
 export const fixedWidthMaxFontScale = 1.1;
 
+// The narrowest screen the layouts are sized for; below it, text in fixed-width tiles may have to shrink.
+export const smallestDesignWidth = 360;
+
 // Bottom padding that stops Android cutting display tails (g, y, p, and Cyrillic р у ф д щ ц); always pair it with marginBottom: -descenderRoom so nothing moves.
 export const descenderRoom = 16;

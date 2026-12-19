@@ -4,7 +4,7 @@ import Slider from '@react-native-community/slider';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
@@ -51,6 +51,7 @@ import {
   pickableProducts,
   productPeriods,
   waitChoices,
+  waitOptions,
 } from '@/features/routines/utils/stepOptions';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
@@ -64,6 +65,7 @@ import {
   letterSpacings,
   minTouchTarget,
   radii,
+  smallestDesignWidth,
   spacing,
 } from '@/theme/tokens';
 
@@ -205,6 +207,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
   const fonts = useDewyFonts();
   const messages = useMessages();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const formRef = useRef<FormScrollViewHandle>(null);
   // A drag means the user chose the time, so picking a product no longer resets it.
   const timeChosen = useRef(false);
@@ -253,6 +256,8 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
   const place = step ? ritualSteps.findIndex((item) => item.id === step.id) : -1;
   // Read once, like the form's values, so a saved wait can't change the tiles while the editor closes.
   const [waits] = useState(() => waitChoices(step?.waitMinutes ?? null));
+  // A stored wait outside the offered ones adds a sixth tile; Android can shrink a text that fits.
+  const waitsMayShrink = waits.length > waitOptions.length || width < smallestDesignWidth;
   const productId = useWatch({ control, name: 'productId' });
   const ticked = useWatch({ control, name: 'periods' });
   const lockedAtSave = useWatch({ control, name: 'lockedPeriods' });
@@ -676,7 +681,7 @@ function RoutineStepForm({ navigation, period, step, products }: RoutineStepForm
                     >
                       <Text
                         numberOfLines={1}
-                        adjustsFontSizeToFit
+                        adjustsFontSizeToFit={waitsMayShrink}
                         maxFontSizeMultiplier={fixedWidthMaxFontScale}
                         style={[
                           styles.waitLabel,

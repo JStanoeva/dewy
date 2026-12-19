@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { FieldError } from '@/components/FieldError';
 import { MarkedText } from '@/components/MarkedText';
 import { ritualOrder } from '@/features/routines/utils/routineMembership';
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -23,12 +23,18 @@ type RitualTilesProps = {
 // Two tiles this wide (at font scale 1.0) fit on a 360dp screen; with less room they stack.
 const tileMinWidth = 150;
 
+// From these screen widths up, both names fit half a row at any font size.
+const namesFitWidth = { en: 375, bg: 360 };
+
 // The AddStep artboard's Ritual row: Morning and Evening checkbox tiles; a ritual that has the product is locked.
 export function RitualTiles({ ticked, locked, onToggle, error, disabled }: RitualTilesProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
-  const { fontScale } = useWindowDimensions();
+  const { language } = useLanguage();
+  const { width, fontScale } = useWindowDimensions();
+  // Large letters stack the tiles, where the names always fit; Android can shrink a text that fits.
+  const namesMayShrink = fontScale < 1.1 && width < namesFitWidth[language];
 
   return (
     <View>
@@ -68,11 +74,10 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
               ]}
             >
               <Icon color={foreground} size={20} />
-              {/* A half-width tile on a 360dp screen leaves about 58dp, so "Morning" shrinks a hair to fit. */}
               <View style={styles.names}>
                 <Text
                   numberOfLines={1}
-                  adjustsFontSizeToFit
+                  adjustsFontSizeToFit={namesMayShrink && !isLocked}
                   style={[styles.name, { color: foreground, fontFamily: fonts.bodyBold }]}
                 >
                   {name}
@@ -80,7 +85,6 @@ export function RitualTiles({ ticked, locked, onToggle, error, disabled }: Ritua
                 {isLocked ? (
                   <Text
                     numberOfLines={1}
-                    adjustsFontSizeToFit
                     style={[
                       styles.lockedLabel,
                       { color: foreground, fontFamily: fonts.bodySemiBold },
