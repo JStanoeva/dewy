@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { MarkedText } from '@/components/MarkedText';
+import { renderListScroll } from '@/components/renderListScroll';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import {
@@ -314,6 +315,7 @@ export function ShelfScreen({ navigation, route }: ShelfScreenProps) {
           />
         )}
         extraData={[today, routineSteps.data, productUses.data]}
+        renderScrollComponent={renderListScroll}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         // An element, not a component, so typing never remounts the search field and drops its focus.

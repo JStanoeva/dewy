@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { MarkedText } from '@/components/MarkedText';
+import { renderListScroll } from '@/components/renderListScroll';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { useProducts } from '@/features/products/hooks/useProducts';
@@ -399,6 +400,7 @@ export function TodayScreen({ navigation, route }: TodayScreenProps) {
             />
           </View>
         )}
+        renderScrollComponent={renderListScroll}
         ListHeaderComponent={header}
         ListEmptyComponent={<View style={styles.inset}>{emptyContent()}</View>}
         ItemSeparatorComponent={StepGap}
