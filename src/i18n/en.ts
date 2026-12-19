@@ -411,11 +411,6 @@ export const en = {
   productCard: {
     wish: 'Wish',
     onWishlist: 'on your wishlist',
-    routineTag: {
-      morning: 'AM',
-      evening: 'PM',
-      both: 'AM · PM',
-    },
     inRoutine: {
       morning: 'in your morning routine',
       evening: 'in your evening routine',
@@ -684,7 +679,7 @@ export const en = {
     },
     themeFailed: "Couldn't save your theme",
     language: 'Language',
-    phoneLanguage: "Phone's language",
+    phoneLanguage: 'System',
     notifications: 'Notifications',
   },
   editName: {

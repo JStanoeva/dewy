@@ -35,9 +35,7 @@ describe('LanguageCard', () => {
     mockPhoneLanguages = ['bg', 'en'];
     await render(card());
 
-    expect(
-      await screen.findByRole('radio', { name: 'Езикът на телефона, Български' }),
-    ).toBeChecked();
+    expect(await screen.findByRole('radio', { name: 'Система, Български' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'English' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Български' })).not.toBeChecked();
   });
@@ -49,7 +47,7 @@ describe('LanguageCard', () => {
     await user.press(await screen.findByRole('radio', { name: 'Български' }));
     expect(screen.getByRole('radio', { name: 'Български' })).toBeChecked();
     // The phone itself is still in English.
-    expect(screen.getByRole('radio', { name: 'Езикът на телефона, English' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Система, English' })).not.toBeChecked();
 
     await unmount();
     await render(card());
@@ -61,11 +59,11 @@ describe('LanguageCard', () => {
     const user = userEvent.setup();
     const { rerender } = await render(card());
 
-    await user.press(await screen.findByRole('radio', { name: 'Езикът на телефона, English' }));
-    expect(screen.getByRole('radio', { name: "Phone's language, English" })).toBeChecked();
+    await user.press(await screen.findByRole('radio', { name: 'Система, English' }));
+    expect(screen.getByRole('radio', { name: 'System, English' })).toBeChecked();
 
     mockPhoneLanguages = ['bg'];
     await rerender(card());
-    expect(screen.getByRole('radio', { name: 'Езикът на телефона, Български' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Система, Български' })).toBeChecked();
   });
 });

@@ -12,6 +12,11 @@ jest.mock('@/theme/ThemeProvider', () => {
 });
 // Mocked so the icon font never loads.
 jest.mock('@expo/vector-icons/Feather', () => () => null);
+// The tag's icons, drawn as words so a test can read them.
+jest.mock('@/navigation/TabIcons', () => {
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { SunIcon: () => <Text>sun</Text>, MoonIcon: () => <Text>moon</Text> };
+});
 // Only drawn for a product with a photo; mocked so the Supabase client never loads.
 jest.mock('@/features/products/components/ProductPhoto', () => ({ ProductPhoto: () => null }));
 
@@ -60,18 +65,18 @@ function renderCard(
 }
 
 describe('ProductCard', () => {
-  it.each<[Language, Period[], string, string]>([
-    ['en', ['morning'], 'AM', 'in your morning routine'],
-    ['en', ['evening'], 'PM', 'in your evening routine'],
-    ['en', ['evening', 'morning'], 'AM · PM', 'in your morning and evening routines'],
-    ['bg', ['morning'], 'Сутрин', 'в сутрешния ти ритуал'],
-    ['bg', ['evening'], 'Вечер', 'във вечерния ти ритуал'],
-    ['bg', ['evening', 'morning'], 'Сутрин · Вечер', 'в сутрешния и вечерния ти ритуал'],
-  ])('tags and reads out the rituals (%s, %j)', async (language, periods, tag, spoken) => {
+  it.each<[Language, Period[], string[], string]>([
+    ['en', ['morning'], ['sun'], 'in your morning routine'],
+    ['en', ['evening'], ['moon'], 'in your evening routine'],
+    ['en', ['evening', 'morning'], ['sun', 'moon'], 'in your morning and evening routines'],
+    ['bg', ['morning'], ['sun'], 'в сутрешния ти ритуал'],
+    ['bg', ['evening'], ['moon'], 'във вечерния ти ритуал'],
+    ['bg', ['evening', 'morning'], ['sun', 'moon'], 'в сутрешния и вечерния ти ритуал'],
+  ])('tags and reads out the rituals (%s, %j)', async (language, periods, icons, spoken) => {
     await renderCard(language, periods);
 
     const status = language === 'en' ? '5 months left' : 'Остават 5\u00A0месеца';
-    expect(screen.getByText(tag)).toBeOnTheScreen();
+    expect(screen.queryAllByText(/^(sun|moon)$/).map((icon) => icon.props.children)).toEqual(icons);
     expect(
       screen.getByRole('button', { name: `Glow Serum, Sunny Drop, ${spoken}, ${status}` }),
     ).toBeOnTheScreen();
@@ -80,6 +85,7 @@ describe('ProductCard', () => {
   it('leaves the ritual out when the product is in none', async () => {
     await renderCard('en', []);
 
+    expect(screen.queryByText(/^(sun|moon)$/)).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Glow Serum, Sunny Drop, 5 months left' }),
     ).toBeOnTheScreen();

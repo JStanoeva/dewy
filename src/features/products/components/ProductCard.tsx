@@ -11,6 +11,7 @@ import { getShelfLife, savedLabel, shelfLifeLabel } from '@/features/products/ut
 import { getAmountProgress, isRunningLow } from '@/features/products/utils/usesLeft';
 import { routinesOf } from '@/features/routines/utils/routineMembership';
 import { useMessages } from '@/i18n/useMessages';
+import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import type { Period } from '@/theme/period';
 import { useDewyFonts } from '@/theme/fonts';
@@ -121,11 +122,12 @@ export function ProductCard({
           </View>
         ) : routines ? (
           <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
-            <Text
-              style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
-            >
-              {messages.productCard.routineTag[routines]}
-            </Text>
+            {routines === 'evening' ? null : (
+              <SunIcon color={palette.onAccent} size={14} strokeWidth={2} />
+            )}
+            {routines === 'morning' ? null : (
+              <MoonIcon color={palette.onAccent} size={14} strokeWidth={2} />
+            )}
           </View>
         ) : null}
       </View>

@@ -74,7 +74,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 
 - **Application Name:** Dewy
 - **Application Category / Topic:** Health and beauty: a personal skincare companion.
-- **Main Purpose:** Dewy helps people keep their skincare in order. Users keep a shelf of the products they own and a wishlist of the ones they want, and Dewy tracks how long each opened product has left and about how many uses remain. Owned products make up a morning and an evening routine that users tick off each day on Today, guided by ritual tips drawn from the products' key actives. Local reminders, a ritual streak and a profile with the user's skin details round it off.
+- **Main Purpose:** Dewy helps people keep their skincare in order. Users keep a shelf of the products they own and a wishlist of the ones they want, and Dewy tracks how long each opened product has left and about how many uses remain. Owned products make up a morning and an evening routine that users tick off each day on Today, guided by ritual tips drawn from the products' key actives. Local reminders, a ritual streak and a profile with the user's skin details round it off. Dewy speaks English and Bulgarian; this guide quotes the English texts.
 
 <details open>
 <summary>☀️ Morning</summary>
@@ -107,7 +107,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
   | Today    | A greeting, a Morning / Evening switch, a progress arc, and today's steps to tick off. Ritual tips from the products' key actives sit above the list ("Skip exfoliating acids tonight").                    |
   | Shelf    | Owned and Wishlist products in a grid, with category chips, search by name or brand, and a **(!)** circle that shows only the products needing attention (expiring within 30 days, expired or running low). |
   | Routines | The morning and evening rituals: each step's days, time and wait. Drag a step to reorder it, tap it to edit, swipe it left to remove (with Undo), or add a step from the shelf.                             |
-  | Me       | A ritual streak, three tiles that open the Shelf, Favourites, a Skin profile card, Settings (name, password, theme, reminders) and Log out.                                                                 |
+  | Me       | A ritual streak, three tiles that open the Shelf, Favourites, a Skin profile card, Settings (name, password, theme, language, reminders) and Log out.                                                       |
 
 - **Details screens:** Product details, opened from a Shelf card, a long press on a Today step, a favourite on Me, "View it" after adding to the wishlist, or an Expiring soon or Running low notification. Settings opens Edit name and Change password.
 - **Create / Edit / Delete:**
@@ -115,6 +115,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
   - **Routine steps:** add to one or both rituals, edit, reorder and remove.
   - **Today:** tick and untick steps.
   - **Account:** the name, password, theme, reminders and skin details.
+- **Language:** Dewy starts in the phone's language (English if that is neither English nor Bulgarian). Settings → Language offers System, English and Български, and a pick changes every screen at once. It belongs to the phone, not the account, so the Auth screen keeps it after Log out.
 - Each user sees and changes only their own data. Row level security in Postgres and Storage policies enforce this on the server.
 
 ### Authentication & Session Handling
@@ -128,7 +129,7 @@ Scan the code with your phone's camera to download the APK. Android asks once to
 
 #### Session Persistence
 
-- The session is encrypted with a random AES-256 key (AES-CTR). The key is stored in expo-secure-store, which Android Keystore encrypts. For the session, AsyncStorage holds only the ciphertext, no token is stored in plaintext, and neither is included in Android backups. Apart from the session, AsyncStorage keeps two display settings for the phone: whether Today's ritual tips are folded, and the Appearance choice.
+- The session is encrypted with a random AES-256 key (AES-CTR). The key is stored in expo-secure-store, which Android Keystore encrypts. For the session, AsyncStorage holds only the ciphertext, no token is stored in plaintext, and neither is included in Android backups. Apart from the session, AsyncStorage keeps three display settings for the phone: whether Today's ritual tips are folded, the Appearance choice, and the language (`dewy.language`).
 - **Automatic login:** on the next launch, Supabase reads and decrypts the stored session. If it is still valid, or its token can be refreshed, the user goes straight to the app without logging in again. Tokens refresh automatically while the app is in the foreground.
 
 ### Navigation Structure
@@ -159,7 +160,7 @@ One root native stack whose screens depend on the session. Only one group exists
 
 #### List / Overview Screen
 
-- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a routine tag ("AM", "PM", "AM · PM" or "Wish") and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, "Expired" or "Unopened", or, on the wishlist, the day it was saved. A summary counts the products, the ones expiring and the ones running low.
+- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a tag (a sun, a moon or both for its rituals, or "Wish") and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, "Expired" or "Unopened", or, on the wishlist, the day it was saved. A summary counts the products, the ones expiring and the ones running low.
 - **Interaction:** switch between Owned and Wishlist, filter by category chip, search, turn the (!) circle on or off, pull down to refresh, and tap a card to open it.
 
 #### Details Screen
@@ -260,7 +261,7 @@ Every form except Adjust (a single tap) uses React Hook Form with a Zod schema. 
 6. On one of those evenings, Today shows the serum's tips, such as "Skip exfoliating acids tonight".
 7. On the Shelf, search or pick a category, then open a card: check its shelf life and uses left, tap the heart, and use More options to edit it, add it to your wishlist or delete it.
 8. On Me, check your streak and tiles (when something needs attention, that tile shows only those products on the Shelf), find the hearted product under Favourites, and add your skin details.
-9. Open Settings to change your name, the theme or your reminders, then go back and tap Log out.
+9. Open Settings to change your name, the theme, the language or your reminders, then go back and tap Log out.
 
 ### Error & Edge Case Handling
 
@@ -299,13 +300,14 @@ dewy/
 │   │   └── reminders/             Local notifications
 │   ├── components/                Shared UI: screen wrapper, buttons, form fields, loading, error and empty states
 │   ├── lib/                       Supabase client, encrypted session storage, request timeouts, query client
-│   ├── theme/                     Morning and Evening palettes, tokens, appearance
+│   ├── theme/                     Morning and Evening palettes, fonts, tokens, appearance
+│   ├── i18n/                      The English and Bulgarian texts, and the language choice
 │   ├── config/                    Environment validation and the setup-error screen
 │   └── hooks/, providers/, types/, utils/
 ├── supabase/
 │   ├── migrations/                001–020: the whole schema, with row level security
 │   └── functions/read-product-label/   Edge Function (Deno) for label reading
-├── assets/                        App icon and splash
+├── assets/                        App icon, splash and fonts
 └── docs/images/                   README images
 ```
 
@@ -318,6 +320,7 @@ dewy/
 | Server state     | TanStack Query 5                                                                                                                           |
 | Forms            | React Hook Form 7 with Zod 4                                                                                                               |
 | Backend          | Supabase: Auth, Postgres with row level security, Storage, Edge Functions                                                                  |
+| Languages        | Typed English and Bulgarian texts in src/i18n (no i18n library), expo-localization for the phone's language                                |
 | Session          | aes-js and expo-crypto, expo-secure-store for the key, AsyncStorage for the ciphertext                                                     |
 | Native           | expo-image-picker, expo-image-manipulator, expo-image, expo-notifications, expo-haptics, @react-native-community/datetimepicker and slider |
 | Graphics, motion | react-native-svg (bottles, progress arc), Reanimated 4 and Gesture Handler 3 (drag, swipe, tick animations)                                |

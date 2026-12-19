@@ -412,11 +412,6 @@ export const bg: Messages = {
   productCard: {
     wish: 'В желани',
     onWishlist: 'в желаните ти',
-    routineTag: {
-      morning: 'Сутрин',
-      evening: 'Вечер',
-      both: 'Сутрин · Вечер',
-    },
     inRoutine: {
       morning: 'в сутрешния ти ритуал',
       evening: 'във вечерния ти ритуал',
@@ -685,7 +680,7 @@ export const bg: Messages = {
     },
     themeFailed: 'Не успяхме да запазим темата',
     language: 'Език',
-    phoneLanguage: 'Езикът на телефона',
+    phoneLanguage: 'Система',
     notifications: 'Известия',
   },
   editName: {
