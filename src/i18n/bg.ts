@@ -52,6 +52,7 @@ export const bg: Messages = {
     save: 'Запази',
     saveChanges: 'Запази промените',
     addProduct: 'Добави продукт',
+    openSettings: 'Отвори настройките',
     opensCalendar: 'Отваря календар',
   },
   tabs: {
@@ -445,7 +446,7 @@ export const bg: Messages = {
     usesLeft: (count) =>
       count === 1 ? 'Остава ≈\u00A01\u00A0употреба' : `Остават ≈\u00A0${count}\u00A0употреби`,
     aboutUsesLeft: (count) =>
-      count === 1 ? 'Остава около 1 употреба' : `Остават около ${count} употреби`,
+      count === 1 ? 'Остава около 1\u00A0употреба' : `Остават около ${count}\u00A0употреби`,
     spoken: (uses, footer) => `Оставащо количество, около ${uses}. ${footer}`,
     lasts: (time, rate) => `около ${time} при ${rate}`,
     usesADay: (count) => `${count}\u00A0${count === 1 ? 'употреба' : 'употреби'} на ден`,
@@ -557,7 +558,6 @@ export const bg: Messages = {
       cameraOff: 'Няма достъп до камерата',
       cameraOffText: 'Разреши го в настройките, за да снимаш продуктите си.',
       notNow: 'Не сега',
-      openSettings: 'Отвори настройките',
       failed: 'Не успяхме да използваме тази снимка',
       failedText: 'Опитай пак или избери друга.',
     },
@@ -714,6 +714,29 @@ export const bg: Messages = {
       mismatch: 'Паролите не съвпадат',
     },
   },
+  nudges: {
+    labels: {
+      morning: 'Сутрешен ритуал',
+      evening: 'Вечерен ритуал',
+      expiry: 'Изтича скоро',
+      low: 'На привършване',
+    },
+    optionsLabels: {
+      morning: 'Час на сутрешното напомняне',
+      evening: 'Час на вечерното напомняне',
+      expiry: 'Колко по-рано да ти напомним, че срокът изтича',
+      low: 'При колко оставащи употреби да ти напомним',
+    },
+    off: 'Изключено',
+    everyDay: (time) => `Всеки ден в\u00A0${time}`,
+    beforeExpiry: (lead) => `${lead} преди срокът да изтече`,
+    whenLeft: (uses) => `Когато останат около ${uses}`,
+    saveFailed: 'Не успяхме да запазим напомнянето',
+    notAllowedYet: 'Dewy още не може да ти изпраща напомняния на този телефон.',
+    allow: 'Разреши известията',
+    blocked:
+      'Известията от Dewy са изключени. Разреши ги в настройките на телефона си, за да получаваш напомняния.',
+  },
   reminders: {
     channelName: 'Напомняния',
     morningTitle: 'Сутрешен ритуал',
@@ -722,5 +745,8 @@ export const bg: Messages = {
     eveningBody: 'Време е да се отпуснеш с вечерните си стъпки.',
     expiryTitle: (product, lead) => `„${product}“ изтича след ${lead}`,
     expiryBody: (date) => `Използвай до ${date}.`,
+    lowTitle: (product) => `„${product}“ е на привършване`,
+    lowBody: (usesLeft) => `${usesLeft}. Време ли е за нова опаковка?`,
+    lowEmpty: 'Опаковката е почти празна. Време ли е за нова?',
   },
 };

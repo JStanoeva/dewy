@@ -10,16 +10,15 @@ import { NudgeSwitch } from '@/features/reminders/components/NudgeSwitch';
 import {
   eveningTimes,
   expiryLeadDays,
-  leadLabel,
+  leadOptionLabel,
   lowUsesThresholds,
   morningTimes,
-  nudgeLabels,
-  usesLabel,
+  usesOptionLabel,
   type NudgeKind,
 } from '@/features/reminders/constants';
 import { useNotificationPermission } from '@/features/reminders/hooks/useNotificationPermission';
 import { timeLabel } from '@/features/reminders/utils/planReminders';
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, radii, spacing } from '@/theme/tokens';
@@ -28,6 +27,7 @@ import { fontSizes, radii, spacing } from '@/theme/tokens';
 export function NotificationSettings({ profile }: { profile: Profile }) {
   const { palette } = useDewyTheme();
   const messages = useMessages();
+  const { language } = useLanguage();
   const { session } = useAuth();
   const updateNudges = useUpdateNudges();
   const { permission, ask } = useNotificationPermission();
@@ -84,7 +84,7 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
       }
       await updateNudges.mutateAsync({ userId: session.user.id, nudges });
     } catch {
-      Alert.alert("Couldn't save your nudge", 'Check your connection and try again.', [
+      Alert.alert(messages.nudges.saveFailed, messages.common.checkConnection, [
         { text: messages.common.ok },
       ]);
     } finally {
@@ -105,7 +105,7 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
         <NotificationRow
           kind="morning"
           on={profile.morningReminderEnabled || turningOn === 'morning'}
-          summary={`Every day at ${timeLabel(profile.morningReminderTime)}`}
+          summary={messages.nudges.everyDay(timeLabel(profile.morningReminderTime))}
           options={morningTimes}
           value={profile.morningReminderTime}
           optionLabel={timeLabel}
@@ -123,7 +123,7 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
         <NotificationRow
           kind="evening"
           on={profile.eveningReminderEnabled || turningOn === 'evening'}
-          summary={`Every day at ${timeLabel(profile.eveningReminderTime)}`}
+          summary={messages.nudges.everyDay(timeLabel(profile.eveningReminderTime))}
           options={eveningTimes}
           value={profile.eveningReminderTime}
           optionLabel={timeLabel}
@@ -141,10 +141,12 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
         <NotificationRow
           kind="expiry"
           on={profile.expiryAlertsEnabled || turningOn === 'expiry'}
-          summary={`${leadLabel(profile.expiryLeadDays, messages)} before a product expires`}
+          summary={messages.nudges.beforeExpiry(
+            leadOptionLabel(profile.expiryLeadDays, messages, language),
+          )}
           options={expiryLeadDays}
           value={profile.expiryLeadDays}
-          optionLabel={(days) => leadLabel(days, messages)}
+          optionLabel={(days) => leadOptionLabel(days, messages, language)}
           disabled={busy('expiry')}
           onToggle={() =>
             save(
@@ -159,10 +161,11 @@ export function NotificationSettings({ profile }: { profile: Profile }) {
         <NotificationRow
           kind="low"
           on={profile.lowAlertsEnabled || turningOn === 'low'}
-          summary={`When about ${usesLabel(profile.lowUsesThreshold)} are left`}
+          summary={messages.nudges.whenLeft(messages.amount.uses(profile.lowUsesThreshold))}
           options={lowUsesThresholds}
           value={profile.lowUsesThreshold}
-          optionLabel={usesLabel}
+          optionLabel={(uses) => usesOptionLabel(uses, messages, language)}
+          spokenOption={messages.amount.uses}
           disabled={busy('low')}
           onToggle={() =>
             save('low', { lowAlertsEnabled: !profile.lowAlertsEnabled }, !profile.lowAlertsEnabled)
@@ -195,6 +198,7 @@ type NotificationRowProps<T extends string | number> = {
   options: readonly T[];
   value: T;
   optionLabel: (option: T) => string;
+  spokenOption?: (option: T) => string;
   disabled: boolean;
   onToggle: () => void;
   onPick: (option: T) => void;
@@ -208,6 +212,7 @@ function NotificationRow<T extends string | number>({
   options,
   value,
   optionLabel,
+  spokenOption,
   disabled,
   onToggle,
   onPick,
@@ -215,7 +220,8 @@ function NotificationRow<T extends string | number>({
 }: NotificationRowProps<T>) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { label, optionsLabel } = nudgeLabels[kind];
+  const { nudges } = useMessages();
+  const label = nudges.labels[kind];
 
   return (
     <View style={divider && [styles.divider, { borderBottomColor: palette.divider }]}>
@@ -225,17 +231,18 @@ function NotificationRow<T extends string | number>({
             {label}
           </Text>
           <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            {on ? summary : 'Off'}
+            {on ? summary : nudges.off}
           </Text>
         </View>
         <NudgeSwitch label={label} on={on} disabled={disabled} onToggle={onToggle} />
       </View>
       {on ? (
         <NudgeOptions
-          label={optionsLabel}
+          label={nudges.optionsLabels[kind]}
           options={options}
           value={value}
           optionLabel={optionLabel}
+          spokenOption={spokenOption}
           disabled={disabled}
           onPick={onPick}
           style={styles.options}

@@ -1,5 +1,6 @@
 import type { NudgeSettings } from '@/features/profile/types';
 import type { Messages } from '@/i18n/en';
+import type { Language } from '@/i18n/language';
 
 // The options each nudge offers; times as the database returns them.
 export const morningTimes: readonly string[] = ['07:00:00', '07:30:00', '08:00:00', '08:30:00'];
@@ -15,18 +16,16 @@ export function leadLabel(days: number, { durations }: Messages) {
   return days % 7 === 0 ? durations.weeks(days / 7) : durations.days(days);
 }
 
-export function usesLabel(uses: number) {
-  return `${uses} uses`;
+// "седмица" and "употреби" are wider than a tile, so Bulgarian tiles count in days and show the uses as a number.
+export function leadOptionLabel(days: number, messages: Messages, language: Language) {
+  return language === 'bg' ? messages.durations.days(days) : leadLabel(days, messages);
+}
+
+export function usesOptionLabel(uses: number, { amount }: Messages, language: Language) {
+  return language === 'bg' ? String(uses) : amount.uses(uses);
 }
 
 export type NudgeKind = 'morning' | 'evening' | 'expiry' | 'low';
-
-export const nudgeLabels: Record<NudgeKind, { label: string; optionsLabel: string }> = {
-  morning: { label: 'Morning ritual', optionsLabel: 'Morning reminder time' },
-  evening: { label: 'Evening ritual', optionsLabel: 'Evening reminder time' },
-  expiry: { label: 'Expiring soon', optionsLabel: 'How early to warn about expiry' },
-  low: { label: 'Running low', optionsLabel: 'When to warn about running low' },
-};
 
 // Step 3 starts with every nudge on, at the drawn choices.
 export const defaultNudges: NudgeSettings = {

@@ -3,7 +3,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import { NudgeOptions } from '@/features/reminders/components/NudgeOptions';
 import { NudgeSwitch } from '@/features/reminders/components/NudgeSwitch';
-import { nudgeLabels, type NudgeKind } from '@/features/reminders/constants';
+import type { NudgeKind } from '@/features/reminders/constants';
+import { useMessages } from '@/i18n/useMessages';
 import { MoonIcon, SunIcon } from '@/navigation/TabIcons';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -17,6 +18,7 @@ type NudgeCardProps<T extends string | number> = {
   options: readonly T[];
   value: T;
   optionLabel: (option: T) => string;
+  spokenOption?: (option: T) => string;
   disabled: boolean;
   onToggle: () => void;
   onPick: (option: T) => void;
@@ -30,13 +32,15 @@ export function NudgeCard<T extends string | number>({
   options,
   value,
   optionLabel,
+  spokenOption,
   disabled,
   onToggle,
   onPick,
 }: NudgeCardProps<T>) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { label, optionsLabel } = nudgeLabels[kind];
+  const { nudges } = useMessages();
+  const label = nudges.labels[kind];
 
   return (
     <View
@@ -49,17 +53,18 @@ export function NudgeCard<T extends string | number>({
             {label}
           </Text>
           <Text style={[styles.summary, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            {on ? summary : 'Off'}
+            {on ? summary : nudges.off}
           </Text>
         </View>
         <NudgeSwitch label={label} on={on} disabled={disabled} onToggle={onToggle} />
       </View>
       {on ? (
         <NudgeOptions
-          label={optionsLabel}
+          label={nudges.optionsLabels[kind]}
           options={options}
           value={value}
           optionLabel={optionLabel}
+          spokenOption={spokenOption}
           disabled={disabled}
           onPick={onPick}
           style={styles.options}

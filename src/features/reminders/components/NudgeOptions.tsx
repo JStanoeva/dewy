@@ -10,6 +10,8 @@ type NudgeOptionsProps<T extends string | number> = {
   options: readonly T[];
   value: T;
   optionLabel: (option: T) => string;
+  // What TalkBack reads, where the tile itself only has room for a number.
+  spokenOption?: (option: T) => string;
   disabled: boolean;
   onPick: (option: T) => void;
   style?: StyleProp<ViewStyle>;
@@ -21,6 +23,7 @@ export function NudgeOptions<T extends string | number>({
   options,
   value,
   optionLabel,
+  spokenOption,
   disabled,
   onPick,
   style,
@@ -36,6 +39,7 @@ export function NudgeOptions<T extends string | number>({
           <Pressable
             key={option}
             accessibilityRole="togglebutton"
+            accessibilityLabel={spokenOption?.(option)}
             accessibilityState={{ checked: picked, disabled }}
             disabled={disabled}
             onPress={() => {

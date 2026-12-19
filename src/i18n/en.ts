@@ -48,6 +48,7 @@ export const en = {
     save: 'Save',
     saveChanges: 'Save changes',
     addProduct: 'Add a product',
+    openSettings: 'Open settings',
     opensCalendar: 'Opens a calendar',
   },
   tabs: {
@@ -556,7 +557,6 @@ export const en = {
       cameraOff: 'Camera access is off',
       cameraOffText: 'Turn it on in Settings to take product photos.',
       notNow: 'Not now',
-      openSettings: 'Open settings',
       failed: "Couldn't use that photo",
       failedText: 'Try again or pick another one.',
     },
@@ -713,6 +713,29 @@ export const en = {
       mismatch: "These passwords don't match",
     },
   },
+  nudges: {
+    labels: {
+      morning: 'Morning ritual',
+      evening: 'Evening ritual',
+      expiry: 'Expiring soon',
+      low: 'Running low',
+    },
+    // What TalkBack calls each nudge's four choices.
+    optionsLabels: {
+      morning: 'Morning reminder time',
+      evening: 'Evening reminder time',
+      expiry: 'How early to warn about expiry',
+      low: 'When to warn about running low',
+    },
+    off: 'Off',
+    everyDay: (time: string) => `Every day at ${time}`,
+    beforeExpiry: (lead: string) => `${lead} before a product expires`,
+    whenLeft: (uses: string) => `When about ${uses} are left`,
+    saveFailed: "Couldn't save your nudge",
+    notAllowedYet: "Dewy can't send your nudges on this phone yet.",
+    allow: 'Allow notifications',
+    blocked: "Notifications are off for Dewy. Allow them in your phone's settings to get nudges.",
+  },
   reminders: {
     channelName: 'Reminders',
     morningTitle: 'Morning ritual',
@@ -721,6 +744,9 @@ export const en = {
     eveningBody: 'Time to wind down with your evening steps.',
     expiryTitle: (product: string, lead: string) => `${product} expires in ${lead}`,
     expiryBody: (date: string) => `Best used by ${date}.`,
+    lowTitle: (product: string) => `${product} is running low`,
+    lowBody: (usesLeft: string) => `${usesLeft}. Time to restock?`,
+    lowEmpty: "It's about empty. Time to restock?",
   },
 };
 

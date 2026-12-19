@@ -59,7 +59,7 @@ export function ProductPhotoField({
         Alert.alert(texts.cameraOff, texts.cameraOffText, [
           { text: texts.notNow, style: 'cancel' },
           {
-            text: texts.openSettings,
+            text: common.openSettings,
             onPress: () => Linking.openSettings().catch(() => undefined),
           },
         ]);

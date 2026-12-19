@@ -1,6 +1,7 @@
 import type { Product } from '@/features/products/types';
 import { getUsesLeft, isRunningLow } from '@/features/products/utils/usesLeft';
 import type { ReminderContent } from '@/features/reminders/utils/planReminders';
+import type { Messages } from '@/i18n/en';
 
 type RunningLowProduct = Pick<
   Product,
@@ -12,6 +13,7 @@ export function runningLowNotice(
   product: RunningLowProduct,
   uses: number,
   threshold: number,
+  messages: Messages,
 ): ReminderContent | null {
   if (product.status !== 'owned' || product.lowNotifiedAt !== null) {
     return null;
@@ -20,9 +22,7 @@ export function runningLowNotice(
   if (usesLeft === null || !isRunningLow(usesLeft, threshold)) {
     return null;
   }
-  const body =
-    usesLeft === 0
-      ? "It's about empty. Time to restock?"
-      : `About ${usesLeft} ${usesLeft === 1 ? 'use' : 'uses'} left. Time to restock?`;
-  return { title: `${product.name} is running low`, body, data: { productId: product.id } };
+  const { lowTitle, lowBody, lowEmpty } = messages.reminders;
+  const body = usesLeft === 0 ? lowEmpty : lowBody(messages.amount.aboutUsesLeft(usesLeft));
+  return { title: lowTitle(product.name), body, data: { productId: product.id } };
 }

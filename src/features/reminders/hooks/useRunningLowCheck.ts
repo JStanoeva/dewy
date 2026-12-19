@@ -12,6 +12,7 @@ import {
   showReminderNow,
 } from '@/features/reminders/services/notificationService';
 import { runningLowNotice } from '@/features/reminders/utils/runningLow';
+import { messages } from '@/i18n/messages';
 
 // After a saved tick: Running low, once per bottle, when it has reached the account's number.
 export function useRunningLowCheck() {
@@ -32,7 +33,12 @@ export function useRunningLowCheck() {
         }
         // Straight from the server, so the tick that was just saved is counted.
         const uses = await listProductUses();
-        const notice = runningLowNotice(product, uses[productId] ?? 0, profile.lowUsesThreshold);
+        const notice = runningLowNotice(
+          product,
+          uses[productId] ?? 0,
+          profile.lowUsesThreshold,
+          messages(),
+        );
         if (!notice || !(await markRunningLowNotified(productId))) {
           return;
         }

@@ -14,14 +14,14 @@ import { NudgeCard } from '@/features/reminders/components/NudgeCard';
 import {
   eveningTimes,
   expiryLeadDays,
-  leadLabel,
+  leadOptionLabel,
   lowUsesThresholds,
   morningTimes,
-  usesLabel,
+  usesOptionLabel,
 } from '@/features/reminders/constants';
 import { requestNotificationPermission } from '@/features/reminders/services/notificationService';
 import { timeLabel } from '@/features/reminders/utils/planReminders';
-import { useMessages } from '@/i18n/useMessages';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -35,6 +35,7 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const { language } = useLanguage();
   const insets = useSafeAreaInsets();
   const { nudges, updateNudges, nudgesRefused, refuseNudges } = useOnboardingDraft();
   const finishOnboarding = useFinishOnboarding();
@@ -96,7 +97,7 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <NudgeCard
             kind="morning"
             on={nudges.morningReminderEnabled}
-            summary={`Every day at ${timeLabel(nudges.morningReminderTime)}`}
+            summary={messages.nudges.everyDay(timeLabel(nudges.morningReminderTime))}
             options={morningTimes}
             value={nudges.morningReminderTime}
             optionLabel={timeLabel}
@@ -109,7 +110,7 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <NudgeCard
             kind="evening"
             on={nudges.eveningReminderEnabled}
-            summary={`Every day at ${timeLabel(nudges.eveningReminderTime)}`}
+            summary={messages.nudges.everyDay(timeLabel(nudges.eveningReminderTime))}
             options={eveningTimes}
             value={nudges.eveningReminderTime}
             optionLabel={timeLabel}
@@ -122,10 +123,12 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <NudgeCard
             kind="expiry"
             on={nudges.expiryAlertsEnabled}
-            summary={`${leadLabel(nudges.expiryLeadDays, messages)} before a product expires`}
+            summary={messages.nudges.beforeExpiry(
+              leadOptionLabel(nudges.expiryLeadDays, messages, language),
+            )}
             options={expiryLeadDays}
             value={nudges.expiryLeadDays}
-            optionLabel={(days) => leadLabel(days, messages)}
+            optionLabel={(days) => leadOptionLabel(days, messages, language)}
             disabled={starting}
             onToggle={() => updateNudges({ expiryAlertsEnabled: !nudges.expiryAlertsEnabled })}
             onPick={(expiryLeadDays) => updateNudges({ expiryLeadDays })}
@@ -133,10 +136,11 @@ export function NudgesStepScreen({ navigation, route }: NudgesStepScreenProps) {
           <NudgeCard
             kind="low"
             on={nudges.lowAlertsEnabled}
-            summary={`When about ${usesLabel(nudges.lowUsesThreshold)} are left`}
+            summary={messages.nudges.whenLeft(messages.amount.uses(nudges.lowUsesThreshold))}
             options={lowUsesThresholds}
             value={nudges.lowUsesThreshold}
-            optionLabel={usesLabel}
+            optionLabel={(uses) => usesOptionLabel(uses, messages, language)}
+            spokenOption={messages.amount.uses}
             disabled={starting}
             onToggle={() => updateNudges({ lowAlertsEnabled: !nudges.lowAlertsEnabled })}
             onPick={(lowUsesThreshold) => updateNudges({ lowUsesThreshold })}

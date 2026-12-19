@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fontSizes, minTouchTarget } from '@/theme/tokens';
@@ -21,7 +22,8 @@ type NotificationsOffNoteProps = {
 export function NotificationsOffNote({ onAllow, style }: NotificationsOffNoteProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const linkLabel = onAllow ? 'Allow notifications' : 'Open settings';
+  const { common, nudges } = useMessages();
+  const linkLabel = onAllow ? nudges.allow : common.openSettings;
 
   return (
     <View style={[styles.note, style]}>
@@ -30,9 +32,7 @@ export function NotificationsOffNote({ onAllow, style }: NotificationsOffNotePro
         accessibilityLiveRegion="polite"
         style={[styles.noteText, { color: palette.textMuted, fontFamily: fonts.body }]}
       >
-        {onAllow
-          ? "Dewy can't send your nudges on this phone yet."
-          : "Notifications are off for Dewy. Allow them in your phone's settings to get nudges."}
+        {onAllow ? nudges.notAllowedYet : nudges.blocked}
       </Text>
       <Pressable
         accessibilityRole="link"
