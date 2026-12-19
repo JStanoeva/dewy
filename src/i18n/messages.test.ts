@@ -30,11 +30,12 @@ describe('the dictionaries', () => {
     expect(broken).toEqual([]);
   });
 
-  it('write every Bulgarian message in Cyrillic, except the two that labels print in Latin', () => {
+  it('write every Bulgarian message in Cyrillic, except the names that stay in Latin', () => {
     const latin = bulgarian.filter(({ text }) => !/[а-я]/i.test(text));
     expect(latin.map((entry) => entry.path)).toEqual([
       'messages.categories.spf',
       'messages.actives.acids',
+      'messages.settings.themes.auto',
     ]);
   });
 
@@ -150,6 +151,28 @@ describe('counts', () => {
     expect([1, 12].map(bg.shelfLife.monthsLeft)).toEqual([
       'Остава 1\u00A0месец',
       'Остават 12\u00A0месеца',
+    ]);
+  });
+
+  it('are plural for the streak and the tile that needs attention', () => {
+    expect(counts.map(en.streak.days)).toEqual([
+      '0 *days*',
+      '1 *day*',
+      '2 *days*',
+      '5 *days*',
+      '21 *days*',
+    ]);
+    expect(counts.map(bg.streak.days)).toEqual([
+      '0\u00A0*дни*',
+      '1\u00A0*ден*',
+      '2\u00A0*дни*',
+      '5\u00A0*дни*',
+      '21\u00A0*дни*',
+    ]);
+    expect([0, 1, 21].map(en.profile.needAttention)).toEqual([
+      'need attention',
+      'needs attention',
+      'need attention',
     ]);
   });
 

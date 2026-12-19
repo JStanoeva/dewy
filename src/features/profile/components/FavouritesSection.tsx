@@ -6,6 +6,7 @@ import { BottleIllustration } from '@/components/BottleIllustration';
 import { ProductPhoto } from '@/features/products/components/ProductPhoto';
 import type { Product } from '@/features/products/types';
 import { nameHyphenation } from '@/features/products/utils/productLabels';
+import { useMessages } from '@/i18n/useMessages';
 import { bottleColorsFor } from '@/theme/bottleColors';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -22,6 +23,7 @@ type FavouritesSectionProps = {
 export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
 
   return (
     <View>
@@ -29,7 +31,7 @@ export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) 
         accessibilityRole="header"
         style={[styles.heading, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
       >
-        Favourites
+        {messages.profile.favourites}
       </Text>
       {/* Remounts when the count changes, as Android keeps an offset a shorter row no longer has. */}
       <ScrollView
@@ -50,6 +52,7 @@ export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) 
 function FavouriteTile({ product, onPress }: { product: Product; onPress: () => void }) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const colors = bottleColorsFor(product.id);
   const isWish = product.status === 'wishlist';
   const bottle = (
@@ -64,7 +67,11 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[product.name, product.brand, isWish ? 'on your wishlist' : null]
+      accessibilityLabel={[
+        product.name,
+        product.brand,
+        isWish ? messages.productCard.onWishlist : null,
+      ]
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
@@ -95,7 +102,7 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
                 allowFontScaling={false}
                 style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
               >
-                Wish
+                {messages.productCard.wish}
               </Text>
             </View>
           ) : null}

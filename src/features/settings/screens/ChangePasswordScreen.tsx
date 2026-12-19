@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { FormHeader, formHeaderBottom } from '@/components/FormHeader';
 import { FormScrollView, type FormScrollViewHandle } from '@/components/FormScrollView';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
@@ -62,7 +63,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
   async function onSubmit({ current, next }: ChangePasswordValues) {
     const email = session?.user.email;
     if (!email) {
-      setError('root.server', { message: 'Something went wrong. Please try again.' });
+      setError('root.server', { message: messages.common.unknownError });
       return;
     }
     // The fields lock while saving, so typing can't go on in a password the change has already read.
@@ -74,7 +75,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
       setError(field === 'root' ? 'root.server' : field, { message });
       // The inline error goes with this screen, and a change that may have saved must still be heard of.
       if (!navigation.isFocused()) {
-        Alert.alert("Couldn't change your password", message, [{ text: messages.common.ok }]);
+        Alert.alert(messages.changePassword.failed, message, [{ text: messages.common.ok }]);
       }
       return;
     }
@@ -82,7 +83,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
       navigation.goBack();
     }
     // Shown after any success, even off screen, because the password did change.
-    Alert.alert('Password changed', 'Use your new password next time you log in.', [
+    Alert.alert(messages.changePassword.changed, messages.changePassword.changedText, [
       { text: messages.common.ok },
     ]);
   }
@@ -109,8 +110,8 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
   return (
     <Screen edges={['left', 'right']}>
       <FormHeader
-        title="Change password"
-        backLabel="Back to settings"
+        title={messages.changePassword.header}
+        backLabel={messages.settings.backToSettings}
         onClose={() => navigation.goBack()}
       />
 
@@ -124,13 +125,12 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
             accessibilityRole="header"
             style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            A new{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
-              password
-            </Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {messages.changePassword.title}
+            </MarkedText>
           </Text>
           <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            The new one needs at least 8 characters.
+            {messages.changePassword.subline}
           </Text>
         </View>
 
@@ -150,8 +150,8 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
             render={({ field, fieldState }) => (
               <PasswordField
                 ref={field.ref}
-                label="Current password"
-                showLabel="Show current password"
+                label={messages.changePassword.current}
+                showLabel={messages.changePassword.showCurrent}
                 autoComplete="current-password"
                 returnKeyType="next"
                 submitBehavior="submit"
@@ -172,9 +172,9 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
             render={({ field, fieldState }) => (
               <PasswordField
                 ref={field.ref}
-                label="New password"
-                showLabel="Show new password"
-                placeholder="At least 8 characters"
+                label={messages.changePassword.next}
+                showLabel={messages.changePassword.showNext}
+                placeholder={messages.auth.newPasswordPlaceholder}
                 autoComplete="new-password"
                 returnKeyType="next"
                 submitBehavior="submit"
@@ -194,9 +194,9 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
             render={({ field, fieldState }) => (
               <PasswordField
                 ref={field.ref}
-                label="Confirm new password"
-                showLabel="Show new password again"
-                placeholder="Type it once more"
+                label={messages.changePassword.confirm}
+                showLabel={messages.changePassword.showConfirm}
+                placeholder={messages.changePassword.confirmPlaceholder}
                 autoComplete="new-password"
                 returnKeyType="go"
                 value={field.value}
@@ -226,7 +226,7 @@ export function ChangePasswordScreen({ navigation }: ChangePasswordScreenProps) 
             {errors.root.server.message}
           </Text>
         ) : null}
-        <AppButton pinned title="Save" loading={saving} onPress={submit} />
+        <AppButton pinned title={messages.common.save} loading={saving} onPress={submit} />
       </View>
     </Screen>
   );

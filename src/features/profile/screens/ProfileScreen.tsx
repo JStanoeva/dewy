@@ -106,7 +106,9 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
     try {
       await signOut();
     } catch {
-      Alert.alert("Couldn't log out", 'Please try again.', [{ text: messages.common.ok }]);
+      Alert.alert(messages.profile.logOutFailed, messages.profile.logOutFailedText, [
+        { text: messages.common.ok },
+      ]);
     } finally {
       // A logout that worked swaps this screen for Auth, so resetting here only matters after a failure.
       signingOut.current = false;
@@ -174,7 +176,7 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
           </>
         ) : loadFailed ? (
           <ErrorState
-            message="We couldn't load your profile. Check your connection and try again."
+            message={messages.profile.loadFailed}
             onRetry={retry}
             retrying={profile.isFetching || products.isFetching}
           />
@@ -184,7 +186,7 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Log out"
+          accessibilityLabel={messages.profile.logOut}
           accessibilityState={{ disabled: isSigningOut, busy: isSigningOut }}
           disabled={isSigningOut}
           onPress={handleLogOut}
@@ -194,7 +196,7 @@ export function ProfileScreen({ navigation }: ProfileScreenProps) {
           <Text
             style={[styles.logOutLabel, { color: palette.warning, fontFamily: fonts.bodySemiBold }]}
           >
-            Log out
+            {messages.profile.logOut}
           </Text>
         </Pressable>
       </ScrollView>
@@ -244,12 +246,12 @@ function ProfileHeader({ profile, onOpenSettings }: ProfileHeaderProps) {
           {profile.displayName}
         </Text>
         <Text style={[styles.since, { color: palette.textMuted, fontFamily: fonts.body }]}>
-          Glowing with Dewy since {since}
+          {messages.profile.since(since)}
         </Text>
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Settings"
+        accessibilityLabel={messages.settings.title}
         onPress={onOpenSettings}
         style={({ pressed }) => [
           styles.settings,

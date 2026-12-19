@@ -5,18 +5,11 @@ import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import type { Profile } from '@/features/profile/types';
 import { themeKey, useUpdateTheme } from '@/features/settings/hooks/useUpdateTheme';
-import { useMessages } from '@/i18n/useMessages';
-import type { Appearance } from '@/theme/appearance';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
+import { appearances, type Appearance } from '@/theme/appearance';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
-
-const options: readonly { value: Appearance; label: string; note: string }[] = [
-  { value: 'auto', label: 'Dewy', note: 'Morning colors from 5:00, evening colors from 17:00.' },
-  { value: 'light', label: 'Light', note: 'Morning colors all day long.' },
-  { value: 'dark', label: 'Dark', note: 'Evening colors all day long.' },
-  { value: 'system', label: 'System', note: "Follows your phone's dark mode." },
-];
 
 const noteLineHeight = fontSizes.meta * 1.4;
 
@@ -25,6 +18,7 @@ export function AppearanceCard() {
   const { palette, appearance, setAppearance } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const { language } = useLanguage();
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const updateTheme = useUpdateTheme();
@@ -38,7 +32,6 @@ export function AppearanceCard() {
     setPicked(null);
   }
   const shown = picked ?? appearance;
-  const note = options.find((option) => option.value === shown)?.note;
 
   async function pick(next: Appearance) {
     // A save started before Settings was reopened still counts, so its revert can't undo this pick.
@@ -63,7 +56,7 @@ export function AppearanceCard() {
       const restored = cached?.theme ?? previous;
       setAppearance(restored);
       setPicked(restored);
-      Alert.alert("Couldn't save your theme", 'Check your connection and try again.', [
+      Alert.alert(messages.settings.themeFailed, messages.common.checkConnection, [
         { text: messages.common.ok },
       ]);
     } finally {
@@ -79,24 +72,28 @@ export function AppearanceCard() {
         aria-hidden
         style={[styles.title, { color: palette.text, fontFamily: fonts.bodySemiBold }]}
       >
-        Theme
+        {messages.settings.theme}
       </Text>
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel="Theme"
+        accessibilityLabel={messages.settings.theme}
         style={[styles.track, { backgroundColor: palette.background }]}
       >
-        {options.map((option) => {
-          const selected = option.value === shown;
+        {appearances.map((option) => {
+          const selected = option === shown;
           return (
             <Pressable
-              key={option.value}
+              key={option}
               accessibilityRole="radio"
-              accessibilityLabel={option.label}
+              accessibilityLabel={messages.settings.themes[option]}
               accessibilityState={{ checked: selected }}
               hitSlop={{ top: spacing.xxs, bottom: spacing.xxs }}
-              onPress={() => pick(option.value)}
-              style={[styles.segment, selected && { backgroundColor: palette.primary }]}
+              onPress={() => pick(option)}
+              style={[
+                styles.segment,
+                language === 'bg' ? styles.wordSegment : styles.equalSegment,
+                selected && { backgroundColor: palette.primary },
+              ]}
             >
               <Text
                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
@@ -109,7 +106,7 @@ export function AppearanceCard() {
                   },
                 ]}
               >
-                {option.label}
+                {messages.settings.themes[option]}
               </Text>
             </Pressable>
           );
@@ -126,7 +123,7 @@ export function AppearanceCard() {
           },
         ]}
       >
-        {note}
+        {messages.settings.themeNotes[shown]}
       </Text>
     </View>
   );
@@ -150,11 +147,17 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   segment: {
-    flex: 1,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
+  },
+  equalSegment: {
+    flex: 1,
+  },
+  // As wide as its word plus an equal share of the rest, or "Система" touches both ends.
+  wordSegment: {
+    flexGrow: 1,
   },
   label: {
     fontSize: fontSizes.secondary,

@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SkinSwatch } from '@/features/profile/components/SkinTypePicker';
-import { skinConcernLabels, skinGoalLabels, skinTypeDetails } from '@/features/profile/constants';
 import type { Profile } from '@/features/profile/types';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import {
@@ -23,6 +23,7 @@ type SkinProfileCardProps = {
 export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const { skinType, concerns, skinGoals } = profile;
   const empty = skinType === null && concerns.length === 0 && skinGoals.length === 0;
 
@@ -35,26 +36,25 @@ export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
           accessibilityRole="header"
           style={[styles.heading, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
         >
-          Skin profile
+          {messages.profile.skin}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={empty ? 'Add skin details' : 'Edit skin profile'}
+          accessibilityLabel={empty ? messages.profile.addSkin : messages.profile.editSkin}
           onPress={onOpen}
           style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
         >
           <Text
             style={[styles.linkLabel, { color: palette.emphasis, fontFamily: fonts.bodySemiBold }]}
           >
-            {empty ? 'Add' : 'Edit'}
+            {empty ? messages.profile.add : messages.common.edit}
           </Text>
         </Pressable>
       </View>
 
       {empty ? (
         <Text style={[styles.invite, { color: palette.textMuted, fontFamily: fonts.body }]}>
-          Add your skin type, concerns and goals if you like. It&apos;s optional, and you can change
-          it anytime.
+          {messages.profile.noSkin}
         </Text>
       ) : (
         <View style={styles.details}>
@@ -62,20 +62,20 @@ export function SkinProfileCard({ profile, onOpen }: SkinProfileCardProps) {
             <View style={styles.typeLine}>
               <SkinSwatch type={skinType} />
               <Text style={[styles.typeName, { color: palette.text, fontFamily: fonts.display }]}>
-                {skinTypeDetails[skinType].label}
+                {messages.skin.types[skinType]}
               </Text>
             </View>
           ) : null}
           {concerns.length > 0 || skinGoals.length > 0 ? (
             <View style={styles.rows}>
               <PillRow
-                label="Concerns"
-                items={concerns.map((concern) => skinConcernLabels[concern])}
+                label={messages.skin.concerns}
+                items={concerns.map((concern) => messages.skin.concernLabels[concern])}
                 background={palette.peach}
               />
               <PillRow
-                label="Goals"
-                items={skinGoals.map((goal) => skinGoalLabels[goal])}
+                label={messages.skin.goals}
+                items={skinGoals.map((goal) => messages.skin.goalLabels[goal])}
                 background={palette.lilac}
               />
             </View>
@@ -95,6 +95,7 @@ type PillRowProps = {
 function PillRow({ label, items, background }: PillRowProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { language } = useLanguage();
   if (items.length === 0) {
     return null;
   }
@@ -102,7 +103,11 @@ function PillRow({ label, items, background }: PillRowProps) {
     <View style={styles.row}>
       <Text
         maxFontSizeMultiplier={fixedWidthMaxFontScale}
-        style={[styles.rowLabel, { color: palette.textMuted, fontFamily: fonts.bodySemiBold }]}
+        style={[
+          styles.rowLabel,
+          language === 'bg' && styles.longRowLabel,
+          { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
+        ]}
       >
         {label}
       </Text>
@@ -131,6 +136,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   heading: {
+    flexShrink: 1,
     fontSize: fontSizes.kicker,
     letterSpacing: letterSpacings.sectionLabel,
     textTransform: 'uppercase',
@@ -176,6 +182,10 @@ const styles = StyleSheet.create({
   rowLabel: {
     width: 64,
     fontSize: fontSizes.kicker,
+  },
+  // "Проблеми" would break in the middle of the word at a large text size.
+  longRowLabel: {
+    width: 68,
   },
   pill: {
     height: 28,

@@ -10,20 +10,17 @@ import { ErrorState } from '@/components/ErrorState';
 import { FormHeader, formHeaderBottom } from '@/components/FormHeader';
 import { FormScrollView } from '@/components/FormScrollView';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { SkinPillPicker } from '@/features/profile/components/SkinPillPicker';
 import { SkinTypePicker } from '@/features/profile/components/SkinTypePicker';
-import {
-  skinConcernLabels,
-  skinConcerns,
-  skinGoalLabels,
-  skinGoals,
-} from '@/features/profile/constants';
+import { skinConcerns, skinGoals } from '@/features/profile/constants';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { useUpdateSkinDetails } from '@/features/profile/hooks/useUpdateSkinDetails';
 import { skinDetailsSchema, type SkinDetails } from '@/features/profile/schemas/skinDetailsSchema';
 import type { Profile } from '@/features/profile/types';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -37,6 +34,7 @@ const MIN_BOTTOM_SPACE = 28;
 
 // The form reads its starting values once, so it mounts only after the profile has loaded.
 export function SkinDetailsScreen({ navigation }: SkinDetailsScreenProps) {
+  const messages = useMessages();
   const profile = useProfile();
 
   if (profile.data) {
@@ -45,11 +43,11 @@ export function SkinDetailsScreen({ navigation }: SkinDetailsScreenProps) {
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title="Skin details" onClose={() => navigation.goBack()} />
+      <FormHeader title={messages.skin.details} onClose={() => navigation.goBack()} />
       <View style={styles.inset}>
         {profile.isError ? (
           <ErrorState
-            message="We couldn't load your skin details. Check your connection and try again."
+            message={messages.skin.loadFailed}
             onRetry={() => profile.refetch()}
             retrying={profile.isFetching}
           />
@@ -69,6 +67,7 @@ type SkinDetailsFormProps = {
 function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const updateSkinDetails = useUpdateSkinDetails();
@@ -107,9 +106,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
     try {
       await updateSkinDetails.mutateAsync({ userId: session.user.id, details: values });
     } catch {
-      setError('root.server', {
-        message: "Couldn't save your skin details. Check your connection and try again.",
-      });
+      setError('root.server', { message: messages.skin.saveFailed });
       return;
     }
     if (navigation.isFocused()) {
@@ -135,7 +132,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
 
   return (
     <Screen edges={['left', 'right']}>
-      <FormHeader title="Skin details" onClose={() => navigation.goBack()} />
+      <FormHeader title={messages.skin.details} onClose={() => navigation.goBack()} />
 
       <FormScrollView topOffset={formHeaderBottom} contentContainerStyle={styles.content}>
         <View>
@@ -143,11 +140,12 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
             accessibilityRole="header"
             style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            Your{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>skin</Text>
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {messages.skin.title}
+            </MarkedText>
           </Text>
           <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            All optional. Pick what feels true today, and change it anytime.
+            {messages.skin.subline}
           </Text>
         </View>
 
@@ -156,7 +154,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
           importantForAccessibility={saving ? 'no-hide-descendants' : 'auto'}
           style={[styles.sections, { pointerEvents: saving ? 'none' : 'auto' }]}
         >
-          <Section label="Skin type" hint="Tap again to clear">
+          <Section label={messages.skin.type} hint={messages.skin.typeHint}>
             <Controller
               control={control}
               name="skinType"
@@ -166,14 +164,18 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
             />
           </Section>
 
-          <Section label="Concerns" note="what's bothering your skin" hint="Pick any">
+          <Section
+            label={messages.skin.concerns}
+            note={messages.skin.concernsNote}
+            hint={messages.skin.pickAny}
+          >
             <Controller
               control={control}
               name="concerns"
               render={({ field }) => (
                 <SkinPillPicker
                   options={skinConcerns}
-                  labels={skinConcernLabels}
+                  labels={messages.skin.concernLabels}
                   value={field.value}
                   onChange={field.onChange}
                   pickedBackground={palette.peach}
@@ -183,14 +185,18 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
             />
           </Section>
 
-          <Section label="Goals" note="what you'd like to see" hint="Pick any">
+          <Section
+            label={messages.skin.goals}
+            note={messages.skin.goalsNote}
+            hint={messages.skin.pickAny}
+          >
             <Controller
               control={control}
               name="skinGoals"
               render={({ field }) => (
                 <SkinPillPicker
                   options={skinGoals}
-                  labels={skinGoalLabels}
+                  labels={messages.skin.goalLabels}
                   value={field.value}
                   onChange={field.onChange}
                   pickedBackground={palette.lilac}
@@ -212,7 +218,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
                   { color: palette.warning, fontFamily: fonts.bodySemiBold },
                 ]}
               >
-                Clear my skin details
+                {messages.skin.clear}
               </Text>
             </Pressable>
           ) : null}
@@ -234,7 +240,7 @@ function SkinDetailsForm({ profile, navigation }: SkinDetailsFormProps) {
             {errors.root.server.message}
           </Text>
         ) : null}
-        <AppButton pinned title="Save" loading={saving} onPress={submit} />
+        <AppButton pinned title={messages.common.save} loading={saving} onPress={submit} />
       </View>
     </Screen>
   );

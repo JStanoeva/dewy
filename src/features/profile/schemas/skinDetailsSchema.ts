@@ -9,8 +9,8 @@ function noRepeats(values: readonly string[]) {
 // Everything is optional: no type and empty lists are a valid save.
 export const skinDetailsSchema = z.object({
   skinType: z.enum(skinTypes).nullable(),
-  concerns: z.array(z.enum(skinConcerns)).refine(noRepeats, 'Pick each concern once'),
-  skinGoals: z.array(z.enum(skinGoals)).refine(noRepeats, 'Pick each goal once'),
+  concerns: z.array(z.enum(skinConcerns)).refine(noRepeats),
+  skinGoals: z.array(z.enum(skinGoals)).refine(noRepeats),
 });
 
 export type SkinDetails = z.infer<typeof skinDetailsSchema>;

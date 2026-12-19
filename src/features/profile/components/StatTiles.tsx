@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ProductStatus } from '@/features/products/types';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
-import { descenderRoom, fontSizes, radii, spacing } from '@/theme/tokens';
+import { descenderRoom, fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
 
 type StatTilesProps = {
   ownedCount: number;
@@ -18,25 +19,27 @@ export function StatTiles({
   wishlistCount,
   onOpenShelf,
 }: StatTilesProps) {
+  const messages = useMessages();
+
   return (
     <View style={styles.row}>
       <StatTile
         count={ownedCount}
-        label="on your shelf"
-        hint="Opens your shelf"
+        label={messages.profile.onShelf}
+        hint={messages.profile.opensShelf}
         onPress={() => onOpenShelf('owned')}
       />
       <StatTile
         count={attentionCount}
-        label={attentionCount === 1 ? 'needs attention' : 'need attention'}
-        hint={attentionCount > 0 ? 'Shows them on your shelf' : 'Opens your shelf'}
+        label={messages.profile.needAttention(attentionCount)}
+        hint={attentionCount > 0 ? messages.profile.showsThem : messages.profile.opensShelf}
         highlight={attentionCount > 0}
         onPress={() => onOpenShelf('owned', attentionCount > 0 ? 'attention' : undefined)}
       />
       <StatTile
         count={wishlistCount}
-        label="on wishlist"
-        hint="Opens your wishlist"
+        label={messages.profile.onWishlist}
+        hint={messages.profile.opensWishlist}
         onPress={() => onOpenShelf('wishlist')}
       />
     </View>
@@ -54,6 +57,7 @@ type StatTileProps = {
 function StatTile({ count, label, hint, highlight = false, onPress }: StatTileProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const { language } = useLanguage();
 
   return (
     <Pressable
@@ -72,7 +76,9 @@ function StatTile({ count, label, hint, highlight = false, onPress }: StatTilePr
       <Text style={[styles.count, { color: palette.text, fontFamily: fonts.display }]}>
         {count}
       </Text>
+      {/* "внимание" would break in the middle of the word at a large text size. */}
       <Text
+        maxFontSizeMultiplier={language === 'bg' ? fixedWidthMaxFontScale : undefined}
         style={[
           styles.label,
           highlight

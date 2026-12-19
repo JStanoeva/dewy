@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { skinTypeDetails, skinTypes, type SkinType } from '@/features/profile/constants';
+import { skinSwatches, skinTypes, type SkinType } from '@/features/profile/constants';
+import { useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
 import { fixedWidthMaxFontScale, fontSizes, radii, spacing } from '@/theme/tokens';
@@ -10,7 +11,7 @@ const swatchSize = 22;
 // The type's two-tone dot, on the form's cards and Profile's skin card.
 export function SkinSwatch({ type }: { type: SkinType }) {
   const { palette } = useDewyTheme();
-  const [left, right] = skinTypeDetails[type].swatch;
+  const [left, right] = skinSwatches[type];
   return (
     <View aria-hidden style={styles.swatch}>
       <View style={[styles.swatchHalf, { backgroundColor: palette[left] }]} />
@@ -26,9 +27,14 @@ type SkinTypePickerProps = {
 
 // A 2 × 2 grid of single-choice cards; tapping the picked card clears it.
 export function SkinTypePicker({ value, onChange }: SkinTypePickerProps) {
+  const messages = useMessages();
   const rows = [skinTypes.slice(0, 2), skinTypes.slice(2)];
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Skin type" style={styles.grid}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={messages.skin.type}
+      style={styles.grid}
+    >
       {rows.map((row) => (
         <View key={row.join()} style={styles.row}>
           {row.map((type) => (
@@ -54,13 +60,15 @@ type SkinTypeCardProps = {
 function SkinTypeCard({ type, checked, onPress }: SkinTypeCardProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const { label, line } = skinTypeDetails[type];
+  const messages = useMessages();
+  const label = messages.skin.types[type];
+  const line = messages.skin.typeLines[type];
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={`${label}, ${line}`}
       accessibilityState={{ checked }}
-      accessibilityHint={checked ? 'Double tap to clear' : undefined}
+      accessibilityHint={checked ? messages.skin.typeHintSpoken : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,

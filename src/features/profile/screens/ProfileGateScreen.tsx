@@ -29,7 +29,9 @@ export function ProfileGateScreen() {
     try {
       await signOut();
     } catch {
-      Alert.alert("Couldn't log out", 'Please try again.', [{ text: messages.common.ok }]);
+      Alert.alert(messages.profile.logOutFailed, messages.profile.logOutFailedText, [
+        { text: messages.common.ok },
+      ]);
     } finally {
       // A logout that worked swaps this screen for Auth, so resetting here only matters after a failure.
       signingOut.current = false;
@@ -43,13 +45,13 @@ export function ProfileGateScreen() {
         {profile.isError ? (
           <>
             <ErrorState
-              message="We couldn't load your profile. Check your connection and try again."
+              message={messages.profile.loadFailed}
               onRetry={() => profile.refetch()}
               retrying={profile.isFetching}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Log out"
+              accessibilityLabel={messages.profile.logOut}
               accessibilityState={{ disabled: isSigningOut, busy: isSigningOut }}
               disabled={isSigningOut}
               onPress={handleLogOut}
@@ -64,7 +66,7 @@ export function ProfileGateScreen() {
                     { color: palette.textMuted, fontFamily: fonts.bodySemiBold },
                   ]}
                 >
-                  Log out
+                  {messages.profile.logOut}
                 </Text>
               )}
             </Pressable>

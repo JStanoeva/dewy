@@ -1,4 +1,6 @@
 import { changePasswordSchema } from '@/features/settings/schemas/changePasswordSchema';
+import { bg } from '@/i18n/bg';
+import { setCurrentMessages } from '@/i18n/messages';
 
 // The form shows the first message on each field, as the resolver does.
 function firstErrors(values: { current: string; next: string; confirm: string }) {
@@ -10,6 +12,8 @@ function firstErrors(values: { current: string; next: string; confirm: string })
   }
   return errors;
 }
+
+afterEach(() => setCurrentMessages('en'));
 
 describe('changePasswordSchema', () => {
   it('accepts a new password that differs from the current one and is typed twice', () => {
@@ -56,6 +60,20 @@ describe('changePasswordSchema', () => {
     expect(firstErrors({ current: 'old-pass', next: 'fresh-pass', confirm: 'fresh-pasS' })).toEqual(
       { confirm: "These passwords don't match" },
     );
+  });
+
+  it('answers in the language that is on when the form is checked', () => {
+    setCurrentMessages('bg');
+    const { errors } = bg.changePassword;
+    expect(firstErrors({ current: '', next: '', confirm: '' })).toEqual({
+      current: errors.currentMissing,
+      next: bg.auth.errors.newPasswordMissing,
+      confirm: errors.confirmMissing,
+    });
+    expect(firstErrors({ current: 'same-pass', next: 'same-pass', confirm: 'other' })).toEqual({
+      next: errors.unchanged,
+      confirm: errors.mismatch,
+    });
   });
 
   it('shows a short new password and a mismatch together', () => {

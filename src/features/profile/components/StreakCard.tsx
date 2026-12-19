@@ -1,8 +1,10 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { MarkedText } from '@/components/MarkedText';
 import type { StreakHistory } from '@/features/profile/hooks/useStreakHistory';
 import { calculateStreak, type StreakDay } from '@/features/profile/utils/calculateStreak';
-import { useMessages } from '@/i18n/useMessages';
+import type { Messages } from '@/i18n/en';
+import { useLanguage, useMessages } from '@/i18n/useMessages';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme, useRitualPeriod } from '@/theme/ThemeProvider';
 import {
@@ -24,22 +26,19 @@ type StreakCardProps = {
   onRetry: () => void;
 };
 
-function dayWord(count: number) {
-  return count === 1 ? 'day' : 'days';
-}
-
-// TalkBack's words for one day; today's unfinished rituals are "not yet", not missed.
-function describeDay(day: StreakDay, isToday: boolean) {
+// TalkBack's words for one day.
+function describeDay(day: StreakDay, isToday: boolean, messages: Messages) {
+  const { spoken } = messages.streak;
   if (day.morningDone && day.eveningDone) {
-    return 'morning and evening done';
+    return spoken.both;
   }
   if (day.morningDone) {
-    return isToday ? 'morning done, evening not yet' : 'morning done';
+    return isToday ? spoken.morningSoFar : spoken.morning;
   }
   if (day.eveningDone) {
-    return isToday ? 'morning not yet, evening done' : 'evening done';
+    return isToday ? spoken.eveningSoFar : spoken.evening;
   }
-  return isToday ? 'nothing done yet' : 'nothing done';
+  return isToday ? spoken.nothingYet : spoken.nothing;
 }
 
 // Profile's Ritual streak: the run, the best run and the last seven ritual days ending on Today's day.
@@ -47,10 +46,11 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
   const messages = useMessages();
+  const { language } = useLanguage();
   const { ritualDate } = useRitualPeriod();
   const kicker = (
     <Text style={[styles.kicker, { color: palette.peach, fontFamily: fonts.bodyBold }]}>
-      Ritual streak
+      {messages.streak.title}
     </Text>
   );
 
@@ -64,12 +64,12 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
               accessibilityLiveRegion="polite"
               style={[styles.errorText, { color: palette.lilac, fontFamily: fonts.body }]}
             >
-              {"Couldn't load your streak. Check your connection and try again."}
+              {messages.streak.loadFailed}
             </Text>
             {/* Without a label, Android names the button "busy" while it retries and keeps that name after. */}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={retrying ? 'Trying again' : 'Try again'}
+              accessibilityLabel={retrying ? messages.common.tryingAgain : messages.common.tryAgain}
               accessibilityState={{ disabled: retrying, busy: retrying }}
               disabled={retrying}
               onPress={onRetry}
@@ -81,13 +81,13 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
                   { color: palette.peach, fontFamily: fonts.bodySemiBold },
                 ]}
               >
-                {retrying ? 'Trying again…' : 'Try again'}
+                {retrying ? `${messages.common.tryingAgain}…` : messages.common.tryAgain}
               </Text>
             </Pressable>
           </>
         ) : (
           <ActivityIndicator
-            accessibilityLabel="Loading"
+            accessibilityLabel={messages.common.loading}
             color={palette.onPlum}
             style={styles.spinner}
           />
@@ -104,12 +104,18 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
   const week = last7
     .map((day) =>
       day.date === ritualDate
-        ? `today, ${describeDay(day, true)}`
-        : `${messages.dates.weekdays[isoWeekday(day.date) - 1]}, ${describeDay(day, false)}`,
+        ? messages.streak.spokenToday(describeDay(day, true, messages))
+        : `${messages.dates.weekdays[isoWeekday(day.date) - 1]}, ${describeDay(day, false, messages)}`,
     )
     .join('; ');
-  const bestText = best > 0 ? ` Best: ${best} ${dayWord(best)}.` : '';
-  const label = `Ritual streak: ${current} ${dayWord(current)}.${bestText} Last 7 days: ${week}.`;
+  const bestText = messages.streak.best(messages.durations.days(best));
+  const label = [
+    `${messages.streak.title}: ${messages.durations.days(current)}.`,
+    best > 0 ? `${bestText}.` : null,
+    messages.streak.lastDays(week),
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <View
@@ -121,15 +127,20 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
         <View style={styles.count}>
           {kicker}
           <Text style={[styles.number, { color: palette.onPlum, fontFamily: fonts.display }]}>
-            {`${current} `}
-            <Text style={[styles.unit, { color: palette.peach, fontFamily: fonts.displayItalic }]}>
-              {dayWord(current)}
-            </Text>
+            <MarkedText
+              markedStyle={{
+                ...styles.unit,
+                color: palette.peach,
+                fontFamily: fonts.displayItalic,
+              }}
+            >
+              {messages.streak.days(current)}
+            </MarkedText>
           </Text>
         </View>
         {best > 0 ? (
           <Text style={[styles.best, { color: palette.lilac, fontFamily: fonts.body }]}>
-            Best: {best} {dayWord(best)}
+            {bestText}
           </Text>
         ) : null}
       </View>
@@ -141,7 +152,8 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
             <View key={day.date} style={styles.day}>
               <Text
                 numberOfLines={1}
-                adjustsFontSizeToFit
+                // Only English's "Today" can be too wide, and this may also shrink a text that fits.
+                adjustsFontSizeToFit={language === 'en'}
                 maxFontSizeMultiplier={fixedWidthMaxFontScale}
                 style={[
                   styles.dayLabel,
@@ -152,7 +164,9 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
                   },
                 ]}
               >
-                {isToday ? 'Today' : messages.dates.weekdayLetters[isoWeekday(day.date) - 1]}
+                {isToday
+                  ? messages.streak.today
+                  : messages.dates.weekdayLetters[isoWeekday(day.date) - 1]}
               </Text>
               <View
                 style={[
@@ -181,13 +195,13 @@ export function StreakCard({ history, failed, retrying, onRetry }: StreakCardPro
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: palette.peach }]} />
           <Text style={[styles.legendText, { color: palette.lilac, fontFamily: fonts.body }]}>
-            Morning done
+            {messages.streak.morningDone}
           </Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: palette.rose }]} />
           <Text style={[styles.legendText, { color: palette.lilac, fontFamily: fonts.body }]}>
-            Evening done
+            {messages.streak.eveningDone}
           </Text>
         </View>
       </View>

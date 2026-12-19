@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -27,6 +28,7 @@ type SettingsScreenProps = NativeStackScreenProps<RootStackParamList, 'Settings'
 export function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { palette, paletteName } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   // The root navigator only shows the tabs once the profile has loaded, so it is cached here.
@@ -53,7 +55,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back to profile"
+            accessibilityLabel={messages.settings.backToProfile}
             onPress={() => navigation.goBack()}
             style={({ pressed }) => [
               styles.back,
@@ -81,7 +83,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
             accessibilityRole="header"
             style={[styles.title, { color: palette.emphasis, fontFamily: fonts.displayItalic }]}
           >
-            Settings
+            {messages.settings.title}
           </Text>
         </View>
 
@@ -90,7 +92,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
             accessibilityRole="header"
             style={[styles.sectionLabel, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
           >
-            Account
+            {messages.settings.account}
           </Text>
           <View
             style={[
@@ -99,16 +101,16 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
             ]}
           >
             <SettingsRow
-              label="Name"
+              label={messages.settings.name}
               value={profile.data?.displayName ?? ''}
               divider
               onPress={() => navigation.navigate('EditName')}
             />
-            <SettingsRow label="Email" value={session?.user.email ?? ''} divider />
+            <SettingsRow label={messages.auth.email} value={session?.user.email ?? ''} divider />
             <SettingsRow
-              label="Password"
-              value="Change"
-              accessibilityLabel="Change password"
+              label={messages.auth.password}
+              value={messages.settings.change}
+              accessibilityLabel={messages.changePassword.header}
               onPress={() => navigation.navigate('ChangePassword')}
             />
           </View>
@@ -119,7 +121,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
             accessibilityRole="header"
             style={[styles.sectionLabel, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
           >
-            Appearance
+            {messages.settings.appearance}
           </Text>
           <AppearanceCard />
         </View>
@@ -133,7 +135,7 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
                 { color: palette.textMuted, fontFamily: fonts.bodyBold },
               ]}
             >
-              Notifications
+              {messages.settings.notifications}
             </Text>
             <NotificationSettings profile={profile.data} />
           </View>

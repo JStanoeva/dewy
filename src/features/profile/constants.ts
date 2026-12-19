@@ -16,38 +16,10 @@ export type SkinType = (typeof skinTypes)[number];
 export type SkinConcern = (typeof skinConcerns)[number];
 export type SkinGoal = (typeof skinGoals)[number];
 
-type SkinTypeDetails = {
-  label: string;
-  line: string;
-  // The two halves of the swatch, as palette colours.
-  swatch: readonly [keyof Palette, keyof Palette];
-};
-
-export const skinTypeDetails: Record<SkinType, SkinTypeDetails> = {
-  dry: { label: 'Dry', line: 'Feels tight or flaky', swatch: ['peach', 'peach'] },
-  normal: { label: 'Normal', line: 'Mostly calm and comfy', swatch: ['rose', 'rose'] },
-  oily: { label: 'Oily', line: 'Shiny by midday', swatch: ['mauve', 'mauve'] },
-  combination: {
-    label: 'Combination',
-    line: 'Oily T-zone, drier cheeks',
-    swatch: ['salmon', 'mauve'],
-  },
-};
-
-export const skinConcernLabels: Record<SkinConcern, string> = {
-  sensitivity: 'Sensitivity',
-  redness: 'Redness',
-  breakouts: 'Breakouts',
-  dark_spots: 'Dark spots',
-  fine_lines: 'Fine lines',
-  dry_patches: 'Dry patches',
-};
-
-export const skinGoalLabels: Record<SkinGoal, string> = {
-  hydration: 'Hydration',
-  glow: 'Glow',
-  even_tone: 'Even tone',
-  calm: 'Calm skin',
-  clear: 'Clearer skin',
-  smooth: 'Smooth texture',
+// The two halves of each type's swatch, as palette colours.
+export const skinSwatches: Record<SkinType, readonly [keyof Palette, keyof Palette]> = {
+  dry: ['peach', 'peach'],
+  normal: ['rose', 'rose'],
+  oily: ['mauve', 'mauve'],
+  combination: ['salmon', 'mauve'],
 };

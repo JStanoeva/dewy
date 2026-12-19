@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { FormHeader, formHeaderBottom } from '@/components/FormHeader';
 import { FormScrollView, type FormScrollViewHandle } from '@/components/FormScrollView';
 import { LoadingState } from '@/components/LoadingState';
+import { MarkedText } from '@/components/MarkedText';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
@@ -17,6 +18,7 @@ import { useProfile } from '@/features/profile/hooks/useProfile';
 import type { Profile } from '@/features/profile/types';
 import { useUpdateDisplayName } from '@/features/settings/hooks/useUpdateDisplayName';
 import { editNameSchema, type EditNameValues } from '@/features/settings/schemas/editNameSchema';
+import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
 import { useDewyFonts } from '@/theme/fonts';
 import { useDewyTheme } from '@/theme/ThemeProvider';
@@ -30,6 +32,7 @@ const MIN_BOTTOM_SPACE = 28;
 
 // The form reads its starting value once, so it mounts only after the profile has loaded.
 export function EditNameScreen({ navigation }: EditNameScreenProps) {
+  const messages = useMessages();
   const profile = useProfile();
 
   if (profile.data) {
@@ -39,14 +42,14 @@ export function EditNameScreen({ navigation }: EditNameScreenProps) {
   return (
     <Screen edges={['left', 'right']}>
       <FormHeader
-        title="Edit name"
-        backLabel="Back to settings"
+        title={messages.editName.header}
+        backLabel={messages.settings.backToSettings}
         onClose={() => navigation.goBack()}
       />
       <View style={styles.inset}>
         {profile.isError ? (
           <ErrorState
-            message="We couldn't load your name. Check your connection and try again."
+            message={messages.editName.loadFailed}
             onRetry={() => profile.refetch()}
             retrying={profile.isFetching}
           />
@@ -66,6 +69,7 @@ type EditNameFormProps = {
 function EditNameForm({ profile, navigation }: EditNameFormProps) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
+  const messages = useMessages();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const formRef = useRef<FormScrollViewHandle>(null);
@@ -106,9 +110,7 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
     try {
       await updateDisplayName.mutateAsync({ userId: session.user.id, name });
     } catch {
-      setError('root.server', {
-        message: "Couldn't save your name. Check your connection and try again.",
-      });
+      setError('root.server', { message: messages.editName.saveFailed });
       return;
     }
     if (navigation.isFocused()) {
@@ -135,8 +137,8 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
   return (
     <Screen edges={['left', 'right']}>
       <FormHeader
-        title="Edit name"
-        backLabel="Back to settings"
+        title={messages.editName.header}
+        backLabel={messages.settings.backToSettings}
         onClose={() => navigation.goBack()}
       />
 
@@ -150,12 +152,12 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
             accessibilityRole="header"
             style={[styles.title, { color: palette.text, fontFamily: fonts.display }]}
           >
-            What should we{' '}
-            <Text style={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>call</Text>{' '}
-            you?
+            <MarkedText markedStyle={{ color: palette.emphasis, fontFamily: fonts.displayItalic }}>
+              {messages.editName.title}
+            </MarkedText>
           </Text>
           <Text style={[styles.subline, { color: palette.textMuted, fontFamily: fonts.body }]}>
-            Dewy greets you with it on Today.
+            {messages.editName.subline}
           </Text>
         </View>
 
@@ -172,7 +174,7 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
             render={({ field, fieldState }) => (
               <TextField
                 ref={field.ref}
-                label="Your name"
+                label={messages.auth.name}
                 autoCapitalize="words"
                 autoComplete="given-name"
                 returnKeyType="done"
@@ -203,7 +205,7 @@ function EditNameForm({ profile, navigation }: EditNameFormProps) {
             {errors.root.server.message}
           </Text>
         ) : null}
-        <AppButton pinned title="Save" loading={saving} onPress={submit} />
+        <AppButton pinned title={messages.common.save} loading={saving} onPress={submit} />
       </View>
     </Screen>
   );
