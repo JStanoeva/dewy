@@ -34,7 +34,9 @@ function Sync() {
 
 function inLanguage(language: Language) {
   return (
-    <LanguageContext value={{ language, setLanguage: () => undefined }}>
+    <LanguageContext
+      value={{ language, pick: language, phoneLanguage: 'en', setLanguage: () => undefined }}
+    >
       <Sync />
     </LanguageContext>
   );

@@ -5,12 +5,17 @@ import { dictionaries } from './messages';
 
 type LanguageValue = {
   language: Language;
+  // The choice behind it, and the language "Phone's language" would give now.
+  pick: LanguagePick;
+  phoneLanguage: Language;
   setLanguage: (pick: LanguagePick) => void;
 };
 
 // English without a provider, so a component test needs no wrapper.
 export const LanguageContext = createContext<LanguageValue>({
   language: 'en',
+  pick: 'system',
+  phoneLanguage: 'en',
   setLanguage: () => undefined,
 });
 

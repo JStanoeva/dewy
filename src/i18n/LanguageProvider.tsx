@@ -11,10 +11,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Undefined until the phone's copy is read; the splash stays up until then.
   const [pick, setPick] = useState<LanguagePick>();
 
-  const language = resolveLanguage(
-    pick ?? 'system',
-    locales.map((locale) => locale.languageCode),
-  );
+  const phoneLanguages = locales.map((locale) => locale.languageCode);
+  const phoneLanguage = resolveLanguage('system', phoneLanguages);
+  const language = resolveLanguage(pick ?? 'system', phoneLanguages);
 
   useEffect(() => {
     loadStartupLanguagePick().then((stored) => setPick((current) => current ?? stored));
@@ -30,7 +29,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     saveLanguagePick(next);
   }, []);
 
-  const value = useMemo(() => ({ language, setLanguage }), [language, setLanguage]);
+  const value = useMemo(
+    () => ({ language, pick: pick ?? 'system', phoneLanguage, setLanguage }),
+    [language, pick, phoneLanguage, setLanguage],
+  );
 
   if (pick === undefined) {
     return null;

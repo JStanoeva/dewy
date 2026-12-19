@@ -1,4 +1,23 @@
 import type { ExpoConfig } from 'expo/config';
+import { AndroidConfig, withStringsXml } from 'expo/config-plugins';
+
+// The photo crop screen's words, because its library has no Bulgarian ones.
+const cropWords = {
+  en: {
+    crop_image_menu_crop: 'Crop',
+    ic_rotate_right_24: 'Rotate',
+    ic_flip_24: 'Flip',
+    ic_flip_24_horizontally: 'Flip horizontally',
+    ic_flip_24_vertically: 'Flip vertically',
+  },
+  bg: {
+    crop_image_menu_crop: 'Изрежи',
+    ic_rotate_right_24: 'Завърти',
+    ic_flip_24: 'Обърни',
+    ic_flip_24_horizontally: 'Обърни хоризонтално',
+    ic_flip_24_vertically: 'Обърни вертикално',
+  },
+};
 
 const config: ExpoConfig = {
   name: 'Dewy',
@@ -25,6 +44,7 @@ const config: ExpoConfig = {
       'android.permission.USE_FINGERPRINT',
     ],
   },
+  locales: { bg: { android: cropWords.bg } },
   plugins: [
     [
       'expo-splash-screen',
@@ -47,6 +67,8 @@ const config: ExpoConfig = {
         microphonePermission: false,
       },
     ],
+    // Android 13 and newer lists these under the phone's own app languages.
+    ['expo-localization', { supportedLocales: ['en', 'bg'] }],
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#6d6875' }],
   ],
   extra: {
@@ -56,4 +78,11 @@ const config: ExpoConfig = {
   },
 };
 
-export default config;
+// Android's release check refuses a translation whose English original isn't in the app itself.
+export default withStringsXml(config, (stringsConfig) => {
+  const words = Object.entries(cropWords.en).map(([name, value]) =>
+    AndroidConfig.Resources.buildResourceItem({ name, value }),
+  );
+  stringsConfig.modResults = AndroidConfig.Strings.setStringItem(words, stringsConfig.modResults);
+  return stringsConfig;
+});

@@ -43,7 +43,9 @@ function renderCard(
   usesLeft: number | null = null,
 ) {
   return render(
-    <LanguageContext.Provider value={{ language, setLanguage: jest.fn() }}>
+    <LanguageContext.Provider
+      value={{ language, pick: language, phoneLanguage: 'en', setLanguage: jest.fn() }}
+    >
       <ProductCard
         product={{ ...serum, ...product }}
         routinePeriods={routinePeriods}

@@ -29,7 +29,9 @@ const history: StreakHistory = {
 
 function renderCard(language: Language, props: Partial<Parameters<typeof StreakCard>[0]> = {}) {
   return render(
-    <LanguageContext.Provider value={{ language, setLanguage: jest.fn() }}>
+    <LanguageContext.Provider
+      value={{ language, pick: language, phoneLanguage: 'en', setLanguage: jest.fn() }}
+    >
       <StreakCard
         history={history}
         failed={false}
@@ -90,7 +92,9 @@ describe('StreakCard', () => {
     expect(screen.getByRole('button', { name: idle })).toBeEnabled();
 
     await rerender(
-      <LanguageContext.Provider value={{ language, setLanguage: jest.fn() }}>
+      <LanguageContext.Provider
+        value={{ language, pick: language, phoneLanguage: 'en', setLanguage: jest.fn() }}
+      >
         <StreakCard history={undefined} failed retrying onRetry={jest.fn()} />
       </LanguageContext.Provider>,
     );

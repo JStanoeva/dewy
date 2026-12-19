@@ -683,6 +683,8 @@ export const en = {
       system: "Follows your phone's dark mode.",
     },
     themeFailed: "Couldn't save your theme",
+    language: 'Language',
+    phoneLanguage: "Phone's language",
     notifications: 'Notifications',
   },
   editName: {

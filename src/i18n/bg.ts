@@ -684,6 +684,8 @@ export const bg: Messages = {
       system: 'Вечерни цветове, когато телефонът ти е в тъмен режим.',
     },
     themeFailed: 'Не успяхме да запазим темата',
+    language: 'Език',
+    phoneLanguage: 'Езикът на телефона',
     notifications: 'Известия',
   },
   editName: {

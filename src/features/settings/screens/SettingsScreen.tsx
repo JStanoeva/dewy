@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/providers/AuthProvider';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { AppearanceCard } from '@/features/settings/components/AppearanceCard';
+import { LanguageCard } from '@/features/settings/components/LanguageCard';
 import { NotificationSettings } from '@/features/settings/components/NotificationSettings';
 import { useMessages } from '@/i18n/useMessages';
 import type { RootStackParamList } from '@/navigation/types';
@@ -124,6 +125,16 @@ export function SettingsScreen({ navigation }: SettingsScreenProps) {
             {messages.settings.appearance}
           </Text>
           <AppearanceCard />
+        </View>
+
+        <View>
+          <Text
+            accessibilityRole="header"
+            style={[styles.sectionLabel, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
+          >
+            {messages.settings.language}
+          </Text>
+          <LanguageCard />
         </View>
 
         {profile.data ? (

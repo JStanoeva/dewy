@@ -1,8 +1,11 @@
 // 'system' is the phone's language, and the default.
-const languagePicks = ['system', 'en', 'bg'] as const;
+export const languagePicks = ['system', 'en', 'bg'] as const;
 
 export type LanguagePick = (typeof languagePicks)[number];
 export type Language = Exclude<LanguagePick, 'system'>;
+
+// Each language is named in itself, so its speakers find it whatever language Dewy is in.
+export const languageNames: Record<Language, string> = { en: 'English', bg: 'Български' };
 
 export function parseLanguagePick(value: unknown): LanguagePick {
   return languagePicks.find((pick) => pick === value) ?? 'system';
