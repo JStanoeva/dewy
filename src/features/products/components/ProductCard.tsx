@@ -1,4 +1,3 @@
-import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
@@ -79,7 +78,7 @@ export function ProductCard({
   const accessibilityLabel = [
     product.name,
     product.brand,
-    isWish ? messages.productCard.onWishlist : routines && messages.productCard.inRoutine[routines],
+    routines && messages.productCard.inRoutine[routines],
     lowUsesLeft === null ? status : messages.amount.aboutUsesLeft(lowUsesLeft),
   ]
     .filter(Boolean)
@@ -111,16 +110,7 @@ export function ProductCard({
         ) : (
           bottle
         )}
-        {isWish ? (
-          <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
-            <Feather name="heart" size={11} color={palette.onAccent} />
-            <Text
-              style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
-            >
-              {messages.productCard.wish}
-            </Text>
-          </View>
-        ) : routines ? (
+        {routines ? (
           <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
             {routines === 'evening' ? null : (
               <SunIcon color={palette.onAccent} size={14} strokeWidth={2} />
@@ -136,7 +126,7 @@ export function ProductCard({
           numberOfLines={1}
           style={[styles.brand, { color: palette.textMuted, fontFamily: fonts.bodyBold }]}
         >
-          {product.brand}
+          {product.brand ?? ' '}
         </Text>
         <Text
           numberOfLines={2}
@@ -192,10 +182,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
     borderRadius: radii.pill,
   },
-  tagLabel: {
-    fontSize: fontSizes.label,
-    lineHeight: 14,
-  },
   ground: {
     marginTop: 3,
   },
@@ -206,7 +192,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
   },
   brand: {
-    minHeight: 14,
     fontSize: fontSizes.label,
     lineHeight: 14,
     letterSpacing: 0.88,

@@ -409,8 +409,6 @@ export const en = {
     lowFailed: "We couldn't check what's running low. Check your connection and try again.",
   },
   productCard: {
-    wish: 'Wish',
-    onWishlist: 'on your wishlist',
     inRoutine: {
       morning: 'in your morning routine',
       evening: 'in your evening routine',

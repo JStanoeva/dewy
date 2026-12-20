@@ -1,4 +1,3 @@
-import Feather from '@expo/vector-icons/Feather';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
@@ -52,9 +51,7 @@ export function FavouritesSection({ products, onOpen }: FavouritesSectionProps) 
 function FavouriteTile({ product, onPress }: { product: Product; onPress: () => void }) {
   const { palette } = useDewyTheme();
   const fonts = useDewyFonts();
-  const messages = useMessages();
   const colors = bottleColorsFor(product.id);
-  const isWish = product.status === 'wishlist';
   const bottle = (
     <>
       <BottleIllustration shape={product.packaging} colors={colors} size="favourite" />
@@ -67,13 +64,7 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[
-        product.name,
-        product.brand,
-        isWish ? messages.productCard.onWishlist : null,
-      ]
-        .filter(Boolean)
-        .join(', ')}
+      accessibilityLabel={[product.name, product.brand].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => [styles.favourite, { opacity: pressed ? 0.85 : 1 }]}
     >
@@ -94,18 +85,6 @@ function FavouriteTile({ product, onPress }: { product: Product; onPress: () => 
           ) : (
             bottle
           )}
-          {isWish ? (
-            <View style={[styles.tag, { backgroundColor: palette.tileTag }]}>
-              <Feather name="heart" size={11} color={palette.onAccent} />
-              {/* Fixed size, so the pill never grows onto a pump; TalkBack reads "on your wishlist". */}
-              <Text
-                allowFontScaling={false}
-                style={[styles.tagLabel, { color: palette.onAccent, fontFamily: fonts.bodyBold }]}
-              >
-                {messages.productCard.wish}
-              </Text>
-            </View>
-          ) : null}
         </View>
       </View>
       <Text
@@ -158,21 +137,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.option,
     // Clips a full-tile photo to the rounded corners.
     overflow: 'hidden',
-  },
-  tag: {
-    position: 'absolute',
-    top: spacing.xs,
-    left: spacing.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xxs,
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.xxs,
-    borderRadius: radii.pill,
-  },
-  tagLabel: {
-    fontSize: fontSizes.label,
-    lineHeight: 14,
   },
   ground: {
     marginTop: 3,

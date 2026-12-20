@@ -10,8 +10,6 @@ jest.mock('@/theme/ThemeProvider', () => {
   const { palettes } = jest.requireActual<typeof import('@/theme/palettes')>('@/theme/palettes');
   return { useDewyTheme: () => ({ palette: palettes.morning }) };
 });
-// Mocked so the icon font never loads.
-jest.mock('@expo/vector-icons/Feather', () => () => null);
 // The tag's icons, drawn as words so a test can read them.
 jest.mock('@/navigation/TabIcons', () => {
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -91,14 +89,21 @@ describe('ProductCard', () => {
     ).toBeOnTheScreen();
   });
 
-  it.each<[Language, string, string]>([
-    ['en', 'Wish', 'Glow Serum, Sunny Drop, on your wishlist, Saved 19 Nov'],
-    ['bg', 'В желани', 'Glow Serum, Sunny Drop, в желаните ти, Добавен на 19\u00A0ноември'],
-  ])('tags a wish and says when it was saved (%s)', async (language, tag, label) => {
+  it.each<[Language, string]>([
+    ['en', 'Glow Serum, Sunny Drop, Saved 19 Nov'],
+    ['bg', 'Glow Serum, Sunny Drop, Добавен на 19\u00A0ноември'],
+  ])('says only when a wish was saved, with no tag (%s)', async (language, label) => {
     await renderCard(language, [], { status: 'wishlist', openedOn: null, paoMonths: null });
 
-    expect(screen.getByText(tag)).toBeOnTheScreen();
+    expect(screen.queryByText(/^(Wish|В желани)$/)).toBeNull();
     expect(screen.getByRole('button', { name: label })).toBeOnTheScreen();
+  });
+
+  it('keeps the brand line when there is no brand', async () => {
+    await renderCard('en', [], { brand: null });
+
+    expect(screen.getByText(' ', { normalizer: (text) => text })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Glow Serum, 5 months left' })).toBeOnTheScreen();
   });
 
   it('reads a low product out without the ≈ sign', async () => {

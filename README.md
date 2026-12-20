@@ -160,7 +160,7 @@ One root native stack whose screens depend on the session. Only one group exists
 
 #### List / Overview Screen
 
-- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a tag (a sun, a moon or both for its rituals, or "Wish") and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, "Expired" or "Unopened", or, on the wishlist, the day it was saved. A summary counts the products, the ones expiring and the ones running low.
+- **Data:** the user's products from Supabase, newest first, in a two-column grid. Each card shows the photo (or a drawing of its packaging), brand, name, a tag for its rituals (a sun, a moon or both) and a status line: the shelf life left with a bar, "≈ 5 uses left" when running low, "Expired" or "Unopened", or, on the wishlist, the day it was saved. A summary counts the products, the ones expiring and the ones running low.
 - **Interaction:** switch between Owned and Wishlist, filter by category chip, search, turn the (!) circle on or off, pull down to refresh, and tap a card to open it.
 
 #### Details Screen
